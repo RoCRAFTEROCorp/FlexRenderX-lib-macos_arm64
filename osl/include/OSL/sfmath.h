@@ -68,7 +68,7 @@ namespace sfm
        OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     */
 
-#if OSL_INTEL_COMPILER
+#if OSL_INTEL_CLASSIC_COMPILER_VERSION
     // std::isinf wasn't vectorizing and was branchy. This slightly
     // perturbed version fairs better and is branch free when vectorized
     // with the Intel compiler.
@@ -86,6 +86,24 @@ namespace sfm
     using std::isinf;
 #endif
 
+    template<typename T>
+    OSL_FORCEINLINE OSL_HOSTDEVICE T
+    negate(const T &x) {
+        #if OSL_FAST_MATH
+            // Compiler using a constant bit mask to perform negation,
+            // and reading a constant involves accessing its memory location.
+            // Alternatively the compiler can create a 0 value in register
+            // in a constant time not involving the memory subsystem.
+            // So we can subtract from 0 to effectively negate a value.
+            // Handling of +0.0f and -0.0f might differ from IEE here.
+            // But in graphics practice we don't see a problem with codes
+            // using this approach and a measurable 10%(+|-5%) performance gain
+            return T(0) - x;
+        #else
+            return -x;
+        #endif
+    }
+
     OSL_FORCEINLINE OSL_HOSTDEVICE Dual2<float>
     absf (const Dual2<float> &x)
     {
@@ -94,11 +112,7 @@ namespace sfm
         // return x.val() >= 0.0f ? x : -x;
 
         // NOTE: negation happens outside of conditional, then is blended based on the condition
-#if OPENIMAGEIO_VERSION >= 20112
         Dual2<float> neg_x = OIIO::fast_neg(x);
-#else
-        Dual2<float> neg_x = -x;
-#endif
 
         bool cond = x.val() < 0.0f;
         // Blend per builtin component to allow
@@ -131,7 +145,7 @@ namespace sfm
         //return static_cast<int>(rintf(x));
         return rintf(x);
     #else
-        // emulate rounding by adding/substracting 0.5
+        // emulate rounding by adding/subtracting 0.5
         return static_cast<int>(x + copysignf(0.5f, x));
 
         // Other possible factorings
@@ -249,13 +263,70 @@ namespace sfm
         }
     }
 
+#if OSL_ANY_CLANG && !OSL_INTEL_CLASSIC_COMPILER_VERSION && !OSL_INTEL_LLVM_COMPILER_VERSION
+
+    // To make clang's loop vectorizor happy
+    // we need to make sure result of min and max
+    // is truly by value, not address or reference
+    // to the original.
+    // This required creating temporary result
+    // versus just returning by value (which could have been elided)
+    template<typename T>
+    OSL_FORCEINLINE OSL_HOSTDEVICE
+    T min_val(const T &left, const T &right)
+    {
+        T result(right);
+        if (right > left)
+            result = left;
+        return result;
+    }
+
+    template<typename T>
+    OSL_FORCEINLINE OSL_HOSTDEVICE
+    T max_val(const T &left, const T &right)
+    {
+        T result(left);
+        if (right > left)
+            result = right;
+        return result;
+    }
+
+    template<typename T>
+    OSL_FORCEINLINE OSL_HOSTDEVICE
+    T select_val(bool cond, const T &left, const T &right)
+    {
+        T result(right);
+        if (cond)
+            result = left;
+        return result;
+    }
+#else
+
+    template<typename T>
+    OSL_FORCEINLINE OSL_HOSTDEVICE
+    T min_val(T left, T right)
+    {
+        return (right > left)? left : right;
+    }
 
     template<typename T>
     OSL_FORCEINLINE OSL_HOSTDEVICE
     T max_val(T left, T right)
     {
-        return (right > left)? right: left;
+        return (right > left)? right : left;
     }
+
+    template<typename T>
+    OSL_FORCEINLINE OSL_HOSTDEVICE
+    T select_val(bool cond, const T left, const T right)
+    {
+        if (cond)
+            return left;
+        else
+            return right;
+    }
+
+#endif
 
 #if OSL_USING_IMATH >= 3
     using Matrix33 = OSL::Matrix33;
@@ -370,7 +441,7 @@ namespace sfm
 
     // Considering having functionally equivalent versions of Vec3, Color3, Matrix44
     // with slight modifications to inlining and implementation to avoid aliasing and
-    // improve likelyhood of proper privation of local variables within a SIMD loop
+    // improve likelihood of proper privation of local variables within a SIMD loop
 
 }  // namespace sfm
 

@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: BSD-3-Clause and Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 
@@ -486,17 +486,16 @@ public:
     }
 
     /// Add a string attribute to `extra_attribs`.
-    void attribute (string_view name, string_view value) {
-        std::string str(value);
-        const char *s = str.c_str();
-        attribute (name, TypeDesc::STRING, &s);
-    }
+    void attribute (string_view name, string_view value);
+
+    /// Add a string attribute (passed as a ustring) to `extra_attribs`.
+    void attribute (string_view name, ustring value);
 
     /// Parse a string containing a textual representation of a value of
     /// the given `type`, and add that as an attribute to `extra_attribs`.
     /// Example:
     ///
-    ///     spec.attribute ("temperature", TypeString, "-273.15");
+    ///     spec.attribute ("temperature", TypeFloat, "-273.15");
     ///
     void attribute (string_view name, TypeDesc type, string_view value);
 
@@ -777,6 +776,15 @@ public:
         deep = other.deep;
     }
 
+    /// Set the metadata to presume that color space is `name` (or to assume
+    /// nothing about the color space if `name` is empty). The core operation
+    /// is to set the "oiio:ColorSpace" attribute, but it also removes or
+    /// alters several other attributes that may hint color space in ways that
+    /// might be contradictory or no longer true.
+    ///
+    /// @version 2.5
+    void set_colorspace(string_view name);
+
     /// Returns `true` for a newly initialized (undefined) `ImageSpec`.
     /// (Designated by no channels and undefined data type -- true of the
     /// uninitialized state of an ImageSpec, and presumably not for any
@@ -827,7 +835,7 @@ public:
     using unique_ptr = std::unique_ptr<ImageInput>;
 
     /// @{
-    /// @name Creating an ImageIntput
+    /// @name Creating an ImageInput
 
     /// Create an ImageInput subclass instance that is able to read the
     /// given file and open it, returning a `unique_ptr` to the ImageInput
@@ -1292,10 +1300,12 @@ public:
     // eventually be removed. Try to replace these calls with ones to the
     // new variety of read_scanlines that takes an explicit subimage and
     // miplevel. These old versions are NOT THREAD-SAFE.
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_scanlines (int ybegin, int yend, int z,
                          TypeDesc format, void *data,
                          stride_t xstride=AutoStride,
                          stride_t ystride=AutoStride);
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_scanlines (int ybegin, int yend, int z,
                          int chbegin, int chend,
                          TypeDesc format, void *data,
@@ -1397,10 +1407,12 @@ public:
     // eventually be removed. Try to replace these calls with ones to the
     // new variety of read_tiles that takes an explicit subimage and
     // miplevel. These old versions are NOT THREAD-SAFE.
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_tiles (int xbegin, int xend, int ybegin, int yend,
                      int zbegin, int zend, TypeDesc format, void *data,
                      stride_t xstride=AutoStride, stride_t ystride=AutoStride,
                      stride_t zstride=AutoStride);
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_tiles (int xbegin, int xend, int ybegin, int yend,
                      int zbegin, int zend, int chbegin, int chend,
                      TypeDesc format, void *data, stride_t xstride=AutoStride,
@@ -1432,7 +1444,8 @@ public:
     /// @param  miplevel    The MIP level to read (0 is the highest
     ///                     resolution level).
     /// @param  chbegin/chend
-    ///                     The channel range to read.
+    ///                     The channel range to read. If chend is -1, it
+    ///                     will be set to spec.nchannels.
     /// @param  format      A TypeDesc describing the type of `data`.
     /// @param  data        Pointer to the pixel data.
     /// @param  xstride/ystride/zstride
@@ -1455,12 +1468,14 @@ public:
     // eventually be removed. Try to replace these calls with ones to the
     // new variety of read_image that takes an explicit subimage and
     // miplevel. These old versions are NOT THREAD-SAFE.
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     virtual bool read_image (TypeDesc format, void *data,
                              stride_t xstride=AutoStride,
                              stride_t ystride=AutoStride,
                              stride_t zstride=AutoStride,
                              ProgressCallback progress_callback=NULL,
                              void *progress_callback_data=NULL);
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     virtual bool read_image (int chbegin, int chend,
                              TypeDesc format, void *data,
                              stride_t xstride=AutoStride,
@@ -1468,8 +1483,10 @@ public:
                              stride_t zstride=AutoStride,
                              ProgressCallback progress_callback=NULL,
                              void *progress_callback_data=NULL);
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_image (float *data) {
-        return read_image (TypeDesc::FLOAT, data);
+        return read_image (current_subimage(), current_miplevel(),
+                           0, -1, TypeFloat, data);
     }
 #endif
 
@@ -1533,12 +1550,14 @@ public:
 
 #ifndef OIIO_DOXYGEN
     // DEPRECATED(1.9), Now just used for back compatibility:
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_native_deep_scanlines (int ybegin, int yend, int z,
                              int chbegin, int chend, DeepData &deepdata) {
         return read_native_deep_scanlines (current_subimage(), current_miplevel(),
                                            ybegin, yend, z,
                                            chbegin, chend, deepdata);
     }
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_native_deep_tiles (int xbegin, int xend, int ybegin, int yend,
                                  int zbegin, int zend, int chbegin, int chend,
                                  DeepData &deepdata) {
@@ -1546,6 +1565,7 @@ public:
                                        xbegin, xend, ybegin, yend,
                                        zbegin, zend, chbegin, chend, deepdata);
     }
+    OIIO_DEPRECATED("replace with version that takes subimage & miplevel parameters (2.0)")
     bool read_native_deep_image (DeepData &deepdata) {
         return read_native_deep_image (current_subimage(), current_miplevel(),
                                        deepdata);
@@ -1581,7 +1601,7 @@ public:
     // varieties are special cases, for example if the particular format is
     // able to efficiently read multiple scanlines or tiles at once, and if
     // the subclass does not provide overloads, the base class
-    // implementaiton will be used instead, which is implemented by reducing
+    // implementation will be used instead, which is implemented by reducing
     // the operation to multiple calls to read_scanline or read_tile.
 
     /// Read a single scanline (all channels) of native data into contiguous
@@ -1606,7 +1626,7 @@ public:
     virtual bool read_native_tile (int subimage, int miplevel,
                                    int x, int y, int z, void *data);
 
-    /// Read multiple tiles (all channels) of native data into contigious
+    /// Read multiple tiles (all channels) of native data into contiguous
     /// memory. A format reader that supports reading multiple tiles at once
     /// (in a way that's more efficient than reading the tiles one at a
     /// time) is advised (but not required) to overload this virtual method.
@@ -1618,7 +1638,7 @@ public:
                                     int zbegin, int zend, void *data);
 
     /// Read multiple tiles (potentially a subset of channels) of native
-    /// data into contigious memory. A format reader that supports reading
+    /// data into contiguous memory. A format reader that supports reading
     /// multiple tiles at once, and can handle a channel subset while doing
     /// so, is advised (but not required) to overload this virtual method.
     /// If an ImageInput subclass does not overload this, the default
@@ -1642,9 +1662,7 @@ public:
     /// (`supports("ioproxy")`). The caller retains ownership of the proxy.
     ///
     /// @returns `true` for success, `false` for failure.
-    virtual bool set_ioproxy (Filesystem::IOProxy* ioproxy) {
-        return (ioproxy == nullptr);
-    }
+    virtual bool set_ioproxy (Filesystem::IOProxy* ioproxy);
 
     /// Is there a pending error message waiting to be retrieved, that
     /// resulted from an ImageInput API call made by the this thread?
@@ -1741,6 +1759,53 @@ public:
 protected:
     ImageSpec m_spec;  // format spec of the current open subimage/MIPlevel
                        // BEWARE using m_spec directly -- not thread-safe
+
+    /// @{
+    /// @name IOProxy aids for ImageInput implementations.
+    ///
+    /// This set of utility functions are not meant to be called by user code.
+    /// They are protected methods of ImageInput, and are used internally by
+    /// the ImageInput implementation to help it properly implement support of
+    /// IOProxy.
+    ///
+
+    /// Get the IOProxy being used underneath.
+    Filesystem::IOProxy* ioproxy();
+    const Filesystem::IOProxy* ioproxy() const;
+
+    /// Is this file currently opened (active proxy)?
+    bool ioproxy_opened() const;
+
+    /// Clear the proxy ptr, and close/destroy any "local" proxy.
+    void ioproxy_clear();
+
+    /// Retrieve any ioproxy request from the configuration hint spec, and
+    /// make `m_io` point to it. But if no IOProxy is found in the config,
+    /// don't overwrite one we already have.
+    void ioproxy_retrieve_from_config(const ImageSpec& config);
+
+    /// Presuming that `ioproxy_retrieve_from_config` has already been called,
+    /// if `m_io` is still not set (i.e., wasn't found in the config), open a
+    /// IOFile local proxy with the given read/write `mode`. Return true if a
+    /// proxy is set up. If it can't be done (i.e., no proxy passed, file
+    /// couldn't be opened), issue an error and return false.
+    bool ioproxy_use_or_open(string_view name);
+
+    /// Helper: read from the proxy akin to fread(). Return true on success,
+    /// false upon failure and issue a helpful error message. NOTE: this is
+    /// not the same return value as std::fread, which returns the number of
+    /// items read.
+    bool ioread(void* buf, size_t itemsize, size_t nitems = 1);
+
+    /// Helper: seek the proxy, akin to fseek. Return true on success, false
+    /// upon failure and issue an error message. (NOTE: this is not the same
+    /// return value as std::fseek, which returns 0 on success.)
+    bool ioseek(int64_t pos, int origin = SEEK_SET);
+
+    /// Helper: retrieve the current position of the proxy, akin to ftell.
+    int64_t iotell() const;
+
+    /// @}
 
 private:
     // PIMPL idiom -- this lets us hide details of the internals of the
@@ -2341,9 +2406,7 @@ public:
     /// (`supports("ioproxy")`). The caller retains ownership of the proxy.
     ///
     /// @returns `true` for success, `false` for failure.
-    virtual bool set_ioproxy (Filesystem::IOProxy* ioproxy) {
-        return (ioproxy == nullptr);
-    }
+    virtual bool set_ioproxy (Filesystem::IOProxy* ioproxy);
 
     /// Is there a pending error message waiting to be retrieved, that
     /// resulted from an ImageOutput API call made by the this thread?
@@ -2482,8 +2545,64 @@ protected:
                                     void *image_buffer,
                                     TypeDesc buf_format = TypeDesc::UNKNOWN);
 
+    /// @{
+    /// @name IOProxy aids for ImageInput implementations.
+    ///
+    /// This set of utility functions are not meant to be called by user code.
+    /// They are protected methods of ImageInput, and are used internally by
+    /// the ImageInput implementation to help it properly implement support of
+    /// IOProxy.
+    ///
+
+    /// Get the IOProxy being used underneath.
+    Filesystem::IOProxy* ioproxy();
+    const Filesystem::IOProxy* ioproxy() const;
+
+    /// Is this file currently opened (active proxy)?
+    bool ioproxy_opened() const;
+
+    /// Clear the proxy ptr, and close/destroy any "local" proxy.
+    void ioproxy_clear();
+
+    /// Retrieve any ioproxy request from the configuration hint spec, and
+    /// make `m_io` point to it. But if no IOProxy is found in the config,
+    /// don't overwrite one we already have.
+    void ioproxy_retrieve_from_config(const ImageSpec& config);
+
+    /// Presuming that `ioproxy_retrieve_from_config` has already been called,
+    /// if `m_io` is still not set (i.e., wasn't found in the config), open a
+    /// IOFile local proxy with the given read/write `mode`. Return true if a
+    /// proxy is set up. If it can't be done (i.e., no proxy passed, file
+    /// couldn't be opened), issue an error and return false.
+    bool ioproxy_use_or_open(string_view name);
+
+    /// Helper: write to the proxy akin to fwrite(). Return true on success,
+    /// false upon failure and issue a helpful error message. NOTE: this is
+    /// not the same return value as std::fwrite, which returns the number of
+    /// items written.
+    bool iowrite(const void* buf, size_t itemsize, size_t nitems = 1);
+
+    /// Helper: seek the proxy, akin to fseek. Return true on success, false
+    /// upon failure and issue an error message. (NOTE: this isionot the same
+    /// return value as std::fseek, which returns 0 on success.)
+    bool ioseek(int64_t pos, int origin = SEEK_SET);
+
+    /// Helper: retrieve the current position of the proxy, akin to ftell.
+    int64_t iotell() const;
+
+    // Write a formatted string to the output proxy. Return true on success,
+    // false upon failure and issue an error message.
+    template<typename Str, typename... Args>
+    inline bool iowritefmt(const Str& fmt, Args&&... args)
+    {
+        std::string s = Strutil::fmt::format(fmt, args...);
+        return iowrite(s.data(), s.size());
+    }
+
+    /// @}
+
 protected:
-    ImageSpec m_spec;           ///< format spec of the currently open image
+    ImageSpec m_spec;           // format spec of the currently open image
 
 private:
     // PIMPL idiom -- this lets us hide details of the internals of the
@@ -2573,6 +2692,14 @@ OIIO_API std::string geterror(bool clear = true);
 ///    Colon-separated (or semicolon-separated) list of directories to search
 ///    if fonts are needed. (Such as for `ImageBufAlgo::render_text()`.)
 ///
+/// - `int use_tbb`
+///
+///    If nonzero and TBB was found and support configured when OIIO was
+///    compiled, parallel processing within OIIO (including inside the
+///    parallel.h utilities) will try to use TBB by default where possible.
+///    If zero, they will try to use OIIO's native thread pool even if TBB
+///    is available.
+///
 /// - `string plugin_searchpath`
 ///
 ///    Colon-separated (or semicolon-separated) list of directories to search
@@ -2632,6 +2759,11 @@ OIIO_API std::string geterror(bool clear = true);
 ///    may not read these correctly, but OIIO will. That's why the default
 ///    is not to support it.
 ///
+/// - `int dds:bc5normal`
+///
+///    When nonzero, treats BC5/ATI2 format files as normal maps (loads as
+///    3 channels, computes blue from red and green). Default is 0.
+///
 /// - `int openexr:core`
 ///
 ///    When nonzero, use the new "OpenEXR core C library" when available,
@@ -2647,12 +2779,15 @@ OIIO_API std::string geterror(bool clear = true);
 ///
 /// - `int limits:imagesize_MB` (32768)
 ///
-///    When nonzero, the maximum size in MB of the uncompressed pixel data of
-///    a single 2D image. Images whose headers indicate that they are larger
-///    than this might be assumed to be corrupted or malicious files. The
-///    default is 32768 (32 GB of uncompressed pixel data -- equivalent to 64k
-///    x 64k x 4 channel x half). In situations when images larger than this
-///    are expected to be encountered, you should raise this limit.
+///    When nonzero, the maximum expected size in MB of the uncompressed pixel
+///    data of a single 2D image. Images whose headers indicate that they are
+///    larger than this might be assumed to be corrupted or malicious files.
+///    The default is 32768 (32 GB of uncompressed pixel data -- equivalent to
+///    64k x 64k x 4 channel x half), or the total amount of total physical
+///    memory available to the running process, whichever is smaller. In
+///    situations when images larger than this are expected to be encountered,
+///    you should raise this limit. Setting the limit to 0 means having no
+///    limit.
 ///
 /// - `int log_times`
 ///
@@ -2684,7 +2819,8 @@ inline bool attribute (string_view name, float val) {
 }
 /// Shortcut attribute() for setting a single string.
 inline bool attribute (string_view name, string_view val) {
-    const char *s = val.c_str();
+    std::string valstr = val;
+    const char *s = valstr.c_str();
     return attribute (name, TypeString, &s);
 }
 
@@ -2729,6 +2865,18 @@ inline bool attribute (string_view name, string_view val) {
 ///
 /// - string "timing_report"
 ///         A string containing the report of all the log_times.
+///
+/// - `string opencolorio_version`
+///
+///   Returns the version (such as "2.2.0") of OpenColorIO that is used by
+///   OpenImageiO, or "0.0.0" if no OpenColorIO support has been enabled.
+///   (Added in OpenImageIO 2.4.6)
+///
+/// - `int opencv_version`
+///
+///   Returns the encoded version (such as 40701 for 4.7.1) of the OpenCV that
+///   is used by OpenImageIO, or 0 if no OpenCV support has been enabled.
+///   (Added in OpenImageIO 2.5.2)
 ///
 /// - `string hw:simd`
 /// - `string oiio:simd` (read-only)
@@ -2850,7 +2998,7 @@ get_extension_map()
 ///
 /// The conversion is of normalized (pixel-like) values -- for example
 /// 'UINT8' 255 will convert to float 1.0 and vice versa, not float 255.0.
-/// If you want a straight C-like data cast convertion (e.g., uint8 255 ->
+/// If you want a straight C-like data cast conversion (e.g., uint8 255 ->
 /// float 255.0), then you should prefer the un-normalized convert_type()
 /// utility function found in typedesc.h.
 OIIO_API bool convert_pixel_values (TypeDesc src_type, const void *src,
@@ -2980,25 +3128,27 @@ typedef bool (*wrap_impl) (int &coord, int origin, int width);
 OIIO_API void debug (string_view str);
 
 /// debug output with `std::format` conventions.
-template<typename T1, typename... Args>
-void debugfmt (const char* fmt, const T1& v1, const Args&... args)
+/// This is just a wrapped synonym for Strutil::debug().
+template<typename... Args>
+void debugfmt (const char* fmt, Args&&... args)
 {
-    debug (Strutil::fmt::format(fmt, v1, args...));
+    Strutil::debug(fmt, std::forward<Args>(args)...);
 }
 
 // (Unfortunate old synonym)
-template<typename T1, typename... Args>
+template<typename... Args>
 OIIO_DEPRECATED("use `debugfmt` instead")
-void fmtdebug (const char* fmt, const T1& v1, const Args&... args)
+void fmtdebug (const char* fmt, const Args&... args)
 {
-    debug (Strutil::fmt::format(fmt, v1, args...));
+    debug (Strutil::fmt::format(fmt, args...));
 }
 
 /// debug output with printf conventions.
-template<typename T1, typename... Args>
-void debugf (const char* fmt, const T1& v1, const Args&... args)
+template<typename... Args>
+OIIO_FORMAT_DEPRECATED
+void debugf (const char* fmt, const Args&... args)
 {
-    debug (Strutil::sprintf(fmt, v1, args...));
+    debug (Strutil::sprintf(fmt, args...));
 }
 
 /// debug output with the same conventions as Strutil::format. Beware, this
@@ -3015,3 +3165,10 @@ void debug (const char* fmt, const T1& v1, const Args&... args)
 OIIO_API void _ImageIO_force_link ();
 
 OIIO_NAMESPACE_END
+
+
+#if FMT_VERSION >= 100000
+FMT_BEGIN_NAMESPACE
+template<> struct formatter<OIIO::ROI> : ostream_formatter {};
+FMT_END_NAMESPACE
+#endif

@@ -12,8 +12,8 @@ set_target_properties(openpgl::openpgl PROPERTIES
   IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/lib/libopenpgl.a"
   )
 
-list(APPEND _IMPORT_CHECK_TARGETS openpgl::openpgl )
-list(APPEND _IMPORT_CHECK_FILES_FOR_openpgl::openpgl "${_IMPORT_PREFIX}/lib/libopenpgl.a" )
+list(APPEND _cmake_import_check_targets openpgl::openpgl )
+list(APPEND _cmake_import_check_files_for_openpgl::openpgl "${_IMPORT_PREFIX}/lib/libopenpgl.a" )
 
 # Commands beyond this point should not need to know the version.
 set(CMAKE_IMPORT_FILE_VERSION)

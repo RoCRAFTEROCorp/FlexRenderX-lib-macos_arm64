@@ -35,8 +35,7 @@
 
 #include "pxr/base/gf/api.h"
 #include "pxr/base/gf/traits.h"
-
-#include <boost/functional/hash.hpp>
+#include "pxr/base/tf/hash.h"
 
 #include <cfloat>
 #include <cstddef>
@@ -86,6 +85,11 @@ public:
         : _min(min), _max(max)
     {
     }
+
+
+    /// Construct from GfRange1d.
+    GF_API
+    explicit GfRange1f(class GfRange1d const &other);
 
     /// Returns the minimum value of the range.
     float GetMin() const { return _min; }
@@ -228,21 +232,21 @@ public:
     }
 
     /// unary sum.
-    GfRange1f operator +=(const GfRange1f &b) {
+    GfRange1f &operator +=(const GfRange1f &b) {
         _min += b._min;
         _max += b._max;
         return *this;
     }
 
     /// unary difference.
-    GfRange1f operator -=(const GfRange1f &b) {
+    GfRange1f &operator -=(const GfRange1f &b) {
         _min -= b._max;
         _max -= b._min;
         return *this;
     }
 
     /// unary multiply.
-    GfRange1f operator *=(double m) {
+    GfRange1f &operator *=(double m) {
         if (m > 0) {
             _min *= m;
             _max *= m;
@@ -255,7 +259,7 @@ public:
     }
 
     /// unary division.
-    GfRange1f operator /=(double m) {
+    GfRange1f &operator /=(double m) {
         return *this *= (1.0 / m);
     }
 
@@ -291,10 +295,7 @@ public:
 
     /// hash.
     friend inline size_t hash_value(const GfRange1f &r) {
-        size_t h = 0;
-        boost::hash_combine(h, r._min);
-        boost::hash_combine(h, r._max);
-        return h;
+        return TfHash::Combine(r._min, r._max);
     }
 
     /// The min and max points must match exactly for equality.

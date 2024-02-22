@@ -41,6 +41,10 @@ PXR_NAMESPACE_OPEN_SCOPE
 class UsdImagingPrimAdapter;
 using UsdImagingPrimAdapterSharedPtr = std::shared_ptr<UsdImagingPrimAdapter>;
 
+class UsdImagingAPISchemaAdapter;
+using UsdImagingAPISchemaAdapterSharedPtr =
+    std::shared_ptr<UsdImagingAPISchemaAdapter>;
+
 #define USD_IMAGING_ADAPTER_KEY_TOKENS          \
     ((instanceAdapterKey, "__instanceAdapter")) \
     ((drawModeAdapterKey, "__drawModeAdapter"))       \
@@ -63,6 +67,19 @@ class UsdImagingAdapterRegistry : public TfSingleton<UsdImagingAdapterRegistry>
     typedef std::unordered_map<TfToken,TfType,TfToken::HashFunctor> _TypeMap;
     _TypeMap _typeMap;
     TfTokenVector _adapterKeys;
+    _TypeMap _apiSchemaTypeMap;
+    TfTokenVector _apiSchemaAdapterKeys;
+
+    typedef std::vector<TfType> _TypeVector;
+    _TypeVector _keylessApiSchemaAdapterTypes;
+
+    template <typename T, typename factoryT>
+    std::shared_ptr<T> _ConstructAdapter(
+        TfToken const& adapterKey, const _TypeMap &tm);
+
+    template <typename T, typename factoryT>
+    std::shared_ptr<T> _ConstructAdapter(
+        TfToken const& adapterKey, const TfType &adapterType);
 
 public:
 
@@ -97,6 +114,32 @@ public:
     /// usd prim types for which we've registered a prim adapter.
     USDIMAGING_API
     const TfTokenVector& GetAdapterKeys();
+
+    /// Returns true if an api schema adapter has been registered to handle
+    /// the given \p adapterKey.
+    USDIMAGING_API
+    bool HasAPISchemaAdapter(TfToken const& adapterKey);
+
+    /// Returns a new instance of the UsdImagingAPISchemaAdapter that has been
+    /// registered to handle the given \p adapterKey.
+    /// Returns NULL if no adapter was registered for this key.
+    USDIMAGING_API
+    UsdImagingAPISchemaAdapterSharedPtr ConstructAPISchemaAdapter(
+        TfToken const& adapterKey);
+
+    /// Returns the set of api schema adapter keys this class responds to;
+    /// i.e. the set of usd api schema types for which we've registered an
+    /// adapter.
+    USDIMAGING_API
+    const TfTokenVector& GetAPISchemaAdapterKeys();
+
+    using ApiSchemaAdapters = std::vector<UsdImagingAPISchemaAdapterSharedPtr>;
+
+    /// Constructs instances of "keyless" api schema adapters which are
+    /// intended to run for every prim.
+    USDIMAGING_API
+    ApiSchemaAdapters ConstructKeylessAPISchemaAdapters();
+
 };
 
 USDIMAGING_API_TEMPLATE_CLASS(TfSingleton<UsdImagingAdapterRegistry>);

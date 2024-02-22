@@ -30,8 +30,8 @@ MODLIBS=           $(LOCALMODLIBS) $(BASEMODLIBS)
 VERSION=	3.10
 srcdir=		.
 
-abs_srcdir=	/Users/brecht/dev/build_darwin/deps_33/build/python/src/external_python
-abs_builddir=	/Users/brecht/dev/build_darwin/deps_33/build/python/src/external_python
+abs_srcdir=	/Users/brecht/dev/build_darwin/deps/build/python/src/external_python
+abs_builddir=	/Users/brecht/dev/build_darwin/deps/build/python/src/external_python
 
 
 CC=		gcc
@@ -81,7 +81,7 @@ MAKESETUP=      $(srcdir)/Modules/makesetup
 OPT=		-DNDEBUG -g -fwrapv -O3 -Wall
 BASECFLAGS=	 -Wno-unused-result -Wsign-compare -Wunreachable-code
 BASECPPFLAGS=	
-CONFIGURE_CFLAGS=	-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64
+CONFIGURE_CFLAGS=	-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64
 # CFLAGS_NODIST is used for building the interpreter and stdlib C extensions.
 # Use it when a compiler flag should _not_ be part of the distutils CFLAGS
 # once Python is installed (Issue #21121).
@@ -90,8 +90,8 @@ CONFIGURE_CFLAGS_NODIST= -std=c99 -Wextra -Wno-unused-result -Wno-unused-paramet
 # Use it when a linker flag should _not_ be part of the distutils LDFLAGS
 # once Python is installed (bpo-35257)
 CONFIGURE_LDFLAGS_NODIST=
-CONFIGURE_CPPFLAGS=	-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64
-CONFIGURE_LDFLAGS=	-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64
+CONFIGURE_CPPFLAGS=	-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64
+CONFIGURE_LDFLAGS=	-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib -L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib -L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib -L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib -L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64
 # Avoid assigning CFLAGS, LDFLAGS, etc. so users can use them on the
 # command line to append to these values without stomping the pre-set
 # values.
@@ -129,7 +129,7 @@ MULTIARCH=	darwin
 MULTIARCH_CPPFLAGS = -DMULTIARCH=\"darwin\"
 
 # Install prefix for architecture-independent files
-prefix=		/Users/brecht/dev/build_darwin/deps_33/Release/python
+prefix=		/Users/brecht/dev/build_darwin/deps/Release/python
 
 # Install prefix for architecture-dependent files
 exec_prefix=	${prefix}
@@ -202,9 +202,9 @@ RUNSHARED=
 ENSUREPIP=      upgrade
 
 # OpenSSL options for setup.py so sysconfig can pick up AC_SUBST() vars.
-OPENSSL_INCLUDES=-I/Users/brecht/dev/build_darwin/deps_33/Release/ssl/include
+OPENSSL_INCLUDES=-I/Users/brecht/dev/build_darwin/deps/Release/ssl/include
 OPENSSL_LIBS=-lssl -lcrypto
-OPENSSL_LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_33/Release/ssl/lib
+OPENSSL_LDFLAGS=-L/Users/brecht/dev/build_darwin/deps/Release/ssl/lib
 OPENSSL_RPATH=
 
 # Default zoneinfo.TZPATH. Added here to expose it in sysconfig.get_config_var
@@ -217,7 +217,7 @@ EXEMODE=	755
 FILEMODE=	644
 
 # configure script arguments
-CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/brecht/dev/build_darwin/deps_33/Release/python' '--with-openssl=/Users/brecht/dev/build_darwin/deps_33/Release/ssl' 'build_alias=aarch64-apple-darwin20.0.0' 'CFLAGS=-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64' 'LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib -L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64' 'CPPFLAGS=-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64' 'PKG_CONFIG_PATH=/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib/pkgconfig'
+CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/brecht/dev/build_darwin/deps/Release/python' 'build_alias=aarch64-apple-darwin20.0.0' 'CFLAGS=-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64' 'LDFLAGS=-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib -L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib -L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib -L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib -L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64' 'CPPFLAGS=-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include -I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include -I/Users/brecht/dev/build_darwin/deps/Release/lzma/include -I/Users/brecht/dev/build_darwin/deps/Release/zlib/include -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk -mmacosx-version-min=11.00 -arch arm64' 'PKG_CONFIG_PATH=/Users/brecht/dev/build_darwin/deps/Release/ffi/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps/Release/ssl/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps/Release/ssl/lib64/pkgconfig'
 
 
 # Subdirectories with code

@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 // clang-format off
@@ -97,18 +97,12 @@ OIIO_UTIL_API std::string generic_filepath (string_view filepath) noexcept;
 OIIO_UTIL_API std::vector<std::string>
 searchpath_split(string_view searchpath, bool validonly = false);
 
-#if OIIO_VERSION_GREATER_EQUAL(2, 4, 0)
 inline void searchpath_split (string_view searchpath,
                               std::vector<std::string> &dirs,
                               bool validonly = false)
 {
     dirs = searchpath_split(searchpath, validonly);
 }
-#else
-OIIO_UTIL_API void searchpath_split (const std::string &searchpath,
-                                std::vector<std::string> &dirs,
-                                bool validonly = false);
-#endif
 
 /// Find the first instance of a filename existing in a vector of
 /// directories, returning the full path as a string.  If the file is
@@ -124,6 +118,10 @@ OIIO_UTIL_API std::string searchpath_find (const std::string &filename,
                                       const std::vector<std::string> &dirs,
                                       bool testcwd = true,
                                       bool recursive = false);
+
+/// Find the given program in the `$PATH` searchpath and return its full path.
+/// If the program is not found, return an empty string.
+OIIO_UTIL_API std::string find_program(string_view program);
 
 /// Fill a vector-of-strings with the names of all files contained by
 /// directory dirname.  If recursive is true, it will return all files below
@@ -154,6 +152,10 @@ OIIO_UTIL_API bool is_directory (string_view path) noexcept;
 /// Return true if the UTF-8 encoded path exists and is a regular file.
 ///
 OIIO_UTIL_API bool is_regular (string_view path) noexcept;
+
+/// Return true if the UTF-8 encoded path is an executable file (by any of
+/// user, group, or owner).
+OIIO_UTIL_API bool is_executable(string_view path) noexcept;
 
 /// Create the directory, whose name is UTF-8 encoded. Return true for
 /// success, false for failure and place an error message in err.
@@ -204,12 +206,18 @@ OIIO_UTIL_API std::string temp_directory_path ();
 
 /// Return a unique filename suitable for making a temporary file or
 /// directory.  The file names are all UTF-8 encoded.
+/// NOTE: this function is not recommended, because it's a known security
+/// and stability issue, since another process *could* create a file of the
+/// same name after the path is retrieved but before it is created. So in
+/// the long run, we want to wean ourselves off this. But in practice, it's
+/// not an emergency. We'll replace this with something else eventually.
 OIIO_UTIL_API std::string unique_path (string_view model="%%%%-%%%%-%%%%-%%%%");
 
 /// Version of fopen that can handle UTF-8 paths even on Windows.
 OIIO_UTIL_API FILE *fopen (string_view path, string_view mode);
 
 /// Version of fseek that works with 64 bit offsets on all systems.
+/// Like std::fseek, returns zero on success, nonzero on failure.
 OIIO_UTIL_API int fseek (FILE *file, int64_t offset, int whence);
 
 /// Version of ftell that works with 64 bit offsets on all systems.
@@ -394,13 +402,32 @@ public:
     virtual void close () { }
     virtual bool opened () const { return mode() != Closed; }
     virtual int64_t tell () { return m_pos; }
+    // Seek to the position, returning true on success, false on failure.
+    // Note the difference between this and std::fseek() which returns 0 on
+    // success, and -1 on failure.
     virtual bool seek (int64_t offset) { m_pos = offset; return true; }
+    // Read `size` bytes at the current position into `buf[]`, returning the
+    // number of bytes successfully read.
     virtual size_t read (void *buf, size_t size);
+    // Write `size` bytes from `buf[]` at the current position, returning the
+    // number of bytes successfully written.
     virtual size_t write (const void *buf, size_t size);
-    // pread(), pwrite() are stateless, do not alter the current file
-    // position, and are thread-safe (against each other).
+
+    /// Read `size` bytes starting at the `offset` position into `buf[]`,
+    /// returning the number of bytes successfully read. This function does
+    /// not alter the current file position. This function is thread-safe against
+    /// all other concurrent calls to pread() and pwrite(), but not against any
+    /// other function of IOProxy.
     virtual size_t pread (void *buf, size_t size, int64_t offset);
+
+    /// Write `size` bytes from `buf[]` to file starting at the `offset` position,
+    /// returning the number of bytes successfully written. This function does
+    /// not alter the current file position. This function is thread-safe against
+    /// all other concurrent calls to pread() and pwrite(), but not against any
+    /// other function of IOProxy.
     virtual size_t pwrite (const void *buf, size_t size, int64_t offset);
+
+    // Return the total size of the proxy data, in bytes.
     virtual size_t size () const { return 0; }
     virtual void flush () const { }
 
@@ -444,16 +471,16 @@ public:
     // Construct from an already-open FILE* that is owned by the caller.
     // Caller is responsible for closing the FILE* after the proxy is gone.
     IOFile(FILE* file, Mode mode);
-    virtual ~IOFile();
-    virtual const char* proxytype() const { return "file"; }
-    virtual void close();
-    virtual bool seek(int64_t offset);
-    virtual size_t read(void* buf, size_t size);
-    virtual size_t write(const void* buf, size_t size);
-    virtual size_t pread(void* buf, size_t size, int64_t offset);
-    virtual size_t pwrite(const void* buf, size_t size, int64_t offset);
-    virtual size_t size() const;
-    virtual void flush() const;
+    ~IOFile() override;
+    const char* proxytype() const override { return "file"; }
+    void close() override;
+    bool seek(int64_t offset) override;
+    size_t read(void* buf, size_t size) override;
+    size_t write(const void* buf, size_t size) override;
+    size_t pread(void* buf, size_t size, int64_t offset) override;
+    size_t pwrite(const void* buf, size_t size, int64_t offset) override;
+    size_t size() const override;
+    void flush() const override;
 
     // Access the FILE*
     FILE* handle() const { return m_file; }
@@ -482,10 +509,10 @@ public:
         , m_buf(buf)
     {
     }
-    virtual const char* proxytype() const { return "vecoutput"; }
-    virtual size_t write(const void* buf, size_t size);
-    virtual size_t pwrite(const void* buf, size_t size, int64_t offset);
-    virtual size_t size() const { return m_buf.size(); }
+    const char* proxytype() const override { return "vecoutput"; }
+    size_t write(const void* buf, size_t size) override;
+    size_t pwrite(const void* buf, size_t size, int64_t offset) override;
+    size_t size() const override { return m_buf.size(); }
 
     // Access the buffer
     std::vector<unsigned char>& buffer() const { return m_buf; }
@@ -501,7 +528,7 @@ protected:
 /// IOProxy subclass for reading that wraps an cspan<char>.
 class OIIO_UTIL_API IOMemReader : public IOProxy {
 public:
-    IOMemReader(void* buf, size_t size)
+    IOMemReader(const void* buf, size_t size)
         : IOProxy("", Read)
         , m_buf((const unsigned char*)buf, size)
     {
@@ -511,15 +538,15 @@ public:
         , m_buf(buf.data(), buf.size())
     {
     }
-    virtual const char* proxytype() const { return "memreader"; }
-    virtual bool seek(int64_t offset)
+    const char* proxytype() const override { return "memreader"; }
+    bool seek(int64_t offset) override
     {
         m_pos = offset;
         return true;
     }
-    virtual size_t read(void* buf, size_t size);
-    virtual size_t pread(void* buf, size_t size, int64_t offset);
-    virtual size_t size() const { return m_buf.size(); }
+    size_t read(void* buf, size_t size) override;
+    size_t pread(void* buf, size_t size, int64_t offset) override;
+    size_t size() const override { return m_buf.size(); }
 
     // Access the buffer (caveat emptor)
     cspan<unsigned char> buffer() const noexcept { return m_buf; }

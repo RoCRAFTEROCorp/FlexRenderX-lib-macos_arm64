@@ -405,7 +405,7 @@ typedef struct opj_cparameters {
     int cp_disto_alloc;
     /** allocation by fixed layer */
     int cp_fixed_alloc;
-    /** allocation by fixed quality (PSNR) */
+    /** add fixed_quality */
     int cp_fixed_quality;
     /** fixed layer */
     int *cp_matrice;
@@ -829,9 +829,9 @@ typedef struct opj_tile_info {
     int pdy[33];
     /** information concerning packets inside tile */
     opj_packet_info_t *packet;
-    /** number of pixels of the tile */
+    /** add fixed_quality */
     int numpix;
-    /** distortion of the tile */
+    /** add fixed_quality */
     double distotile;
     /** number of markers */
     int marknum;

@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 // clang-format off
@@ -17,6 +17,9 @@
 
 // Is the close() method present?
 #define OIIO_IMAGECACHE_SUPPORTS_CLOSE 1
+
+// Is the getattributetype() method present? (Added in 2.5)
+#define OIIO_IMAGECACHE_SUPPORTS_GETATTRIBUTETYPE 1
 
 // Does invalidate() support the optional `force` flag?
 #define OIIO_IMAGECACHE_INVALIDATE_FORCE 1
@@ -95,11 +98,13 @@ public:
     /// attribute/getattribute:
     ///
     /// - `int max_open_files` :
-    ///           The maximum number of file handles that the image cache
-    ///           will hold open simultaneously.  (Default = 100)
+    ///           The approximate maximum number of file handles that the
+    ///           image cache will hold open simultaneously. This is not an
+    ///           iron-clad guarantee; the number of handles may momentarily
+    ///           exceed this by a small percentage. (Default = 100)
     /// - `float max_memory_MB` :
-    ///           The maximum amount of memory (measured in MB) used for the
-    ///           internal "tile cache." (Default: 256.0 MB)
+    ///           The approximate maximum amount of memory (measured in MB)
+    ///           used for the internal "tile cache." (Default: 1024.0 MB)
     /// - `string searchpath` :
     ///           The search path for images: a colon-separated list of
     ///           directories that will be searched in order for any image
@@ -187,6 +192,10 @@ public:
     ///           reads.  The default is 1 (de-duplication turned on). The
     ///           only reason to set it to 0 is if you specifically want to
     ///           disable the de-duplication optimization.
+    /// - `int max_open_files_strict` :
+    ///             If nonzero, work harder to make sure that we have
+    ///             smaller possible overages to the max open files limit.
+    ///             (Default: 0)
     /// - `string substitute_image` :
     ///           When set to anything other than the empty string, the
     ///           ImageCache will use the named image in place of *all*
@@ -394,6 +403,12 @@ public:
     /// Specialized `attribute()` for retrieving a single `string` value
     /// as a `std::string`.
     virtual bool getattribute (string_view name, std::string &val) const = 0;
+
+    /// If the named attribute is known, return its data type. If no such
+    /// attribute exists, return `TypeUnknown`.
+    ///
+    /// This was added in version 2.5.
+    virtual TypeDesc getattributetype(string_view name) const = 0;
 
     /// @}
 
@@ -922,7 +937,7 @@ public:
     /// tile.
     virtual ROI tile_roi(const Tile* tile) const = 0;
 
-    /// For a tile retrived by `get_tile()`, return a pointer to the pixel
+    /// For a tile retrieved by `get_tile()`, return a pointer to the pixel
     /// data itself, and also store in `format` the data type that the
     /// pixels are internally stored in (which may be different than the
     /// data type of the pixels in the disk file).   This method should only

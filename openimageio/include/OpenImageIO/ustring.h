@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 
@@ -29,6 +29,9 @@ OIIO_NAMESPACE_BEGIN
 
 // Feature tests
 #define OIIO_USTRING_HAS_USTRINGHASH 1
+#define OIIO_USTRING_HAS_CTR_FROM_USTRINGHASH 1
+#define OIIO_USTRING_HAS_STDHASH 1
+#define OIIO_HAS_USTRINGHASH_FORMATTER 1
 
 
 class ustringhash;  // forward declaration
@@ -62,6 +65,13 @@ class ustringhash;  // forward declaration
 /// other ways it looks and acts like a std::string and so most templated
 /// algorithms that would work on a "const std::string &" will also work
 /// on a ustring.
+///
+/// Note that like a `char*`, but unlike a `std::string`, a ustring is not
+/// allowed to contain any embedded NUL ('\0') characters. When constructing
+/// ustrings from a std::string or a string_view, the contents will be
+/// truncated at the point of any NUL character. This is done to ensure that
+/// ustring::c_str() refers to the same C-style character sequence as the
+/// ustring itself or ustring::string().
 ///
 /// Usage guidelines:
 ///
@@ -115,17 +125,18 @@ class ustringhash;  // forward declaration
 ///
 class OIIO_UTIL_API ustring {
 public:
-    typedef char value_type;
-    typedef value_type* pointer;
-    typedef value_type& reference;
-    typedef const value_type& const_reference;
-    typedef size_t size_type;
-    static const size_type npos = static_cast<size_type>(-1);
-    typedef std::string::const_iterator const_iterator;
-    typedef std::string::const_reverse_iterator const_reverse_iterator;
+    using rep_t      = const char*;  ///< The underlying representation type
+    using value_type = char;
+    using pointer    = value_type*;
+    using reference  = value_type&;
+    using const_reference        = const value_type&;
+    using size_type              = size_t;
+    static const size_type npos  = static_cast<size_type>(-1);
+    using const_iterator         = std::string::const_iterator;
+    using const_reverse_iterator = std::string::const_reverse_iterator;
 
     /// Default ctr for ustring -- make an empty string.
-    constexpr ustring(void) noexcept
+    constexpr ustring() noexcept
         : m_chars(nullptr)
     {
     }
@@ -185,14 +196,16 @@ public:
         m_chars = make_unique(sref);
     }
 
+#ifndef __CUDA_ARCH__
+    /// Construct from a known ustringhash
+    inline explicit ustring(ustringhash hash);
+#endif
+
     /// ustring destructor.
     ~ustring() noexcept {}
 
-    /// Conversion to string_view
-    operator string_view() const noexcept
-    {
-        return string_view(c_str(), length());
-    }
+    /// Conversion to an OIIO::string_view.
+    operator string_view() const noexcept { return { c_str(), length() }; }
 
     /// Conversion to std::string (explicit only!).
     explicit operator std::string() const noexcept { return string(); }
@@ -289,10 +302,10 @@ public:
     }
 
     /// Reset to an empty string.
-    void clear(void) noexcept { m_chars = nullptr; }
+    void clear() noexcept { m_chars = nullptr; }
 
     /// Return the number of characters in the string.
-    size_t length(void) const noexcept
+    size_t length() const noexcept
     {
         if (!m_chars)
             return 0;
@@ -301,7 +314,7 @@ public:
     }
 
     /// Return a hashed version of the string
-    size_t hash(void) const noexcept
+    size_t hash() const noexcept
     {
         if (!m_chars)
             return 0;
@@ -310,14 +323,14 @@ public:
     }
 
     /// Return a hashed version of the string
-    ustringhash uhash(void) const noexcept;
+    ustringhash uhash() const noexcept;
 
     /// Return the number of characters in the string.
-    size_t size(void) const noexcept { return length(); }
+    size_t size() const noexcept { return length(); }
 
     /// Is the string empty -- i.e., is it nullptr or does it point to an
     /// empty string?
-    bool empty(void) const noexcept { return (size() == 0); }
+    bool empty() const noexcept { return (size() == 0); }
 
     /// Return a const_iterator that references the first character of
     /// the string.
@@ -351,7 +364,7 @@ public:
             s[0] = 0;
             return 0;
         }
-        char* c = strncpy(s, c_str() + pos, n);
+        char* c = strncpy(s, c_str() + pos, n);  // NOSONAR
         return (size_type)(c - s);
     }
 
@@ -644,7 +657,7 @@ public:
     /// The formatting of the string will always use the classic "C" locale
     /// conventions (in particular, '.' as decimal separator for float values).
     template<typename... Args>
-    static ustring sprintf(const char* fmt, const Args&... args)
+    OIIO_NODISCARD static ustring sprintf(const char* fmt, const Args&... args)
     {
         return ustring(Strutil::sprintf(fmt, args...));
     }
@@ -656,7 +669,8 @@ public:
     /// The formatting of the string will always use the classic "C" locale
     /// conventions (in particular, '.' as decimal separator for float values).
     template<typename... Args>
-    static ustring fmtformat(const char* fmt, const Args&... args)
+    OIIO_NODISCARD static ustring fmtformat(const char* fmt,
+                                            const Args&... args)
     {
         return ustring(Strutil::fmt::format(fmt, args...));
     }
@@ -672,9 +686,7 @@ public:
     }
 
     /// Concatenate two strings, returning a ustring, implemented carefully
-    /// to not perform any redundant copies or allocations. This is
-    /// semantically equivalent to `ustring::sprintf("%s%s", s, t)`, but is
-    /// more efficient.
+    /// to not perform any redundant copies or allocations.
     static ustring concat(string_view s, string_view t);
 
     /// Generic stream output of a ustring.
@@ -734,7 +746,7 @@ public:
 private:
     // Individual ustring internal representation -- the unique characters.
     //
-    const char* m_chars;
+    rep_t m_chars;
 
 public:
     // Representation within the hidden string table -- DON'T EVER CREATE
@@ -777,8 +789,10 @@ private:
 ///
 class OIIO_UTIL_API ustringhash {
 public:
+    using rep_t = size_t;  ///< The underlying representation type
+
     // Default constructor
-    OIIO_HOSTDEVICE constexpr ustringhash(void) noexcept
+    OIIO_HOSTDEVICE constexpr ustringhash() noexcept
         : m_hash(0)
     {
     }
@@ -799,24 +813,49 @@ public:
     }
 
     /// Construct a ustringhash from a null-terminated C string (char *).
-    OIIO_HOSTDEVICE explicit ustringhash(const char* str)
+    OIIO_DEVICE_CONSTEXPR explicit ustringhash(const char* str)
     {
 #ifdef __CUDA_ARCH__
-        m_hash = Strutil::strhash(str);  // GPU: just compute the hash
+        // GPU: just compute the hash. This can be constexpr!
+        m_hash = Strutil::strhash(str);
 #else
-        m_hash = ustring(str).hash();  // CPU: make ustring, get its hash
+        // CPU: make ustring, get its hash. Note that ustring ctr can't be
+        // constexpr because it has to modify the internal ustring table.
+        m_hash = ustring(str).hash();
+#endif
+    }
+
+    OIIO_DEVICE_CONSTEXPR explicit ustringhash(const char* str, size_t len)
+    {
+#ifdef __CUDA_ARCH__
+        // GPU: just compute the hash. This can be constexpr!
+        m_hash = Strutil::strhash(len, str);
+#else
+        // CPU: make ustring, get its hash. Note that ustring ctr can't be
+        // constexpr because it has to modify the internal ustring table.
+        m_hash = ustring(str, len).hash();
 #endif
     }
 
     /// Construct a ustringhash from a string_view, which can be
     /// auto-converted from either a std::string.
-    OIIO_HOSTDEVICE explicit ustringhash(string_view str)
+    OIIO_DEVICE_CONSTEXPR explicit ustringhash(string_view str)
     {
 #ifdef __CUDA_ARCH__
-        m_hash = Strutil::strhash(str);  // GPU: just compute the hash
+        // GPU: just compute the hash. This can be constexpr!
+        m_hash = Strutil::strhash(str);
 #else
-        m_hash = ustring(str).hash();  // CPU: make ustring, get its hash
+        // CPU: make ustring, get its hash. Note that ustring ctr can't be
+        // constexpr because it has to modify the internal ustring table.
+        m_hash = ustring(str).hash();
 #endif
+    }
+
+    /// Construct from a raw hash value. Beware: results are undefined if it's
+    /// not the valid hash of a ustring.
+    OIIO_HOSTDEVICE explicit constexpr ustringhash(size_t hash) noexcept
+        : m_hash(hash)
+    {
     }
 
     /// Conversion to an OIIO::string_view.
@@ -844,7 +883,7 @@ public:
     }
 
     /// Reset to an empty string.
-    OIIO_HOSTDEVICE void clear(void) noexcept { m_hash = 0; }
+    OIIO_HOSTDEVICE void clear() noexcept { m_hash = 0; }
 
 #ifndef __CUDA_ARCH__
     /// Return a pointer to the characters.
@@ -863,26 +902,23 @@ public:
     }
 
     /// Return the number of characters in the string.
-    size_t length(void) const noexcept
+    size_t length() const noexcept
     {
         return ustring::from_hash(m_hash).length();
     }
 #endif
 
     /// Return a hashed version of the string
-    OIIO_HOSTDEVICE constexpr size_t hash(void) const noexcept
-    {
-        return m_hash;
-    }
+    OIIO_HOSTDEVICE constexpr size_t hash() const noexcept { return m_hash; }
 
 #ifndef __CUDA_ARCH__
     /// Return the number of characters in the string.
-    size_t size(void) const noexcept { return length(); }
+    size_t size() const noexcept { return length(); }
 #endif
 
     /// Is the string empty -- i.e., is it nullptr or does it point to an
     /// empty string? (Empty strings always have a hash of 0.)
-    OIIO_HOSTDEVICE constexpr bool empty(void) const noexcept
+    OIIO_HOSTDEVICE constexpr bool empty() const noexcept
     {
         return m_hash == 0;
     }
@@ -902,13 +938,13 @@ public:
     }
 
     /// Test for equality with a char*.
-    bool operator==(const char* str) const noexcept
+    OIIO_CONSTEXPR17 bool operator==(const char* str) const noexcept
     {
         return m_hash == Strutil::strhash(str);
     }
 
     /// Test for inequality with a char*.
-    bool operator!=(const char* str) const noexcept
+    OIIO_CONSTEXPR17 bool operator!=(const char* str) const noexcept
     {
         return m_hash != Strutil::strhash(str);
     }
@@ -936,26 +972,41 @@ public:
         return b != a;
     }
 
-    /// Generic stream output of a ustring.
+    OIIO_HOSTDEVICE constexpr bool operator<(const ustringhash& x) const noexcept
+    {
+        return hash() < x.hash();
+    }
+
+    /// Generic stream output of a ustringhash outputs the string it refers
+    /// to.
     friend std::ostream& operator<<(std::ostream& out, const ustringhash& str)
     {
-        return (out << str.hash());
+        return (out << ustring(str));
     }
 #endif
 
+    /// Return the ustringhash corresponding to the given hash. Caveat emptor:
+    /// results are undefined if it's not the hash value of a ustring.
+    OIIO_NODISCARD static constexpr ustringhash from_hash(size_t hash)
+    {
+        ustringhash u;
+        u.m_hash = hash;
+        return u;
+    }
+
 private:
     // Individual ustringhash internal representation -- the hash value.
-    size_t m_hash;
-
-    // Construct from a raw hash value. It's protected so that it's only
-    // callable by its friend, ustring.
-    OIIO_HOSTDEVICE ustringhash(size_t hashval)
-        : m_hash(hashval)
-    {
-    }
+    rep_t m_hash;
 
     friend class ustring;
 };
+
+
+
+static_assert(sizeof(ustringhash) == sizeof(size_t),
+              "ustringhash should be the same size as a size_t");
+static_assert(sizeof(ustring) == sizeof(const char*),
+              "ustring should be the same size as a const char*");
 
 
 
@@ -967,12 +1018,43 @@ ustring::uhash() const noexcept
 
 
 
-/// Functor class to use as a hasher when you want to make a hash_map or
-/// hash_set using ustring as a key.
-class ustringHash {
-public:
-    size_t operator()(const ustring& s) const noexcept { return s.hash(); }
-};
+#ifndef __CUDA_ARCH__
+inline ustring::ustring(ustringhash hash)
+{
+    // The ustring constructor from a ustringhash is just a pretty
+    // wrapper around an awkward construct.
+    m_chars = ustring::from_hash(hash.hash()).c_str();
+}
+#endif
+
+
+
+/// ustring string literal operator
+inline ustring operator""_us(const char* str, std::size_t len)
+{
+    return ustring(str, len);
+}
+
+
+/// ustringhash string literal operator
+OIIO_DEVICE_CONSTEXPR ustringhash operator""_ush(const char* str,
+                                                 std::size_t len)
+{
+    return ustringhash(str, len);
+}
+
+
+
+#if OIIO_VERSION_LESS(3, 0, 0)
+/// Deprecated -- This is too easy to confuse with the ustringhash class. And
+/// also it is unnecessary if you use std::hash<ustring>. This will be removed
+/// in OIIO 3.0.
+#    if OIIO_VERSION_GREATER_EQUAL(2, 6, 0)
+OIIO_DEPRECATED("Use std::hash<ustring> instead of ustringHash")
+#    endif
+
+using ustringHash = std::hash<ustring>;
+#endif
 
 
 
@@ -1024,6 +1106,8 @@ iequals(const std::string& a, ustring b)
 // ustring variant stof from OpenImageIO/strutil.h
 namespace Strutil {
 
+#ifndef __CUDA_ARCH__
+
 inline float
 stof(ustring s)
 {
@@ -1044,20 +1128,53 @@ to_string(const ustringhash& value)
     return ustring(value).string();
 }
 
+#endif
+
 }  // end namespace Strutil
 
 OIIO_NAMESPACE_END
 
 
-// Supply a fmtlib compatible custom formatter for ustring.
+namespace std {  // not necessary in C++17, then we can just say std::hash
+// std::hash specialization for ustring
+template<> struct hash<OIIO::ustring> {
+    std::size_t operator()(OIIO::ustring u) const noexcept { return u.hash(); }
+};
+
+
+// std::hash specialization for ustringhash
+template<> struct hash<OIIO::ustringhash> {
+    OIIO_HOSTDEVICE constexpr std::size_t
+    operator()(OIIO::ustringhash u) const noexcept
+    {
+        return u.hash();
+    }
+};
+}  // namespace std
+
+
+
+// Supply a fmtlib compatible custom formatter for ustring and ustringhash.
 FMT_BEGIN_NAMESPACE
 
 template<> struct formatter<OIIO::ustring> : formatter<fmt::string_view, char> {
     template<typename FormatContext>
-    auto format(const OIIO::ustring& t, FormatContext& ctx)
+    auto format(const OIIO::ustring& u, FormatContext& ctx)
         -> decltype(ctx.out()) const
     {
-        return formatter<fmt::string_view, char>::format({ t.data(), t.size() },
+        return formatter<fmt::string_view, char>::format({ u.data(), u.size() },
+                                                         ctx);
+    }
+};
+
+template<>
+struct formatter<OIIO::ustringhash> : formatter<fmt::string_view, char> {
+    template<typename FormatContext>
+    auto format(const OIIO::ustringhash& h, FormatContext& ctx)
+        -> decltype(ctx.out()) const
+    {
+        OIIO::ustring u(h);
+        return formatter<fmt::string_view, char>::format({ u.data(), u.size() },
                                                          ctx);
     }
 };

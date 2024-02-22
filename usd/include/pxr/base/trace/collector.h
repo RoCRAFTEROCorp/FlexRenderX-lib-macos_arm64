@@ -37,15 +37,15 @@
 #include "pxr/base/tf/declarePtrs.h"
 #include "pxr/base/tf/mallocTag.h"
 
-#ifdef PXR_PYTHON_SUPPORT_ENABLED
 #include "pxr/base/tf/pyTracing.h"
-#endif // PXR_PYTHON_SUPPORT_ENABLED
 
 #include "pxr/base/tf/singleton.h"
 #include "pxr/base/tf/refBase.h"
 #include "pxr/base/tf/refPtr.h"
 #include "pxr/base/tf/weakBase.h"
 #include "pxr/base/tf/weakPtr.h"
+
+#include "pxr/base/arch/pragmas.h"
 
 #include <atomic>
 #include <string>
@@ -605,13 +605,11 @@ private:
             //
             TraceThreadId _threadIndex;
 
-#ifdef PXR_PYTHON_SUPPORT_ENABLED
             // When auto-tracing python frames, this stores the stack of scopes.
             struct PyScope {
                 Key key;
             };
             std::vector<PyScope> _pyScopes;
-#endif // PXR_PYTHON_SUPPORT_ENABLED
     };
 
     TRACE_API static std::atomic<int> _isEnabled;
@@ -623,10 +621,18 @@ private:
 
     TimeStamp _measuredScopeOverhead;
 
-#ifdef PXR_PYTHON_SUPPORT_ENABLED
+    // These members are unused if Python support is disabled. However, we
+    // leave them in place and just mark them unused to provide ABI
+    // compatibility between USD builds with and without Python enabled.
+#ifndef PXR_PYTHON_SUPPORT_ENABLED    
+    ARCH_PRAGMA_PUSH
+    ARCH_PRAGMA_UNUSED_PRIVATE_FIELD
+#endif
     std::atomic<int> _isPythonTracingEnabled;
     TfPyTraceFnId _pyTraceFnId;
-#endif // PXR_PYTHON_SUPPORT_ENABLED
+#ifndef PXR_PYTHON_SUPPORT_ENABLED
+    ARCH_PRAGMA_POP
+#endif
 };
  
 TRACE_API_TEMPLATE_CLASS(TfSingleton<TraceCollector>);

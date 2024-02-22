@@ -54,11 +54,10 @@ struct VolumeSamplingDistribution
      * @param field The guiding field of the scene.
      * @param pos The position the guiding distribution is queried for.
      * @param sample1D A random number used of a stoachastic look-up is used.
-     * @param useParallaxCompensation If parallax compensation sould be applied or not. @deprecated
      * @return true 
      * @return false 
      */
-    bool Init(const Field* field, const pgl_point3f& pos, float& sample1D, const bool useParallaxCompensation = true);
+    bool Init(const Field* field, const pgl_point3f& pos, float& sample1D);
 
     /**
      * @brief Clears/resets the internal repesentation of the guiding distribution. 
@@ -92,6 +91,16 @@ struct VolumeSamplingDistribution
      * @return float The PDF for sampling @ref direction
      */
     float SamplePDF(const pgl_point2f& sample2D, pgl_vec3f& direction) const;
+
+    /**
+     * @brief Returns the PDF for the incoming radiance distibution.
+     * This PDF does not need to relate to the sampling PDF. It is used
+     * to estimate the normalized incoming radiance distriubtion (e.g., for RIS). 
+	 * 
+     * @param direction 
+     * @return float The PDF for incoming radiance distribution for @ref direction
+     */
+    float IncomingRadiancePDF(const pgl_vec3f& direction) const;
 
     /**
      * @brief Returns if the used representation supports for including the 
@@ -190,6 +199,12 @@ OPENPGL_INLINE float VolumeSamplingDistribution::SamplePDF(const pgl_point2f& sa
     return pglVolumeSamplingDistributionSamplePDF(m_volumeSamplingDistributionHandle, sample2D, direction);    
 }
 
+OPENPGL_INLINE float VolumeSamplingDistribution::IncomingRadiancePDF(const pgl_vec3f& direction) const
+{
+    OPENPGL_ASSERT(m_volumeSamplingDistributionHandle);
+    return pglVolumeSamplingDistributionIncomingRadiancePDF(m_volumeSamplingDistributionHandle, direction);
+}
+
 OPENPGL_INLINE bool VolumeSamplingDistribution::Validate() const
 {
     OPENPGL_ASSERT(m_volumeSamplingDistributionHandle);
@@ -214,27 +229,16 @@ OPENPGL_INLINE bool VolumeSamplingDistribution::SupportsApplySingleLobeHenyeyGre
     return pglVolumeSamplingDistributionSupportsApplySingleLobeHenyeyGreensteinProduct(m_volumeSamplingDistributionHandle);
 }
 
-
-/*
-void VolumeSamplingDistribution::Init(const Region& region, const pgl_point3f& pos, const bool useParallaxCompensation)
-{
-    OPENPGL_ASSERT(m_volumeSamplingDistributionHandle);
-    pglVolumeSamplingDistributionInit(m_volumeSamplingDistributionHandle, region.m_regionHandle, pos, useParallaxCompensation);
-}
-*/
-
-OPENPGL_INLINE bool VolumeSamplingDistribution::Init(const Field* field, const pgl_point3f& pos, float& sample1D, const bool useParallaxCompensation)
+OPENPGL_INLINE bool VolumeSamplingDistribution::Init(const Field* field, const pgl_point3f& pos, float& sample1D)
 {
     OPENPGL_ASSERT(m_volumeSamplingDistributionHandle);
     OPENPGL_ASSERT(field->m_fieldHandle);
-    return pglFieldInitVolumeSamplingDistribution(field->m_fieldHandle, m_volumeSamplingDistributionHandle, pos, &sample1D, useParallaxCompensation);
+    return pglFieldInitVolumeSamplingDistribution(field->m_fieldHandle, m_volumeSamplingDistributionHandle, pos, &sample1D);
 }
 
 OPENPGL_INLINE Region VolumeSamplingDistribution::GetRegion() const
 {
     OPENPGL_ASSERT(m_volumeSamplingDistributionHandle);
-    //OPENPGL_ASSERT(sampler);
-    //OPENPGL_ASSERT(&sampler->m_samplerHandle);
     PGLRegion regionHandle = pglVolumeSamplingGetRegion(m_volumeSamplingDistributionHandle);
     return Region(regionHandle);
 }

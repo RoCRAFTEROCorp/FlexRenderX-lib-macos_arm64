@@ -27,17 +27,17 @@
 /// \file pxr/pxr.h
 
 #define PXR_MAJOR_VERSION 0
-#define PXR_MINOR_VERSION 22
-#define PXR_PATCH_VERSION 3
+#define PXR_MINOR_VERSION 23
+#define PXR_PATCH_VERSION 05
 
-#define PXR_VERSION 2203
+#define PXR_VERSION 2305
 
 #define PXR_USE_NAMESPACES 1
 
 #if PXR_USE_NAMESPACES
 
 #define PXR_NS pxr
-#define PXR_INTERNAL_NS usdBlender__pxrReserved__
+#define PXR_INTERNAL_NS pxrInternal_v0_23__pxrReserved__
 #define PXR_NS_GLOBAL ::PXR_NS
 
 namespace PXR_INTERNAL_NS { }
@@ -61,7 +61,7 @@ namespace PXR_NS {
 
 #endif // PXR_USE_NAMESPACES
 
-#if 0
+#if 1
 #define PXR_PYTHON_SUPPORT_ENABLED
 #endif
 

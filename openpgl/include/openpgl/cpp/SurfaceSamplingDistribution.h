@@ -50,11 +50,10 @@ struct SurfaceSamplingDistribution
      * @param field The guiding field of the scene.
      * @param pos The position the guiding distribution is queried for.
      * @param sample1D A random number used of a stochastic look-up is used.
-     * @param useParallaxCompensation If parallax compensation should be applied or not. @deprecated
      * @return true 
      * @return false 
      */
-    bool Init(const Field* field, const pgl_point3f& pos, float& sample1D, const bool useParallaxCompensation = true);
+    bool Init(const Field* field, const pgl_point3f& pos, float& sample1D);
 
     /**
      * @brief Clears/resets the internal representation of the guiding distribution. 
@@ -89,6 +88,16 @@ struct SurfaceSamplingDistribution
      * @return float The PDF for sampling @ref direction
      */
     float SamplePDF(const pgl_point2f& sample2D, pgl_vec3f& direction) const;
+
+    /**
+     * @brief Returns the PDF for the incoming radiance distibution.
+     * This PDF does not need to relate to the sampling PDF. It is used
+     * to estimate the normalized incoming radiance distriubtion (e.g., for RIS). 
+	 * 
+     * @param direction 
+     * @return float The PDF for incoming radiance distribution for @ref direction
+     */
+    float IncomingRadiancePDF(const pgl_vec3f& direction) const;
 
     /**
      * @brief Returns if the used representation supports for including the cosine 
@@ -186,6 +195,12 @@ OPENPGL_INLINE float SurfaceSamplingDistribution::SamplePDF(const pgl_point2f& s
     return pglSurfaceSamplingDistributionSamplePDF(m_surfaceSamplingDistributionHandle, sample2D, direction);    
 }
 
+OPENPGL_INLINE float SurfaceSamplingDistribution::IncomingRadiancePDF(const pgl_vec3f& direction) const
+{
+    OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
+    return pglSurfaceSamplingDistributionIncomingRadiancePDF(m_surfaceSamplingDistributionHandle, direction);
+}
+
 OPENPGL_INLINE bool SurfaceSamplingDistribution::Validate() const
 {
     OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
@@ -197,18 +212,12 @@ OPENPGL_INLINE void SurfaceSamplingDistribution::Clear()
     OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
     return pglSurfaceSamplingDistributionClear(m_surfaceSamplingDistributionHandle);
 }
-/*
-void SurfaceSamplingDistribution::Init(const Region& region, const pgl_point3f& pos, const bool useParallaxCompensation)
-{
-    OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
-    pglSurfaceSamplingDistributionInit(m_surfaceSamplingDistributionHandle, region.m_regionHandle, pos, useParallaxCompensation);
-}
-*/
-OPENPGL_INLINE bool SurfaceSamplingDistribution::Init(const Field* field, const pgl_point3f& pos, float& sample1D, const bool useParallaxCompensation)
+
+OPENPGL_INLINE bool SurfaceSamplingDistribution::Init(const Field* field, const pgl_point3f& pos, float& sample1D)
 {
     OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
     OPENPGL_ASSERT(field->m_fieldHandle);
-    return pglFieldInitSurfaceSamplingDistribution(field->m_fieldHandle, m_surfaceSamplingDistributionHandle, pos, &sample1D, useParallaxCompensation);
+    return pglFieldInitSurfaceSamplingDistribution(field->m_fieldHandle, m_surfaceSamplingDistributionHandle, pos, &sample1D);
 }
 
 OPENPGL_INLINE void SurfaceSamplingDistribution::ApplyCosineProduct(const pgl_vec3f& normal)
@@ -220,14 +229,12 @@ OPENPGL_INLINE void SurfaceSamplingDistribution::ApplyCosineProduct(const pgl_ve
 OPENPGL_INLINE bool SurfaceSamplingDistribution::SupportsApplyCosineProduct() const
 {
     OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
-    pglSurfaceSamplingDistributionSupportsApplyCosineProduct(m_surfaceSamplingDistributionHandle);
+    return pglSurfaceSamplingDistributionSupportsApplyCosineProduct(m_surfaceSamplingDistributionHandle);
 }
 
 OPENPGL_INLINE Region SurfaceSamplingDistribution::GetRegion() const
 {
     OPENPGL_ASSERT(m_surfaceSamplingDistributionHandle);
-    //OPENPGL_ASSERT(sampler);
-    //OPENPGL_ASSERT(&sampler->m_samplerHandle);
     PGLRegion regionHandle = pglSurfaceSamplingGetRegion(m_surfaceSamplingDistributionHandle);
     return Region(regionHandle);
 }

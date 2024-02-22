@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 #pragma once
@@ -8,7 +8,7 @@
 #include <OpenImageIO/platform.h>
 #include <OpenImageIO/type_traits.h>
 
-// We want the header-only implemention of fmt
+// We want the header-only implementation of fmt
 #ifndef FMT_HEADER_ONLY
 #    define FMT_HEADER_ONLY
 #endif
@@ -26,8 +26,16 @@
 
 // fmt 8.1 stopped automatically enabling formatting of anything that supports
 // ostream output. This breaks a lot! Re-enable this old behavior.
+// NOTE: fmt 10.0 removed this support entirely.
 #ifndef FMT_DEPRECATED_OSTREAM
 #    define FMT_DEPRECATED_OSTREAM 1
+#endif
+
+// fmt 9 started using the __float128 type, which is not supported by the
+// nvptx backend for llvm, so we disable its usage on this target, which
+// can be identified by the combination of __CUDA_ARCH__ and __clang__
+#if defined(__CUDA_ARCH__) && defined(__clang__) && !defined(FMT_USE_FLOAT128)
+#    define FMT_USE_FLOAT128 0
 #endif
 
 OIIO_PRAGMA_WARNING_PUSH
@@ -75,7 +83,7 @@ protected:
 // fmtlib custom formatter that formats a type `T` that has array-like
 // semantics (must have a valid operator[] and size() method) by printing each
 // element according to the format spec. For example, if the object has 3
-// float elements and the spec is "{.3f}", then the output might be "1.234
+// float elements and the spec is "{:.3f}", then the output might be "1.234
 // 2.345 3.456".
 //
 // In addition to the usual formatting spec, we also recognize the following
@@ -102,7 +110,7 @@ struct index_formatter : format_parser_with_separator {
     {
         std::string vspec = elem_fmt.size() ? fmt::format("{{:{}}}", elem_fmt)
                                             : std::string("{}");
-        for (size_t i = 0; i < v.size(); ++i) {
+        for (size_t i = 0; i < size_t(v.size()); ++i) {
             if (i)
                 fmt::format_to(ctx.out(), "{}", sep == ',' ? ", " : " ");
 #if FMT_VERSION >= 80000

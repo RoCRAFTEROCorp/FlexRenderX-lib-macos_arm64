@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 
@@ -131,10 +131,10 @@ public:
     /// Default ctr: assume ANSI escape sequences are ok.
     Term() noexcept {}
     /// Construct from a FILE*: ANSI codes ok if the file describes a
-    /// live console, otherwise they will be supressed.
+    /// live console, otherwise they will be suppressed.
     Term(FILE* file);
     /// Construct from a stream: ANSI codes ok if the file describes a
-    /// live console, otherwise they will be supressed.
+    /// live console, otherwise they will be suppressed.
     Term(const std::ostream& stream);
 
     /// ansi("appearance") returns the ANSI escape sequence for the named

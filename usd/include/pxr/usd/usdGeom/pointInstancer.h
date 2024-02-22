@@ -108,11 +108,20 @@ class SdfAssetPath;
 /// 
 /// Each instance's transformation is a combination of the SRT affine transform
 /// described by its scale, orientation, and position, applied \em after
-/// (i.e. less locally) than the transformation computed at the root of the
-/// prototype it is instancing.  In other words, to put an instance of a 
-/// PointInstancer into the space of the PointInstancer's parent prim:
+/// (i.e. less locally than) the local to parent transformation computed at 
+/// the root of the prototype it is instancing. 
 /// 
-/// 1. Apply (most locally) the authored transformation for 
+/// If your processing of prototype geometry naturally takes into account the 
+/// transform of the prototype root, then this term can be omitted from the 
+/// computation of each instance transform, and this can be controlled when 
+/// computing instance transformation matrices using the 
+/// UsdGeomPointInstancer::PrototypeXformInclusion enumeration.
+/// 
+/// To understand the computation of the instance transform, in order to put
+/// an instance of a PointInstancer into the space of the PointInstancer's 
+/// parent prim we do the following:
+/// 
+/// 1. Apply (most locally) the authored local to parent transformation for 
 /// <em>prototypes[protoIndices[i]]</em>
 /// 2. If *scales* is authored, next apply the scaling matrix from *scales[i]*
 /// 3. If *orientations* is authored: **if *angularVelocities* is authored**, 
@@ -142,11 +151,6 @@ class SdfAssetPath;
 /// angularVelocity to positions or orientations, we must scale by
 /// ( 1.0 / UsdStage::GetTimeCodesPerSecond() ), because velocities are recorded
 /// in units/second, while we are interpolating in UsdTimeCode ordinates.
-/// 
-/// Additionally, if *motion:velocityScale* is authored or inherited (see
-/// UsdGeomMotionAPI::ComputeVelocityScale()), it is used to scale both the
-/// velocity and angular velocity by a constant value during computation. The
-/// *motion:velocityScale* attribute is encoded by UsdGeomMotionAPI.
 /// 
 /// We provide both high and low-level API's for dealing with the
 /// transformation as a matrix, both will compute the instance matrices using
@@ -251,7 +255,7 @@ class SdfAssetPath;
 /// \code
 /// 01 def PointInstancer "Crowd_Mid"
 /// 02 {
-/// 03     rel prototypes = [ </Crowd_Mid/Prototypes/MaleThin_Business>, </Crowd_Mid/Prototypes/MaleTine_Casual> ]
+/// 03     rel prototypes = [ </Crowd_Mid/Prototypes/MaleThin_Business>, </Crowd_Mid/Prototypes/MaleThin_Casual> ]
 /// 04     
 /// 05     over "Prototypes" 
 /// 06     {
@@ -939,9 +943,7 @@ public:
     ///               This vector must be either the same size as
     ///               \p protoIndices or empty. If it is empty, no mask is
     ///               applied.
-    /// \param velocityScale - factor used to artificially increase the effect
-    ///                        of velocity and angular velocity on positions and
-    ///                        orientations respectively.
+    /// \param velocityScale - \deprecated.
     USDGEOM_API
     static bool
     ComputeInstanceTransformsAtTime(

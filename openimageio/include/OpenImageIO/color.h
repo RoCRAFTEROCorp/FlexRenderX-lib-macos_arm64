@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: BSD-3-Clause and Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 #pragma once
@@ -136,6 +136,13 @@ public:
     /// Retrieve the full list of known look names, as a vector of strings.
     std::vector<std::string> getLookNames() const;
 
+    /// Is the color space known to be linear? This is very conservative, and
+    /// will return false if it's not sure.
+    bool isColorSpaceLinear(string_view name) const;
+
+    /// Retrieve the full list of aliases for the named color space.
+    std::vector<std::string> getAliases(string_view color_space) const;
+
     /// Given the specified input and output ColorSpace, request a handle to
     /// a ColorProcessor.  It is possible that this will return an empty
     /// handle, if the inputColorSpace doesn't exist, the outputColorSpace
@@ -210,6 +217,17 @@ public:
     /// display is empty or not specified, the default display will be used.
     const char* getDefaultViewName(string_view display = "") const;
 
+    /// Returns the colorspace attribute of the (display, view) pair. (Note
+    /// that this may be either a color space or a display color space.)
+    /// Returns nullptr for failure.
+    const char* getDisplayViewColorSpaceName(const std::string& display,
+                                             const std::string& view) const;
+
+    /// Returns the looks attribute of a (display, view) pair. Returns nullptr
+    /// for failure.
+    const char* getDisplayViewLooks(const std::string& display,
+                                    const std::string& view) const;
+
     /// Construct a processor to transform from the given color space
     /// to the color space of the given display and view. You may optionally
     /// override the looks that are, by default, used with the display/view
@@ -265,7 +283,7 @@ public:
     ///
     /// Created ColorProcessors are cached, so asking for the same color
     /// space transformation multiple times shouldn't be very expensive.
-    ColorProcessorHandle createMatrixTransform(const Imath::M44f& M,
+    ColorProcessorHandle createMatrixTransform(M44fParam M,
                                                bool inverse = false) const;
 
     /// Given a filepath, ask OCIO what color space it thinks the file

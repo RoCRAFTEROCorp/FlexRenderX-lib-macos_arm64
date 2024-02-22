@@ -9,15 +9,18 @@
 
 #include <OSL/oslconfig.h>
 
-#include <OpenImageIO/ustring.h>
-
 
 OSL_NAMESPACE_ENTER
 
 class RendererServices;
+template<int WidthT>
+class BatchedRendererServices;
 class ShadingContext;
 struct ShaderGlobals;
 
+// Tags for polymorphic dispatch
+template <int SimdWidthT>
+class WidthOf {};
 
 
 /// Opaque pointer to whatever the renderer uses to represent a
@@ -39,6 +42,7 @@ OSL_GCC_PRAGMA(GCC diagnostic ignored "-Wunused-parameter")
 /// RendererServices defines an abstract interface through which a
 /// renderer may provide callback to the ShadingSystem.
 class OSLEXECPUBLIC RendererServices {
+    // Keep interface in sync with rs_free_function.h
 public:
     typedef TextureSystem::TextureHandle TextureHandle;
     typedef TextureSystem::Perthread TexturePerthread;
@@ -190,6 +194,10 @@ public:
     /// read or sampled.
     virtual bool good (TextureHandle *texture_handle);
 
+    /// Return true if the texture handle (previously returned by
+    /// get_texture_handle()) is udim
+    virtual bool is_udim (TextureHandle *texture_handle);
+
     /// Filtered 2D texture lookup for a single point.
     ///
     /// s,t are the texture coordinates; dsdx, dtdx, dsdy, and dtdy are
@@ -316,6 +324,16 @@ public:
                                    void *data,
                                    ustring *errormessage);
 
+    virtual bool get_texture_info (ustring filename,
+                                   TextureHandle *texture_handle,
+                                   float s, float t,
+                                   TexturePerthread *texture_thread_info,
+                                   ShadingContext *shading_context,
+                                   int subimage,
+                                   ustring dataname, TypeDesc datatype,
+                                   void *data,
+                                   ustring *errormessage);
+
 
     /// Lookup nearest points in a point cloud. It will search for
     /// points around the given center within the specified radius. A
@@ -356,6 +374,15 @@ public:
         bool shade;       ///< whether to shade what is hit
         ustring traceset; ///< named trace set
         TraceOpt () : mindist(0.0f), maxdist(1.0e30), shade(false) { }
+
+        enum class LLVMMemberIndex
+        {
+            mindist = 0,
+            maxdist,
+            shade,
+            traceset,
+            count
+        };
     };
 
     /// Immediately trace a ray from P in the direction R.  Return true
@@ -377,15 +404,6 @@ public:
 
     /// Return a pointer to the texture system (if available).
     virtual TextureSystem *texturesys () const;
-
-    /// Register a string with the renderer, so that the renderer can arrange
-    /// to make the string available in GPU memory as needed. Optionally specify
-    /// a variable name to associate with the string value.
-    virtual uint64_t register_string (const std::string& str,
-                                      const std::string& var_name)
-    {
-        return 0;
-    }
 
     virtual uint64_t register_global (const std::string& var_name,
                                       uint64_t           value)
@@ -411,6 +429,13 @@ public:
         NoiseOpt () : anisotropic(0), do_filter(true),
             direction(1.0f,0.0f,0.0f), bandwidth(1.0f), impulses(16.0f) { }
     };
+
+    /// A renderer may choose to support batched execution by providing pointers
+    /// to objects satisfying the BatchedRendererServices<WidthOf<#>> interface
+    /// for specific batch sizes.
+    /// Unless overridden, a nullptr is returned.
+    virtual BatchedRendererServices<16> * batched(WidthOf<16>);
+    virtual BatchedRendererServices<8> * batched(WidthOf<8>);
 
 protected:
     TextureSystem *m_texturesys;   // A place to hold a TextureSystem

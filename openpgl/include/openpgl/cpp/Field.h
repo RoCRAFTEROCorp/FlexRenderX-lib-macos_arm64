@@ -7,7 +7,6 @@
 
 #include "Region.h"
 #include "Device.h"
-#include "Sampler.h"
 #include "SampleStorage.h"
 
 #include <string>
@@ -88,41 +87,33 @@ struct Field
     pgl_box3f GetSceneBounds() const;
 
     /**
-     * @brief Updates the current approximation of the radiance field.
+     * @brief Updates the current approximation of the surface and radiance fields.
      *
      * @param sampleStorage
-     * @param numPerPixelSamples the number of sample per pixels used to generate the training data
      */
-    void Update(const SampleStorage& sampleStorage, const size_t& numPerPixelSamples);
+    void Update(const SampleStorage& sampleStorage);
+
+    /**
+     * @brief Updates the current approximation of the surface radiance field.
+     *
+     * @param sampleStorage
+     */
+    void UpdateSurface(const SampleStorage& sampleStorage);
+
+    /**
+     * @brief Updates the current approximation of the volume radiance field.
+     *
+     * @param sampleStorage
+     */
+    void UpdateVolume(const SampleStorage& sampleStorage);
 
     void Reset();
 
     /// Returns the number of performed training iterations.
     size_t GetIteration() const;
 
-    /// Returns the over all number of sample per pixel used across all training iterations.
-    size_t GetTotalSPP() const;
-
     /// Checks if the guiding information of the Field is valid (e.g., contains no invalid directional distributions). 
     bool Validate() const;
-
-    /**
-     * @brief Returns the spatial surface Region containing the approximation of the local incident radiance Distribution.
-     *
-     * @param position
-     * @param sampler
-     * @return Region
-     */
-    //Region GetSurfaceRegion(pgl_point3f position, Sampler* sampler);
-
-    /**
-     * @brief Returns the spatial volume Region containing the approximation of the local incident radiance Distribution.
-     *
-     * @param position
-     * @param sampler
-     * @return Region
-     */
-    //Region GetVolumeRegion(pgl_point3f position, Sampler* sampler);
 
     friend struct openpgl::cpp::SurfaceSamplingDistribution;
     friend struct openpgl::cpp::VolumeSamplingDistribution;
@@ -169,12 +160,6 @@ OPENPGL_INLINE size_t Field::GetIteration() const
     return pglFieldGetIteration(m_fieldHandle);
 }
 
-OPENPGL_INLINE size_t Field::GetTotalSPP() const
-{
-    OPENPGL_ASSERT(m_fieldHandle);
-    return pglFieldGetTotalSPP(m_fieldHandle);
-}
-
 OPENPGL_INLINE void Field::SetSceneBounds(const pgl_box3f& bounds)
 {
     OPENPGL_ASSERT(m_fieldHandle);
@@ -187,10 +172,22 @@ OPENPGL_INLINE pgl_box3f Field::GetSceneBounds() const
     return pglFieldGetSceneBounds(m_fieldHandle);
 }
 
-OPENPGL_INLINE void Field::Update(const SampleStorage& sampleStorage, const size_t& numPerPixelSamples)
+OPENPGL_INLINE void Field::Update(const SampleStorage& sampleStorage)
 {
     OPENPGL_ASSERT(m_fieldHandle);
-    pglFieldUpdate(m_fieldHandle, sampleStorage.m_sampleStorageHandle, numPerPixelSamples);
+    pglFieldUpdate(m_fieldHandle, sampleStorage.m_sampleStorageHandle);
+}
+
+OPENPGL_INLINE void Field::UpdateSurface(const SampleStorage& sampleStorage)
+{
+    OPENPGL_ASSERT(m_fieldHandle);
+    pglFieldUpdateSurface(m_fieldHandle, sampleStorage.m_sampleStorageHandle);
+}
+
+OPENPGL_INLINE void Field::UpdateVolume(const SampleStorage& sampleStorage)
+{
+    OPENPGL_ASSERT(m_fieldHandle);
+    pglFieldUpdateVolume(m_fieldHandle, sampleStorage.m_sampleStorageHandle);
 }
 
 OPENPGL_INLINE void Field::Reset()

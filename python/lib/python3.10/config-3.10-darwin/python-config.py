@@ -1,4 +1,4 @@
-#!/Users/brecht/dev/build_darwin/deps_33/Release/python/bin/python3.10
+#!/Users/brecht/dev/build_darwin/deps/Release/python/bin/python3.10
 # -*- python -*-
 
 # Keep this script in sync with python-config.sh.in

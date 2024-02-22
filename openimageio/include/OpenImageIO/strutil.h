@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 // clang-format off
@@ -18,6 +18,7 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <OpenImageIO/export.h>
@@ -49,6 +50,11 @@
 #    define OIIO_FORMAT_DEPRECATED
 #endif
 
+// If OIIO_PRINT_IS_SYNCHRONIZED is not defined, assume unsynchronized.
+#ifndef OIIO_PRINT_IS_SYNCHRONIZED
+#    define OIIO_PRINT_IS_SYNCHRONIZED 0
+#endif
+
 // Allow client software to know that at this moment, the fmt-based string
 // formatting is locale-independent. This was 0 in older versions when fmt
 // was locale dependent.
@@ -62,13 +68,16 @@ OIIO_NAMESPACE_BEGIN
 /// @brief     String-related utilities.
 namespace Strutil {
 
-/// Output the string to the file/stream in a synchronized fashion, so that
-/// buffers are flushed and internal mutex is used to prevent threads from
-/// clobbering each other -- output strings coming from concurrent threads
-/// may be interleaved, but each string is "atomic" and will never splice
-/// each other character-by-character.
-void OIIO_UTIL_API sync_output (FILE *file, string_view str);
-void OIIO_UTIL_API sync_output (std::ostream &file, string_view str);
+/// Output the string to the file/stream in a synchronized fashion, with an
+/// internal mutex used to prevent threads from clobbering each other --
+/// output strings coming from concurrent threads may be interleaved, but each
+/// string is "atomic" and will never splice each other
+/// character-by-character. If `flush` is true, the underlying stream will be
+/// flushed after the string is output.
+void OIIO_UTIL_API sync_output (FILE* file, string_view str,
+                                bool flush = true);
+void OIIO_UTIL_API sync_output (std::ostream& file, string_view str,
+                                bool flush = true);
 
 
 /// Construct a std::string in a printf-like fashion.  For example:
@@ -81,10 +90,7 @@ void OIIO_UTIL_API sync_output (std::ostream &file, string_view str);
 /// conventions (in particular, '.' as decimal separator for float values).
 #ifdef OIIO_DOXYGEN
 template<typename Str, typename... Args>
-inline std::string sprintf(const Str& fmt, Args&&... args)
-{
-    return ::fmt::sprintf(fmt, args...);
-}
+std::string sprintf(const Str& fmt, Args&&... args);
 #else
 using ::fmt::sprintf;
 #endif
@@ -118,6 +124,7 @@ using ::fmt::sprintf;
 
 namespace fmt {
 template<typename Str, typename... Args>
+OIIO_NODISCARD
 inline std::string format(const Str& fmt, Args&&... args)
 {
 #if FMT_VERSION >= 70000
@@ -187,35 +194,110 @@ inline void fprintf (std::ostream &file, const char* fmt, const Args&... args)
 
 
 
+namespace sync {
+
+/// Strutil::sync::print (fmt, ...)
+/// Strutil::sync::print (FILE*, fmt, ...)
+/// Strutil::sync::print (ostream& fmt, ...)
+///
+/// Output formatted strings to stdout, a FILE*, or a stream, using a
+/// "Python-like/std::format" type-safe formatting description. Results are
+/// locale-independent (use `{:n}` locale-aware formatting).
+///
+/// Output is fully thread-safe (the outputs are "atomic" to the file or
+/// stream), and if the stream is buffered, it is flushed after the output).
+
+#if FMT_VERSION >= 70000
+template<typename Str, typename... Args>
+inline void print (FILE *file, const Str& fmt, Args&&... args)
+{
+    sync_output (file, ::fmt::vformat(fmt, ::fmt::make_format_args(args...)));
+}
+
+template<typename Str, typename... Args>
+inline void print (const Str& fmt, Args&&... args)
+{
+    sync_output(stdout, ::fmt::vformat(fmt, ::fmt::make_format_args(args...)));
+}
+
+template<typename Str, typename... Args>
+inline void print (std::ostream &file, const Str& fmt, Args&&... args)
+{
+    sync_output (file, ::fmt::vformat(fmt, ::fmt::make_format_args(args...)));
+}
+
+#else
+
+template<typename... Args>
+inline void print (FILE *file, const char* fmt, Args&&... args)
+{
+    sync_output (file, ::fmt::format(fmt, std::forward<Args>(args)...));
+}
+
+template<typename... Args>
+inline void print (const char* fmt, Args&&... args)
+{
+    print(stdout, fmt, std::forward<Args>(args)...);
+}
+
+template<typename... Args>
+inline void print (std::ostream &file, const char* fmt, Args&&... args)
+{
+    sync_output (file, ::fmt::format(fmt, std::forward<Args>(args)...));
+}
+#endif
+} // namespace sync
+
+
+
 /// Strutil::print (fmt, ...)
 /// Strutil::print (FILE*, fmt, ...)
 /// Strutil::print (ostream& fmt, ...)
 ///
-/// Output formatted strings to stdout, a FILE*, or a stream, respectively.
-/// All use "Python-like" formatting description (as {fmt} does, and some
-/// day, std::format), are type-safe, are thread-safe (the outputs are
-/// "atomic", at least versus other calls to Strutil::*printf), and
-/// automatically flush their outputs. They are all locale-independent by
-/// default (use {:n} for locale-aware formatting).
+/// Output formatted strings to stdout, a FILE*, or a stream, using a
+/// "Python-like/std::format" type-safe formatting description. Results are
+/// locale-independent (use `{:n}` locale-aware formatting).
+///
+/// As wrappers around fmt::print (https://fmt.dev), these appear currently to
+/// be thread-safe and "atomic" (multiple concurrent calls using the same
+/// stream should not interleave their characters within the output strings).
+/// But we can't 100% guarantee that on all platforms and all versions of fmt.
+/// See the `Strutil::sync::print()` for similar functionality that is
+/// guaranteed to be thread-safe and atomic, as well as flush their outputs
+/// fully after each call (but are, as expected, slower). If
+/// `OIIO_PRINT_IS_SYNCHRONIZED` is defined to be 1 prior to including
+/// `<OpenImageIO/strutil.h>`, then print will be also be thread-safe and
+/// atomic, like `sync::print`.
+#ifdef OIIO_DOXYGEN
+template<typename... Args>
+void print (const char* fmt, const Args&... args);
 
 template<typename... Args>
-inline void print (const char* fmt, const Args&... args)
-{
-    sync_output (stdout, Strutil::fmt::format(fmt, args...));
-}
+void print (FILE *file, const char* fmt, const Args&... args);
 
 template<typename... Args>
-inline void print (FILE *file, const char* fmt, const Args&... args)
-{
-    sync_output (file, Strutil::fmt::format(fmt, args...));
+void print (std::ostream &file, const char* fmt, const Args&... args);
+
+#elif FMT_VERSION >= 70000 && !OIIO_PRINT_IS_SYNCHRONIZED
+using ::fmt::print;
+#else
+using sync::print;
+#endif
+
+
+namespace pvt {
+OIIO_UTIL_API void debug(string_view str);
 }
 
+/// `debug(format, ...)` prints debugging message when attribute "debug" is
+/// nonzero, which it is by default for DEBUG compiles or when the environment
+/// variable OPENIMAGEIO_DEBUG is set. This is preferred to raw output to
+/// stderr for debugging statements.
 template<typename... Args>
-inline void print (std::ostream &file, const char* fmt, const Args&... args)
+void debug(const char* fmt, Args&&... args)
 {
-    sync_output (file, Strutil::fmt::format(fmt, args...));
+    pvt::debug(fmt::format(fmt, std::forward<Args>(args)...));
 }
-
 
 
 
@@ -289,7 +371,7 @@ std::string OIIO_UTIL_API wordwrap (string_view src, int columns = 80,
 
 /// Our favorite "string" hash of a length of bytes. Currently, it is just
 /// a wrapper for an inlined, constexpr (if C++ >= 14), Cuda-safe farmhash.
-inline OIIO_CONSTEXPR14 size_t
+inline constexpr size_t
 strhash (size_t len, const char *s)
 {
     return OIIO::farmhash::inlined::Hash(s, len);
@@ -299,9 +381,9 @@ strhash (size_t len, const char *s)
 /// Hash a string_view. This is OIIO's default favorite string hasher.
 /// Currently, it uses farmhash, is constexpr (for C++14), and works in
 /// Cuda. This is rigged, though, so that empty strings hash always hash to
-/// 0 (that isn't would a raw farmhash would give you, but it's a useful
+/// 0 (that isn't what a raw farmhash would give you, but it's a useful
 /// property, especially for trivial initialization).
-inline OIIO_CONSTEXPR14 size_t
+inline constexpr size_t
 strhash (string_view s)
 {
     return s.length() ? strhash(s.length(), s.data()) : 0;
@@ -498,9 +580,7 @@ std::string join (const Sequence& seq, string_view sep /*= ""*/, size_t len)
 }
 
 /// Concatenate two strings, returning a std::string, implemented carefully
-/// to not perform any redundant copies or allocations. This is
-/// semantically equivalent to `Strutil::sprintf("%s%s", s, t)`, but is
-/// more efficient.
+/// to not perform any redundant copies or allocations.
 std::string OIIO_UTIL_API concat(string_view s, string_view t);
 
 /// Repeat a string formed by concatenating str n times.
@@ -665,7 +745,7 @@ int extract_from_list_string (std::vector<T, Allocator> &vals,
         if (nvals == 0)
             vals.push_back (v);
         else if (valuestrings[i].size()) {
-            if (vals.size() > i)  // don't replace non-existant entries
+            if (vals.size() > i)  // don't replace non-existent entries
                 vals[i] = from_string<T> (valuestrings[i]);
         }
         /* Otherwise, empty space between commas, so leave default alone */
@@ -774,8 +854,19 @@ struct OIIO_UTIL_API StringILess {
 
 
 /// Conversion of normal char-based strings (presumed to be UTF-8 encoding)
-/// to wide char string, wstring.
+/// to a UTF-16 encoded wide char string, wstring.
+std::wstring OIIO_UTIL_API utf8_to_utf16wstring (string_view utf8str) noexcept;
+
+#if OPENIMAGEIO_VERSION < 30000
+/// Old name for utf8_to_utf16wstring. Will be deprecated for OIIO 2.5+ and
+/// removed for OIIO 3.0. Use utf8_to_utf16wstring which is more clear that
+/// this particular conversion from utf8 to utf16 returns a std::wstring and
+/// not a std::u16string.
+#if OPENIMAGEIO_VERSION >= 20500
+OIIO_DEPRECATED("Use utf8_to_utf16wstring instead")
+#endif
 std::wstring OIIO_UTIL_API utf8_to_utf16 (string_view utf8str) noexcept;
+#endif
 
 /// Conversion from wstring UTF-16 to a UTF-8 std::string.  This is the
 /// standard way to convert from Windows wide character strings used for
@@ -783,12 +874,15 @@ std::wstring OIIO_UTIL_API utf8_to_utf16 (string_view utf8str) noexcept;
 /// functions like ImageInput::open().
 std::string OIIO_UTIL_API utf16_to_utf8(const std::wstring& utf16str) noexcept;
 
+/// Conversion from UTF-16 std::u16string to a UTF-8 std::string.
+std::string OIIO_UTIL_API utf16_to_utf8(const std::u16string& utf16str) noexcept;
+
 
 
 /// Copy at most size characters (including terminating 0 character) from
 /// src into dst[], filling any remaining characters with 0 values. Returns
 /// dst. Note that this behavior is identical to strncpy, except that it
-/// guarantees that there will be a termining 0 character.
+/// guarantees that there will be a terminating 0 character.
 OIIO_UTIL_API char * safe_strcpy (char *dst, string_view src, size_t size) noexcept;
 
 
@@ -803,6 +897,22 @@ OIIO_UTIL_API char* safe_strcat(char *dst, string_view src, size_t size) noexcep
 /// Return the length of null-terminated string `str`, up to maximum `size`.
 /// If str is nullptr, return 0. This is equivalent to C11 strnlen_s.
 OIIO_UTIL_API size_t safe_strlen(const char* str, size_t size) noexcept;
+
+
+/// Return a string_view that is a substring of the given C string, ending at
+/// the first null character or after size characters, whichever comes first.
+inline string_view safe_string_view(const char* str, size_t size) noexcept
+{
+    return string_view(str, safe_strlen(str, size));
+}
+
+/// Return a std::string that is a substring of the given C string, ending at
+/// the first null character or after size characters, whichever comes first.
+inline std::string safe_string(const char* str, size_t size)
+{
+    return safe_string_view(str, size);
+}
+
 
 
 /// Is the character a whitespace character (space, linefeed, tab, carrage
@@ -826,6 +936,14 @@ void OIIO_UTIL_API remove_trailing_whitespace (string_view &str) noexcept;
 inline void trim_whitespace (string_view &str) noexcept {
     skip_whitespace(str);
     remove_trailing_whitespace(str);
+}
+
+/// Return the portion of str that is trimmed of any whitespace (space, tab,
+/// linefeed, cr) from both the front and back.
+inline string_view trimmed_whitespace (string_view str) noexcept {
+    skip_whitespace(str);
+    remove_trailing_whitespace(str);
+    return str;
 }
 
 /// If str's first character is c (or first non-whitespace char is c, if
@@ -1022,5 +1140,9 @@ edit_distance(string_view a, string_view b,
               EditDistMetric metric = EditDistMetric::Levenshtein);
 
 }  // namespace Strutil
+
+
+// Bring the ever-useful Strutil::print into the OIIO namespace.
+using Strutil::print;
 
 OIIO_NAMESPACE_END

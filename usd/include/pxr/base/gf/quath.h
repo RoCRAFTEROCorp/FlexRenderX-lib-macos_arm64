@@ -37,8 +37,7 @@
 #include "pxr/base/gf/vec3h.h"
 #include "pxr/base/gf/traits.h"
 #include "pxr/base/gf/half.h"
-
-#include <boost/functional/hash.hpp>
+#include "pxr/base/tf/hash.h"
 
 #include <iosfwd>
 
@@ -94,6 +93,10 @@ class GfQuath
     /// Construct from GfQuatf.
     GF_API
     explicit GfQuath(class GfQuatf const &other);
+
+    /// Return the zero quaternion, with real coefficient 0 and an
+    /// imaginary coefficients all zero.
+    static GfQuath GetZero() { return GfQuath(0.0); }
 
     /// Return the identity quaternion, with real coefficient 1 and an
     /// imaginary coefficients all zero.
@@ -160,9 +163,7 @@ class GfQuath
 
     /// Hash.
     friend inline size_t hash_value(const GfQuath &q) {
-        size_t h = boost::hash<ScalarType>()(q.GetReal());
-        boost::hash_combine(h, q.GetImaginary());
-        return h;
+        return TfHash::Combine(q.GetReal(), q.GetImaginary());
     }
 
     /// Component-wise negation.

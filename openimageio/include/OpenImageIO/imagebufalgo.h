@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: BSD-3-Clause and Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 
@@ -19,6 +19,7 @@
 #include <OpenImageIO/fmath.h>
 #include <OpenImageIO/parallel.h>
 #include <OpenImageIO/span.h>
+#include <OpenImageIO/vecparam.h>
 
 #include <limits>
 
@@ -105,7 +106,7 @@ class Filter2D;
 /// `dst` parameter that is an uninitialized ImageBuf, the ROI (if set)
 /// determines the size of the result image. If the ROI is the default
 /// `All`, the result image size will be the union of the pixel data windows
-/// of the input images and have a data type determind by the data types of
+/// of the input images and have a data type determined by the data types of
 /// the input images.
 ///
 /// Most ImageBufAlgo functions also respect the `chbegin` and `chend`
@@ -165,6 +166,9 @@ public:
     Image_or_Const (std::initializer_list<const float> val) : m_type(VAL), m_val(val) {}
     Image_or_Const (const float *v, size_t s) : m_type(VAL), m_val(v,s) {}
     Image_or_Const (const float *v, int s) : m_type(VAL), m_val(v,s) {}
+
+    template<size_t N>
+    Image_or_Const(const float (&array)[N]) : Image_or_Const(cspan<float>(array)) {}
 
     bool is_img () const { return m_type == IMG; }
     bool is_val () const { return m_type == VAL; }
@@ -768,21 +772,21 @@ bool OIIO_API fit (ImageBuf &dst, const ImageBuf &src, Filter2D *filter,
 /// `dst` pixel; the filter's size is expressed in pixel units of the `dst`
 /// image.
 
-ImageBuf OIIO_API warp (const ImageBuf &src, const Imath::M33f &M,
+ImageBuf OIIO_API warp (const ImageBuf &src, M33fParam M,
                         string_view filtername = string_view(),
                         float filterwidth = 0.0f, bool recompute_roi = false,
                         ImageBuf::WrapMode wrap = ImageBuf::WrapDefault,
                         ROI roi={}, int nthreads=0);
-ImageBuf OIIO_API warp (const ImageBuf &src, const Imath::M33f &M,
+ImageBuf OIIO_API warp (const ImageBuf &src, M33fParam M,
                         const Filter2D *filter, bool recompute_roi = false,
                         ImageBuf::WrapMode wrap = ImageBuf::WrapDefault,
                         ROI roi = {}, int nthreads=0);
-bool OIIO_API warp (ImageBuf &dst, const ImageBuf &src, const Imath::M33f &M,
+bool OIIO_API warp (ImageBuf &dst, const ImageBuf &src, M33fParam M,
                     string_view filtername = string_view(),
                     float filterwidth = 0.0f, bool recompute_roi = false,
                     ImageBuf::WrapMode wrap = ImageBuf::WrapDefault,
                     ROI roi={}, int nthreads=0);
-bool OIIO_API warp (ImageBuf &dst, const ImageBuf &src, const Imath::M33f &M,
+bool OIIO_API warp (ImageBuf &dst, const ImageBuf &src, M33fParam M,
                     const Filter2D *filter, bool recompute_roi = false,
                     ImageBuf::WrapMode wrap = ImageBuf::WrapDefault,
                     ROI roi = {}, int nthreads=0);
@@ -1462,7 +1466,7 @@ bool OIIO_API color_range_check (const ImageBuf &src,
 OIIO_API ROI nonzero_region (const ImageBuf &src, ROI roi={}, int nthreads=0);
 
 
-/// Compute the SHA-1 byte hash for all the pixels in the specifed region of
+/// Compute the SHA-1 byte hash for all the pixels in the specified region of
 /// the image.  If `blocksize` > 0, the function will compute separate SHA-1
 /// hashes of each `blocksize` batch of scanlines, then return a hash of the
 /// individual hashes.  This is just as strong a hash, but will NOT match a
@@ -1801,7 +1805,7 @@ bool OIIO_API erode (ImageBuf &dst, const ImageBuf &src,
 ///             establish a context (for example, a shot-specific transform).
 /// @param  processor
 ///             For the varieties of `colorconvert()` that have a
-///             `processor` paramater, it is a raw `ColorProcessor*` object
+///             `processor` parameter, it is a raw `ColorProcessor*` object
 ///             that implements the color transformation. This is a special
 ///             object created by a `ColorConfig` (see `OpenImageIO/color.h`
 ///             for details).
@@ -1879,12 +1883,13 @@ inline bool colorconvert (float *color, int nchannels,
 ///             "not pre-multiplied colors").
 ///
 /// @version 2.1+
+///
 ImageBuf OIIO_API colormatrixtransform (const ImageBuf &src,
-                                    const Imath::M44f& M, bool unpremult=true,
-                                    ROI roi={}, int nthreads=0);
+                                        M44fParam M, bool unpremult=true,
+                                        ROI roi={}, int nthreads=0);
 /// Write to an existing image `dst` (allocating if it is uninitialized).
 bool OIIO_API colormatrixtransform (ImageBuf &dst, const ImageBuf &src,
-                                    const Imath::M44f& M, bool unpremult=true,
+                                    M44fParam M, bool unpremult=true,
                                     ROI roi={}, int nthreads=0);
 
 
@@ -1943,11 +1948,11 @@ bool OIIO_API ociolook (ImageBuf &dst, const ImageBuf &src, string_view looks,
 /// alpha. Any additional channels will be simply copied unaltered.
 ///
 /// @param  display
-///             The OCIO "display" to apply. If this is the empty string,
-///             the default display will be used.
+///             The OCIO "display" to apply. If this is `"default"` or the
+///             empty string `""`, the default display will be used.
 /// @param  view
-///             The OCIO "view" to use. If this is the empty string, the
-///             default view for this display will be used.
+///             The OCIO "view" to use. If this is `"default"` or the empty
+///             string `""`, the default view for this display will be used.
 /// @param  fromspace
 ///             If `fromspace` is not supplied, it will assume that the
 ///             source color space is whatever is indicated by the source
@@ -2106,6 +2111,8 @@ enum MakeTextureMode {
 ///    - `worldtoscreen` (matrix) : World-to-screen space matrix of the view.
 ///    - `worldtoNDC` (matrix) :    World-to-NDC space matrix of the view.
 ///    - `wrapmodes` (string) :     Default: "black,black"
+///    - `handed` (string) :        "left" or "right" reveals the handedness of
+///                                 the coordinates for normal maps. ("")
 ///    - `maketx:verbose` (int) :   How much detail should go to outstream (0).
 ///    - `maketx:runstats` (int) :  If nonzero, print run stats to outstream (0).
 ///    - `maketx:resize` (int) :    If nonzero, resize to power of 2. (0)
@@ -2174,15 +2181,16 @@ enum MakeTextureMode {
 ///                           If set, will specify the output file format.
 ///                           (default: "", meaning infer the format from
 ///                           the output filename)
-///    - `maketx:prman_metadata` (int) :
-///                           If set, output some metadata that PRMan will
-///                           need for its textures. (0)
 ///    - `maketx:oiio_options` (int) :
 ///                           (Deprecated; all are handled by default)
 ///    - `maketx:prman_options` (int) :
 ///                           If nonzero, override a whole bunch of settings
 ///                           as needed to make textures that are
-///                           compatible with PRMan. (0)
+///                           compatible with PRMan. This also enables
+///                           prman_metadata. (0)
+///    - `maketx:prman_metadata` (int) :
+///                           If set, output some metadata that PRMan will
+///                           need for its textures. (0)
 ///    - `maketx:mipimages` (string) :
 ///                           Semicolon-separated list of alternate images
 ///                           to be used for individual MIPmap levels,
@@ -2303,22 +2311,22 @@ bool OIIO_API make_texture (MakeTextureMode mode,
 /// @}
 
 
-/// Convert an OpenCV cv::Mat into an ImageBuf, copying the pixels
-/// (optionally converting to the pixel data type specified by `convert`, if
-/// not UNKNOWN, which means to preserve the original data type if
-/// possible).  Return true if ok, false if it couldn't figure out how to
-/// make the conversion from Mat to ImageBuf. If OpenImageIO was compiled
-/// without OpenCV support, this function will return an empty image with
-/// error message set.
+/// Convert an OpenCV cv::Mat into an ImageBuf, copying the pixels (optionally
+/// converting to the pixel data type specified by `convert`, if not UNKNOWN,
+/// which means to preserve the original data type if possible).  Return true
+/// if ok, false if it was not able to make the conversion from Mat to
+/// ImageBuf. Any error messages can be retrieved by calling `geterror()` on
+/// the returned ImageBuf. If OpenImageIO was compiled without OpenCV support,
+/// this function will return false.
 OIIO_API ImageBuf
 from_OpenCV (const cv::Mat& mat, TypeDesc convert = TypeUnknown,
              ROI roi={}, int nthreads=0);
 
 /// Construct an OpenCV cv::Mat containing the contents of ImageBuf src, and
-/// return true. If it is not possible, or if OpenImageIO was compiled
-/// without OpenCV support, then return false. Note that OpenCV only
-/// supports up to 4 channels, so >4 channel images will be truncated in the
-/// conversion.
+/// return true. If it is not possible, or if OpenImageIO was compiled without
+/// OpenCV support, then return false. Any error messages can be retrieved by
+/// calling OIIO::geterror(). Note that OpenCV only supports up to 4 channels,
+/// so >4 channel images will be truncated in the conversion.
 OIIO_API bool to_OpenCV (cv::Mat& dst, const ImageBuf& src,
                          ROI roi={}, int nthreads=0);
 
@@ -2443,16 +2451,19 @@ bool OIIO_API deep_holdout (ImageBuf &dst, const ImageBuf &src,
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool fill (ImageBuf &dst, const float *values,
                   ROI roi={}, int nthreads=0) {
     int nc (roi.defined() ? roi.nchannels() : dst.nchannels());
     return fill (dst, {values, nc}, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool fill (ImageBuf &dst, const float *top, const float *bottom,
                   ROI roi={}, int nthreads=0) {
     int nc (roi.defined() ? roi.nchannels() : dst.nchannels());
     return fill (dst, {top, nc}, {bottom, nc}, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool fill (ImageBuf &dst, const float *topleft, const float *topright,
                   const float *bottomleft, const float *bottomright,
                   ROI roi={}, int nthreads=0) {
@@ -2461,6 +2472,7 @@ inline bool fill (ImageBuf &dst, const float *topleft, const float *topright,
                  {bottomright, nc}, roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool checker (ImageBuf &dst, int width, int height, int depth,
                      const float *color1, const float *color2,
                      int xoffset=0, int yoffset=0, int zoffset=0,
@@ -2470,44 +2482,54 @@ inline bool checker (ImageBuf &dst, int width, int height, int depth,
                     xoffset, yoffset, zoffset, roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool add (ImageBuf &dst, const ImageBuf &A, const float *B,
                  ROI roi={}, int nthreads=0) {
     return add (dst, A, {B,A.nchannels()}, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool sub (ImageBuf &dst, const ImageBuf &A, const float *B,
                  ROI roi={}, int nthreads=0) {
     return sub (dst, A, {B,A.nchannels()}, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool absdiff (ImageBuf &dst, const ImageBuf &A, const float *B,
                      ROI roi={}, int nthreads=0) {
     return absdiff (dst, A, cspan<float>(B,A.nchannels()), roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool mul (ImageBuf &dst, const ImageBuf &A, const float *B,
                  ROI roi={}, int nthreads=0) {
     return mul (dst, A, {B, A.nchannels()}, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool div (ImageBuf &dst, const ImageBuf &A, const float *B,
                  ROI roi={}, int nthreads=0) {
     return div (dst, A, {B, A.nchannels()}, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool mad (ImageBuf &dst, const ImageBuf &A, const float *B,
                  const ImageBuf &C, ROI roi={}, int nthreads=0) {
     return mad (dst, A, {B, A.nchannels()}, C, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool mad (ImageBuf &dst, const ImageBuf &A, const ImageBuf &B,
                  const float *C, ROI roi={}, int nthreads=0) {
     return mad (dst, A, C, B, roi, nthreads);
 }
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool mad (ImageBuf &dst, const ImageBuf &A, const float *B,
                  const float *C, ROI roi={}, int nthreads=0) {
     return mad (dst, A, {B, A.nchannels()}, {C, A.nchannels()}, roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool pow (ImageBuf &dst, const ImageBuf &A, const float *B,
                  ROI roi={}, int nthreads=0) {
     return pow (dst, A, {B, A.nchannels()}, roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool channel_sum (ImageBuf &dst, const ImageBuf &src,
                          const float *weights=nullptr, ROI roi={},
                          int nthreads=0) {
@@ -2515,6 +2537,7 @@ inline bool channel_sum (ImageBuf &dst, const ImageBuf &src,
                         roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool channels (ImageBuf &dst, const ImageBuf &src,
                       int nchannels, const int *channelorder,
                       const float *channelvalues=nullptr,
@@ -2527,6 +2550,7 @@ inline bool channels (ImageBuf &dst, const ImageBuf &src,
                      shuffle_channel_names, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool clamp (ImageBuf &dst, const ImageBuf &src,
                    const float *min=nullptr, const float *max=nullptr,
                    bool clampalpha01 = false,
@@ -2536,12 +2560,14 @@ inline bool clamp (ImageBuf &dst, const ImageBuf &src,
                   roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes span<> instead of raw pointer (2.0)")
 inline bool isConstantColor (const ImageBuf &src, float *color,
                              ROI roi={}, int nthreads=0) {
     int nc = roi.defined() ? std::min(roi.chend,src.nchannels()) : src.nchannels();
     return isConstantColor (src, {color, color ? nc : 0}, roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool color_count (const ImageBuf &src, imagesize_t *count,
                          int ncolors, const float *color,
                          const float *eps=nullptr,
@@ -2552,6 +2578,7 @@ inline bool color_count (const ImageBuf &src, imagesize_t *count,
                         roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes span<> instead of raw pointer (2.0)")
 inline bool color_range_check (const ImageBuf &src, imagesize_t *lowcount,
                                imagesize_t *highcount, imagesize_t *inrangecount,
                                const float *low, const float *high,
@@ -2561,6 +2588,7 @@ inline bool color_range_check (const ImageBuf &src, imagesize_t *lowcount,
                               roi, nthreads);
 }
 
+//OIIO_DEPRECATED("use version that takes cspan<> instead of raw pointer (2.0)")
 inline bool render_text (ImageBuf &dst, int x, int y, string_view text,
                          int fontsize, string_view fontname,
                          const float *textcolor) {

@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: BSD-3-Clause and Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 
@@ -43,8 +43,8 @@
 // guarantees at all.
 //
 #define OIIO_VERSION_MAJOR 2
-#define OIIO_VERSION_MINOR 3
-#define OIIO_VERSION_PATCH 20
+#define OIIO_VERSION_MINOR 4
+#define OIIO_VERSION_PATCH 15
 #define OIIO_VERSION_TWEAK 0
 #define OIIO_VERSION_RELEASE_TYPE 
 
@@ -73,13 +73,13 @@
 // We also define the old name for backwards compatibility purposes.
 #define OPENIMAGEIO_VERSION OIIO_VERSION
 
-// Magic macros to make OIIO_VERSION_STRING that looks like "1.2.3"
-#define OIIO_MAKE_VERSION_STRING2(a,b,c,d) #a "." #b "." #c #d
-#define OIIO_MAKE_VERSION_STRING(a,b,c,d) OIIO_MAKE_VERSION_STRING2(a,b,c,d)
+// Magic macros to make OIIO_VERSION_STRING that looks like "1.2.3.0"
+#define OIIO_MAKE_VERSION_STRING2(a,b,c,d,e) #a "." #b "." #c "." #d #e
+#define OIIO_MAKE_VERSION_STRING(a,b,c,d,e) OIIO_MAKE_VERSION_STRING2(a,b,c,d,e)
 #define OIIO_VERSION_STRING \
     OIIO_MAKE_VERSION_STRING(OIIO_VERSION_MAJOR, \
                              OIIO_VERSION_MINOR, OIIO_VERSION_PATCH, \
-                             OIIO_VERSION_RELEASE_TYPE)
+                             OIIO_VERSION_TWEAK, OIIO_VERSION_RELEASE_TYPE)
 #define OIIO_INTRO_STRING "OpenImageIO " OIIO_VERSION_STRING " http://www.openimageio.org"
 
 // Only major.minor.patch.tweak, omit any release type
@@ -90,13 +90,13 @@
 
 
 // Establish the name spaces
-namespace OpenImageIO_v2_3 { }
-namespace OIIO = OpenImageIO_v2_3;
+namespace OpenImageIO_v2_4 { }
+namespace OIIO = OpenImageIO_v2_4;
 
 // Macros to use in each file to enter and exit the right name spaces.
-#define OIIO_NAMESPACE OpenImageIO_v2_3
-#define OIIO_NAMESPACE_STRING "OpenImageIO_v2_3"
-#define OIIO_NAMESPACE_BEGIN namespace OpenImageIO_v2_3 {
+#define OIIO_NAMESPACE OpenImageIO_v2_4
+#define OIIO_NAMESPACE_STRING "OpenImageIO_v2_4"
+#define OIIO_NAMESPACE_BEGIN namespace OpenImageIO_v2_4 {
 #define OIIO_NAMESPACE_END }
 #define OIIO_NAMESPACE_USING using namespace OIIO;
 
@@ -154,14 +154,22 @@ namespace OIIO = OpenImageIO_v2_3;
 #define OIIO_PLUGIN_EXPORTS_END }
 #endif
 
+// Which version of Imath is used in the OIIO API?
+#define OIIO_USING_IMATH_VERSION_MAJOR 3
+#define OIIO_USING_IMATH_VERSION_MINOR 1
+
 // Which CPP standard (11, 14, etc.) was this copy of OIIO *built* with?
-#define OIIO_BUILD_CPP 14
+#define OIIO_BUILD_CPP 17
 
 // DEPRECATED(2.1): old macros separately giving compatibility.
-#define OIIO_BUILD_CPP11 (14 >= 11)
-#define OIIO_BUILD_CPP14 (14 >= 14)
-#define OIIO_BUILD_CPP17 (14 >= 17)
-#define OIIO_BUILD_CPP20 (14 >= 20)
+#define OIIO_BUILD_CPP11 (17 >= 11)
+#define OIIO_BUILD_CPP14 (17 >= 14)
+#define OIIO_BUILD_CPP17 (17 >= 17)
+#define OIIO_BUILD_CPP20 (17 >= 20)
 
-#endif
 
+// Was the project built with TBB support?
+#define OIIO_TBB 1
+
+
+#endif  /* defined(OPENIMAGEIO_VERSION_H) */

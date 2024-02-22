@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: BSD-3-Clause and Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 /// @file  simd.h
@@ -16,6 +16,7 @@
 ///   Syrah:     https://github.com/boulos/syrah
 ///   Embree:    https://github.com/embree
 ///   Vectorial: https://github.com/scoopr/vectorial
+///   Anger Fog: https://github.com/vectorclass/version2
 ///
 /// To find out which CPU features you have:
 ///   Linux: cat /proc/cpuinfo
@@ -23,17 +24,24 @@
 ///
 /// Additional web resources:
 ///   http://www.codersnotes.com/notes/maths-lib-2016/
+///   https://www.agner.org/optimize/
 
 // clang-format off
 
 #pragma once
+#define OIIO_SIMD_H 1
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
-#include <OpenImageIO/Imath.h>
+#ifdef OIIO_INTERNAL
+#   include <OpenImageIO/half.h>
+#endif
+
 #include <OpenImageIO/dassert.h>
 #include <OpenImageIO/platform.h>
+#include <OpenImageIO/vecparam.h>
 
 #include <OpenImageIO/detail/fmt.h>
 
@@ -67,25 +75,47 @@
 // OIIO_SIMD_HAS_SIMD8 : nonzero if vfloat8, vint8, vbool8 are defined
 // OIIO_SIMD_HAS_SIMD16 : nonzero if vfloat16, vint16, vbool16 are defined
 
+#if defined(_M_ARM64) || defined(__aarch64__) || defined(__aarch64)
+#  ifndef __ARM_NEON__
+#      define __ARM_NEON__
+#  endif
+#endif
+
+// Disable Intel SIMD intrinsics on non-Intel architectures (including
+// building for Cuda on an Intel host).
+#if defined(_M_ARM64) || defined(__aarch64) || defined(__aarch64__) \
+    || defined(__CUDA_ARCH__)
+#  ifndef OIIO_NO_SSE
+#    define OIIO_NO_SSE 1
+#  endif
+#  ifndef OIIO_NO_AVX
+#    define OIIO_NO_AVX 1
+#  endif
+#  ifndef OIIO_NO_AVX2
+#    define OIIO_NO_AVX2 1
+#  endif
+#endif
+
+#if !(defined(_M_ARM64) || defined(__aarch64) || defined(__aarch64__)) || defined(__CUDA_ARCH__)
+#  ifndef OIIO_NO_NEON
+#    define OIIO_NO_NEON 1
+#  endif
+#endif
+
 #if defined(__CUDA_ARCH__)
     // Cuda -- don't include any of these headers
 #elif defined(_WIN32)
 #  include <intrin.h>
 #elif defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__)) || defined(__e2k__)
 #  include <x86intrin.h>
-#elif defined(__GNUC__) && defined(__ARM_NEON__)
+#elif defined(__GNUC__) && defined(__ARM_NEON__) && !defined(OIIO_NO_NEON)
 #  include <arm_neon.h>
 #endif
 
-// Disable SSE for 32 bit Windows patforms, it's unreliable and hard for us
+// Disable SSE for 32 bit Windows platforms, it's unreliable and hard for us
 // to test thoroughly. We presume that anybody needing high performance
 // badly enough to want SIMD also is on a 64 bit CPU.
 #if defined(_WIN32) && defined(__i386__) && !defined(__x86_64__) && !defined(OIIO_NO_SSE)
-#define OIIO_NO_SSE 1
-#endif
-
-// Make sure to disable SSE intrinsics when compiling for Cuda.
-#if defined(__CUDA_ARCH__) && !defined(OIIO_NO_SSE)
 #define OIIO_NO_SSE 1
 #endif
 
@@ -198,8 +228,6 @@
 #  define OIIO_F16C_ENABLED 0
 #endif
 
-// FIXME Future: support ARM Neon
-// Uncomment this when somebody with Neon can verify it works
 #if defined(__ARM_NEON__) && !defined(OIIO_NO_NEON)
 #  define OIIO_SIMD 4
 #  define OIIO_SIMD_NEON 1
@@ -245,7 +273,6 @@
 #endif
 
 
-
 OIIO_NAMESPACE_BEGIN
 
 namespace simd {
@@ -275,7 +302,16 @@ typedef vfloat3 float3;
 typedef vfloat4 float4;
 typedef vfloat8 float8;
 
+} // namespace simd
 
+
+// Force has_subscript_N to understand that our simd::vfloat3 counts as a
+// 3-vector, even though its padding to 4 values makes it look the wrong size.
+template<> struct has_subscript_N<simd::vfloat3, float, 3> : public std::true_type { };
+
+
+
+namespace simd {
 
 //////////////////////////////////////////////////////////////////////////
 // Template magic to determine the raw SIMD types involved, and other
@@ -460,7 +496,7 @@ template<> struct is_simd<matrix44> : std::true_type {};
 //
 // No implementations are given inline except for the briefest, completely
 // generic methods that don't have any architecture-specific overloads.
-// After the class defintions, there will be an immense pile of full
+// After the class definitions, there will be an immense pile of full
 // implementation definitions, which casual users are not expected to
 // understand.
 //////////////////////////////////////////////////////////////////////////
@@ -1846,6 +1882,18 @@ public:
     /// Construct from the underlying SIMD type
     vfloat4 (const simd_t& m) : m_simd(m) { }
 
+    /// Construct from a generic subscripted 3-vector, including Imath::V3f.
+    template<typename V, OIIO_ENABLE_IF(has_subscript_N<V, value_t, 3>::value
+                                        && !std::is_same<V, vfloat3>::value)>
+    explicit vfloat4 (const V& v) { load (v[0], v[1], v[2]); }
+
+    /// Construct from a generic subscripted or xyzw 4-vector, including
+    /// Imath::V4f.
+    template<typename V, OIIO_ENABLE_IF((has_subscript_N<V, value_t, 4>::value
+                                         || has_xyzw<V, value_t>::value))
+                                        && !std::is_same<V, vfloat4>::value>
+    explicit vfloat4(const V& v) { load ((const value_t *)&v); }
+
     /// Return the raw SIMD type
     operator simd_t () const { return m_simd; }
     simd_t simd () const { return m_simd; }
@@ -1855,17 +1903,13 @@ public:
     const value_t* data () const { return (const value_t*)this; }
     value_t* data () { return (value_t*)this; }
 
-    /// Construct from a Imath::V3f
-    explicit vfloat4 (const Imath::V3f &v) { load (v[0], v[1], v[2]); }
-
+#ifdef INCLUDED_IMATHVEC_H
     /// Cast to a Imath::V3f
     const Imath::V3f& V3f () const { return *(const Imath::V3f*)this; }
 
-    /// Construct from a Imath::V4f
-    explicit vfloat4 (const Imath::V4f &v) { load ((const float *)&v); }
-
     /// Cast to a Imath::V4f
     const Imath::V4f& V4f () const { return *(const Imath::V4f*)this; }
+#endif
 
     /// Construct from a pointer to 4 unsigned short values
     explicit vfloat4 (const unsigned short *vals) { load(vals); }
@@ -1906,11 +1950,24 @@ public:
     /// Set all components to 0.0
     void clear ();
 
-    /// Assign from a Imath::V4f
-    const vfloat4 & operator= (const Imath::V4f &v);
+    /// Assign from a generic subscripted or xyzw 4-vector, including an
+    /// Imath::V4f.
+    template<typename V, OIIO_ENABLE_IF((has_subscript_N<V, value_t, 4>::value
+                                         || has_xyzw<V, value_t>::value)
+                                        && !std::is_same<V, vfloat4>::value)>
+    const vfloat4 & operator= (const V& v) {
+        load ((const float *)&v);
+        return *this;
+    }
 
-    /// Assign from a Imath::V3f
-    const vfloat4 & operator= (const Imath::V3f &v);
+    /// Assign from a generic subscripted 3-vector, including an
+    /// Imath::V3f.
+    template<typename V, OIIO_ENABLE_IF(has_subscript_N<V, value_t, 3>::value
+                                        && !std::is_same<V, vfloat3>::value)>
+    const vfloat4 & operator= (const V& v) {
+        load (v[0], v[1], v[2], 0.0f);
+        return *this;
+    }
 
     /// Component access (get)
     float operator[] (int i) const;
@@ -2118,7 +2175,7 @@ inline vint4 floori (const vfloat4& a) { return ifloor(a); }  // DEPRECATED(1.8)
 
 /// Per-element round to nearest integer.
 /// CAVEAT: the rounding when mid-way between integers may differ depending
-/// on hardware. Intel SSE/AVX does "banker's founding" (to nearest even
+/// on hardware. Intel SSE/AVX does "banker's rounding" (to nearest even
 /// integer) but std::round() says to round away from 0 regardless of
 /// current rounding mode (but that is multiple instructions on x64).
 /// USE WITH CAUTION, and maybe avoid this if it is critical to exactly
@@ -2181,11 +2238,23 @@ public:
     /// Construct from a single value (store it in all slots)
     vfloat3 (float a) { load(a); }
 
-    /// Construct from 3 or 4 values
+    /// Construct from 3 values
     vfloat3 (float a, float b, float c) { vfloat4::load(a,b,c); }
 
-    /// Construct from a pointer to 4 values
+    /// Construct from a pointer to 3 values
     vfloat3 (const float *f) { load (f); }
+
+    /// Construct from something that looks like a generic 3-vector class,
+    /// having .x, .y, .z float elements and nothing more. This should be able
+    /// to capture from an Imath::V3f or an OIIO::V3fParam.
+    template<typename V, OIIO_ENABLE_IF(has_xyz<V, float>::value)>
+    vfloat3(const V& v) : vfloat3(v.x, v.y, v.z) { }
+
+    /// Construct from something that looks like a generic 3-vector class,
+    /// having an operator[] that returns a float and is the size of 3 floats.
+    template<typename V, OIIO_ENABLE_IF(has_subscript_N<V, float, 3>::value
+                                        && !has_xyz<V, float>::value)>
+    vfloat3(const V& v) : vfloat3(v[0], v[1], v[2]) { }
 
     /// Copy construct from another vfloat3
     vfloat3 (const vfloat3 &other);
@@ -2202,11 +2271,10 @@ public:
     explicit vfloat3 (const simd_t& m) : vfloat4(m) { }
 #endif
 
-    /// Construct from a Imath::V3f
-    vfloat3 (const Imath::V3f &v) : vfloat4(v) { }
-
+#ifdef INCLUDED_IMATHVEC_H
     /// Cast to a Imath::V3f
     const Imath::V3f& V3f () const { return *(const Imath::V3f*)this; }
+#endif
 
     /// Construct from a pointer to 4 unsigned short values
     explicit vfloat3 (const unsigned short *vals) { load(vals); }
@@ -2272,8 +2340,13 @@ public:
     void store (half *values) const;
 #endif
 
-    /// Store into an Imath::V3f reference.
-    void store (Imath::V3f &vec) const;
+    /// Store into a generic subscripted or xyz 3-vector, including Imath::V3f.
+    template<typename V, OIIO_ENABLE_IF((has_subscript_N<V, value_t, 3>::value
+                                         || has_xyzw<V, value_t>::value)
+                                        && !std::is_same<V, vfloat3>::value)>
+    void store(V& vec) const {
+        store((value_t *)&vec);
+    }
 
     // Math operators -- define in terms of vfloat3.
     friend vfloat3 operator+ (const vfloat3& a, const vfloat3& b);
@@ -2327,59 +2400,42 @@ public:
     static constexpr int elements = 16;
 
     // Uninitialized
-    OIIO_FORCEINLINE matrix44 ()
-#ifndef OIIO_SIMD_SSE
-        : m_mat(Imath::UNINITIALIZED)
-#endif
-    { }
+    OIIO_FORCEINLINE matrix44() { }
 
-    /// Construct from a reference to an Imath::M44f
-    OIIO_FORCEINLINE explicit matrix44 (const Imath::M44f &M) {
-#if OIIO_SIMD_SSE
-        m_row[0].load (M[0]);
-        m_row[1].load (M[1]);
-        m_row[2].load (M[2]);
-        m_row[3].load (M[3]);
-#else
-        m_mat = M;
-#endif
+    /// Copy constructor
+    OIIO_FORCEINLINE matrix44 (const matrix44 &M) {
+        m_row[0] = M[0];
+        m_row[1] = M[1];
+        m_row[2] = M[2];
+        m_row[3] = M[3];
     }
 
     /// Construct from a float array
     OIIO_FORCEINLINE explicit matrix44 (const float *f) {
-#if OIIO_SIMD_SSE
         m_row[0].load (f+0);
         m_row[1].load (f+4);
         m_row[2].load (f+8);
         m_row[3].load (f+12);
-#else
-        m_mat = *(const Imath::M44f*)f;
-#endif
     }
+
+    /// Construct from an OIIO::M44fParam (including an Imath::M44f)
+    OIIO_FORCEINLINE matrix44(M44fParam M) : matrix44(M.data()) { }
 
     /// Construct from 4 vfloat4 rows
     OIIO_FORCEINLINE explicit matrix44 (const vfloat4& a, const vfloat4& b,
                                         const vfloat4& c, const vfloat4& d) {
-#if OIIO_SIMD_SSE
-        m_row[0] = a; m_row[1] = b; m_row[2] = c; m_row[3] = d;
-#else
-        a.store (m_mat[0]);
-        b.store (m_mat[1]);
-        c.store (m_mat[2]);
-        d.store (m_mat[3]);
-#endif
+        m_row[0] = a;
+        m_row[1] = b;
+        m_row[2] = c;
+        m_row[3] = d;
     }
     /// Construct from 4 float[4] rows
     OIIO_FORCEINLINE explicit matrix44 (const float *a, const float *b,
                                         const float *c, const float *d) {
-#if OIIO_SIMD_SSE
-        m_row[0].load(a); m_row[1].load(b); m_row[2].load(c); m_row[3].load(d);
-#else
-        memcpy (m_mat[0], a, 4*sizeof(float));
-        memcpy (m_mat[1], b, 4*sizeof(float));
-        memcpy (m_mat[2], c, 4*sizeof(float));
-        memcpy (m_mat[3], d, 4*sizeof(float));
-#endif
+        m_row[0].load(a);
+        m_row[1].load(b);
+        m_row[2].load(c);
+        m_row[3].load(d);
     }
 
     /// Construct from 16 floats
@@ -2388,24 +2444,22 @@ public:
                                float f20, float f21, float f22, float f23,
                                float f30, float f31, float f32, float f33)
     {
-#if OIIO_SIMD_SSE
         m_row[0].load (f00, f01, f02, f03);
         m_row[1].load (f10, f11, f12, f13);
         m_row[2].load (f20, f21, f22, f23);
         m_row[3].load (f30, f31, f32, f33);
-#else
-        m_mat[0][0] = f00; m_mat[0][1] = f01; m_mat[0][2] = f02; m_mat[0][3] = f03;
-        m_mat[1][0] = f10; m_mat[1][1] = f11; m_mat[1][2] = f12; m_mat[1][3] = f13;
-        m_mat[2][0] = f20; m_mat[2][1] = f21; m_mat[2][2] = f22; m_mat[2][3] = f23;
-        m_mat[3][0] = f30; m_mat[3][1] = f31; m_mat[3][2] = f32; m_mat[3][3] = f33;
-#endif
     }
 
+#ifdef INCLUDED_IMATHMATRIX_H
     /// Present as an Imath::M44f
     const Imath::M44f& M44f() const;
+#endif
 
     /// Return one row
-    vfloat4 operator[] (int i) const;
+    const vfloat4& operator[] (int i) const;
+
+    /// Assignment
+    const matrix44& operator= (const matrix44& m);
 
     /// Return the transposed matrix
     matrix44 transposed () const;
@@ -2424,13 +2478,12 @@ public:
 
     bool operator== (const matrix44& m) const;
 
-    bool operator== (const Imath::M44f& m) const ;
-    friend bool operator== (const Imath::M44f& a, const matrix44 &b);
-
     bool operator!= (const matrix44& m) const;
 
-    bool operator!= (const Imath::M44f& m) const;
-    friend bool operator!= (const Imath::M44f& a, const matrix44 &b);
+    bool operator== (M44fParam m) const ;
+    friend bool operator== (M44fParam a, const matrix44 &b);
+    bool operator!= (M44fParam m) const;
+    friend bool operator!= (M44fParam a, const matrix44 &b);
 
     /// Return the inverse of the matrix.
     matrix44 inverse() const;
@@ -2438,26 +2491,27 @@ public:
     /// Stream output
     friend inline std::ostream& operator<< (std::ostream& cout, const matrix44 &M);
 
+    const float* data() const { return m_vals[0]; }
+
 private:
-#if OIIO_SIMD_SSE
-    vfloat4 m_row[4];
-#else
-    Imath::M44f m_mat;
-#endif
+    union {
+        vfloat4 m_row[rows];
+        value_t m_vals[rows][cols];
+    };
 };
 
 /// Transform 3-point V by 4x4 matrix M.
 vfloat3 transformp (const matrix44 &M, const vfloat3 &V);
-vfloat3 transformp (const Imath::M44f &M, const vfloat3 &V);
 
 /// Transform 3-vector V by 4x4 matrix M.
 vfloat3 transformv (const matrix44 &M, const vfloat3 &V);
-vfloat3 transformv (const Imath::M44f &M, const vfloat3 &V);
 
 // Transform 3-vector by the transpose of 4x4 matrix M.
 vfloat3 transformvT (const matrix44 &M, const vfloat3 &V);
-vfloat3 transformvT (const Imath::M44f &M, const vfloat3 &V);
 
+vfloat3 transformp (M44fParam M, const vfloat3 &V);
+vfloat3 transformv (M44fParam M, const vfloat3 &V);
+vfloat3 transformvT (M44fParam M, const vfloat3 &V);
 
 
 
@@ -3156,10 +3210,10 @@ inline bool get_denorms_zero_mode () {
 //
 // Gory implementation details follow.
 //
-// ^^^ All declarations and documention is above ^^^
+// ^^^ All declarations and documentation is above ^^^
 //
 // vvv Below is the implementation, often considerably cluttered with
-//     #if's for each architeture, and unapologitic use of intrinsics and
+//     #if's for each architecture, and unapologitic use of intrinsics and
 //     every manner of dirty trick we can think of to make things fast.
 //     Some of this isn't pretty. We won't recapitulate comments or
 //     documentation of what the functions are supposed to do, please
@@ -3222,8 +3276,11 @@ OIIO_FORCEINLINE void vbool4::load (bool a, bool b, bool c, bool d) {
     // N.B. -- we need to reverse the order because of our convention
     // of storing a,b,c,d in the same order in memory.
     m_simd = _mm_castsi128_ps(_mm_set_epi32(-int(d), -int(c), -int(b), -int(a)));
-// #elif OIIO_SIMD_NEON
-// FIXME
+#elif OIIO_SIMD_NEON
+    int values[4] = { -int(a), -int(b), -int(c), -int(d) };
+    m_simd = vld1q_u32((const uint32_t*)values);
+    // this if we were using int:
+    // m_simd = vld1q_s32(values);
 #else
     m_val[0] = -int(a);
     m_val[1] = -int(b);
@@ -3245,6 +3302,11 @@ OIIO_FORCEINLINE const vbool4& vbool4::operator= (const vbool4 & other) {
 OIIO_FORCEINLINE int vbool4::bitmask () const {
 #if OIIO_SIMD_SSE
     return _mm_movemask_ps(m_simd);
+#elif OIIO_SIMD_NEON && defined(__aarch64__)
+    const int shifts[4] { 0, 1, 2, 3 };
+    const int32x4_t shift = vld1q_s32(shifts);
+    uint32x4_t t = vshrq_n_u32(m_simd, 31);
+    return vaddvq_u32(vshlq_u32(t, shift));
 #else
     int r = 0;
     for (int i = 0; i < elements; ++i)
@@ -3457,6 +3519,10 @@ template<int i>
 OIIO_FORCEINLINE bool extract (const vbool4& a) {
 #if OIIO_SIMD_SSE >= 4
     return _mm_extract_epi32(_mm_castps_si128(a.simd()), i);  // SSE4.1 only
+#elif OIIO_SIMD_NEON
+    return vgetq_lane_u32(a, i);
+    // this if we were using int:
+    // return vgetq_lane_s32(a, i);
 #else
     return a[i];
 #endif
@@ -3468,6 +3534,12 @@ OIIO_FORCEINLINE vbool4 insert (const vbool4& a, bool val) {
 #if OIIO_SIMD_SSE >= 4
     int ival = -int(val);
     return _mm_castsi128_ps (_mm_insert_epi32 (_mm_castps_si128(a), ival, i));
+#elif OIIO_SIMD_NEON
+    uint32_t ival = uint32_t(val ? -1 : 0);
+    return vld1q_lane_u32(&ival, a, i);
+    // this if we were using int:
+    // int ival = -int(val);
+    // return vld1q_lane_s32(&ival, a, i);
 #else
     vbool4 tmp = a;
     tmp[i] = -int(val);
@@ -3480,6 +3552,9 @@ OIIO_FORCEINLINE bool reduce_and (const vbool4& v) {
     return _mm_testc_ps (v, vbool4(true)) != 0;
 #elif OIIO_SIMD_SSE
     return _mm_movemask_ps(v.simd()) == 0xf;
+#elif OIIO_SIMD_NEON && defined(__aarch64__)
+    uint32x4_t t = vshrq_n_u32(v.simd(), 31);
+    return vaddvq_u32(t) == 4;
 #else
     SIMD_RETURN_REDUCE (bool, true, r &= (v[i] != 0));
 #endif
@@ -3490,6 +3565,9 @@ OIIO_FORCEINLINE bool reduce_or (const vbool4& v) {
     return ! _mm_testz_ps (v, v);
 #elif OIIO_SIMD_SSE
     return _mm_movemask_ps(v) != 0;
+#elif OIIO_SIMD_NEON && defined(__aarch64__)
+    uint32x4_t t = vshrq_n_u32(v.simd(), 31);
+    return vaddvq_u32(t) != 0;
 #else
     SIMD_RETURN_REDUCE (bool, false, r |= (v[i] != 0));
 #endif
@@ -4131,6 +4209,8 @@ OIIO_FORCEINLINE void vint4::load (int a, int b, int c, int d) {
 OIIO_FORCEINLINE void vint4::load (const int *values) {
 #if OIIO_SIMD_SSE
     m_simd = _mm_loadu_si128 ((const simd_t *)values);
+#elif OIIO_SIMD_NEON
+    m_simd = vld1q_s32 (values);    
 #else
     SIMD_CONSTRUCT (values[i]);
 #endif
@@ -4243,6 +4323,8 @@ OIIO_FORCEINLINE void vint4::store (int *values) const {
     // out to be aligned, nearly as fast even when unaligned. Not worth
     // the headache of using stores that require alignment.
     _mm_storeu_si128 ((simd_t *)values, m_simd);
+#elif OIIO_SIMD_NEON
+    vst1q_s32(values, m_simd);
 #else
     SIMD_DO (values[i] = m_val[i]);
 #endif
@@ -4392,6 +4474,8 @@ OIIO_FORCEINLINE const vint4 vint4::Giota () {
 OIIO_FORCEINLINE vint4 operator+ (const vint4& a, const vint4& b) {
 #if OIIO_SIMD_SSE
     return _mm_add_epi32 (a.simd(), b.simd());
+#elif OIIO_SIMD_NEON
+    return vaddq_s32(a.m_simd, b.m_simd);
 #else
     SIMD_RETURN (vint4, a[i] + b[i]);
 #endif
@@ -4405,6 +4489,8 @@ OIIO_FORCEINLINE const vint4& operator+= (vint4& a, const vint4& b) {
 OIIO_FORCEINLINE vint4 operator- (const vint4& a) {
 #if OIIO_SIMD_SSE
     return _mm_sub_epi32 (_mm_setzero_si128(), a);
+#elif OIIO_SIMD_NEON
+    return vnegq_s32(a.m_simd);
 #else
     SIMD_RETURN (vint4, -a[i]);
 #endif
@@ -4414,6 +4500,8 @@ OIIO_FORCEINLINE vint4 operator- (const vint4& a) {
 OIIO_FORCEINLINE vint4 operator- (const vint4& a, const vint4& b) {
 #if OIIO_SIMD_SSE
     return _mm_sub_epi32 (a.simd(), b.simd());
+#elif OIIO_SIMD_NEON
+    return vsubq_s32(a.m_simd, b.m_simd);
 #else
     SIMD_RETURN (vint4, a[i] - b[i]);
 #endif
@@ -4450,6 +4538,8 @@ OIIO_FORCEINLINE __m128i mul_epi32 (__m128i a, __m128i b) {
 OIIO_FORCEINLINE vint4 operator* (const vint4& a, const vint4& b) {
 #if OIIO_SIMD_SSE
     return mul_epi32 (a.simd(), b.simd());
+#elif OIIO_SIMD_NEON
+    return vmulq_s32(a.m_simd, b.m_simd);
 #else
     SIMD_RETURN (vint4, a[i] * b[i]);
 #endif
@@ -4542,6 +4632,8 @@ OIIO_FORCEINLINE vint4 operator~ (const vint4& a) {
 OIIO_FORCEINLINE vint4 operator<< (const vint4& a, unsigned int bits) {
 #if OIIO_SIMD_SSE
     return _mm_slli_epi32 (a, bits);
+#elif OIIO_SIMD_NEON
+    return vshlq_s32(a.m_simd, vdupq_n_s32(bits));
 #else
     SIMD_RETURN (vint4, a[i] << bits);
 #endif
@@ -4555,6 +4647,8 @@ OIIO_FORCEINLINE const vint4& operator<<= (vint4& a, const unsigned int bits) {
 OIIO_FORCEINLINE vint4 operator>> (const vint4& a, const unsigned int bits) {
 #if OIIO_SIMD_SSE
     return _mm_srai_epi32 (a, bits);
+#elif OIIO_SIMD_NEON
+    return vshlq_s32(a.m_simd, vdupq_n_s32(-(int)bits));
 #else
     SIMD_RETURN (vint4, a[i] >> bits);
 #endif
@@ -4568,6 +4662,10 @@ OIIO_FORCEINLINE const vint4& operator>>= (vint4& a, const unsigned int bits) {
 OIIO_FORCEINLINE vint4 srl (const vint4& a, const unsigned int bits) {
 #if OIIO_SIMD_SSE
     return _mm_srli_epi32 (a, bits);
+#elif OIIO_SIMD_NEON
+    uint32x4_t au = vreinterpretq_u32_s32(a);
+    au = vshlq_u32(au, vdupq_n_s32(-(int)bits));
+    return vreinterpretq_s32_u32(au);
 #else
     SIMD_RETURN (vint4, int ((unsigned int)(a[i]) >> bits));
 #endif
@@ -4578,7 +4676,7 @@ OIIO_FORCEINLINE vbool4 operator== (const vint4& a, const vint4& b) {
 #if OIIO_SIMD_SSE
     return _mm_castsi128_ps(_mm_cmpeq_epi32 (a, b));
 #elif OIIO_SIMD_NEON
-    return vceqq_s32 (a.m_simd, b.m_simd);
+    return vceqq_s32 (a, b);
 #else
     SIMD_RETURN (vbool4, a[i] == b[i] ? -1 : 0);
 #endif
@@ -4592,6 +4690,8 @@ OIIO_FORCEINLINE vbool4 operator!= (const vint4& a, const vint4& b) {
 OIIO_FORCEINLINE vbool4 operator> (const vint4& a, const vint4& b) {
 #if OIIO_SIMD_SSE
     return _mm_castsi128_ps(_mm_cmpgt_epi32 (a, b));
+#elif OIIO_SIMD_NEON
+    return vcgtq_s32 (a, b);
 #else
     SIMD_RETURN (vbool4, a[i] > b[i] ? -1 : 0);
 #endif
@@ -4600,6 +4700,8 @@ OIIO_FORCEINLINE vbool4 operator> (const vint4& a, const vint4& b) {
 OIIO_FORCEINLINE vbool4 operator< (const vint4& a, const vint4& b) {
 #if OIIO_SIMD_SSE
     return _mm_castsi128_ps(_mm_cmplt_epi32 (a, b));
+#elif OIIO_SIMD_NEON
+    return vcltq_s32 (a, b);
 #else
     SIMD_RETURN (vbool4, a[i] < b[i] ? -1 : 0);
 #endif
@@ -4678,7 +4780,7 @@ OIIO_FORCEINLINE void vint4::store (unsigned char *values) const {
     vint4 merged2 = shuffle_sse<2,2,2,2>(merged);  // CD00 ...
     vint4 shifted2 = merged2 << 16;                // 00CD ...
     vint4 result = merged | shifted2;              // ABCD ...
-    *(int*)values = result[0]; //extract<0>(result);
+    memcpy(values, &result, 4);  // memcpy because it may be unaligned
     // At this point, values[] should hold A,B,C,D
 #else
     SIMD_DO (values[i] = m_val[i]);
@@ -4704,6 +4806,8 @@ template<int i>
 OIIO_FORCEINLINE int extract (const vint4& v) {
 #if OIIO_SIMD_SSE >= 4
     return _mm_extract_epi32(v.simd(), i);  // SSE4.1 only
+#elif OIIO_SIMD_NEON
+    return vgetq_lane_s32(v.simd(), i);
 #else
     return v[i];
 #endif
@@ -4719,6 +4823,8 @@ template<int i>
 OIIO_FORCEINLINE vint4 insert (const vint4& a, int val) {
 #if OIIO_SIMD_SSE >= 4
     return _mm_insert_epi32 (a.simd(), val, i);
+#elif OIIO_SIMD_NEON
+    return vld1q_lane_s32(&val, a.simd(), i);
 #else
     vint4 tmp = a;
     tmp[i] = val;
@@ -4772,6 +4878,8 @@ OIIO_FORCEINLINE vint4 vreduce_add (const vint4& v) {
     // cd_cd_ab_ab = (c+d,c+d,a+b,a+b)
     vint4 abcd = ab_ab_cd_cd + cd_cd_ab_ab;   // a+b+c+d in all components
     return abcd;
+#elif OIIO_SIMD_NEON && defined(__aarch64__)
+    return vint4(vaddvq_s32(v));
 #else
     return vint4(reduce_add(v));
 #endif
@@ -4829,6 +4937,8 @@ OIIO_FORCEINLINE vint4 blend (const vint4& a, const vint4& b, const vbool4& mask
 OIIO_FORCEINLINE vint4 blend0 (const vint4& a, const vbool4& mask) {
 #if OIIO_SIMD_SSE
     return _mm_and_si128(_mm_castps_si128(mask), a.simd());
+#elif OIIO_SIMD_NEON
+    return vbslq_s32 (mask.simd(), a.simd(), vint4(0));
 #else
     SIMD_RETURN (vint4, mask[i] ? a[i] : 0.0f);
 #endif
@@ -5589,7 +5699,7 @@ OIIO_FORCEINLINE vint8 vreduce_add (const vint8& v) {
     vint8 efgh = shuffle<4>(abcd_0_0_0_efgh_0_0_0);
     vint8 final_sum = abcd_0_0_0_efgh_0_0_0 + efgh;
     return shuffle<0>(final_sum);
-#elif OIIO_SIMD_SSE
+#elif OIIO_SIMD_SSE || OIIO_SIMD_NEON
     vint4 hadd4 = vreduce_add(v.lo()) + vreduce_add(v.hi());
     return vint8(hadd4, hadd4);
 #else
@@ -5599,7 +5709,7 @@ OIIO_FORCEINLINE vint8 vreduce_add (const vint8& v) {
 
 
 OIIO_FORCEINLINE int reduce_add (const vint8& v) {
-#if OIIO_SIMD_SSE
+#if OIIO_SIMD_SSE || OIIO_SIMD_NEON
     return extract<0> (vreduce_add(v));
 #else
     return reduce_add(v.lo()) + reduce_add(v.hi());
@@ -6590,15 +6700,6 @@ OIIO_FORCEINLINE void vfloat4::clear () {
 #endif
 }
 
-OIIO_FORCEINLINE const vfloat4 & vfloat4::operator= (const Imath::V4f &v) {
-    load ((const float *)&v);
-    return *this;
-}
-
-OIIO_FORCEINLINE const vfloat4 & vfloat4::operator= (const Imath::V3f &v) {
-    load (v[0], v[1], v[2], 0.0f);
-    return *this;
-}
 
 OIIO_FORCEINLINE float& vfloat4::operator[] (int i) {
     OIIO_DASSERT(i<elements);
@@ -6678,11 +6779,17 @@ OIIO_FORCEINLINE void vfloat4::load (const float *values, int n) {
         break;
     }
 #elif OIIO_SIMD_NEON
+    //switch (n) {
+    //case 1: m_simd = vdupq_n_f32(0); m_simd[0] = values[0]; break;
+    //case 2: load (values[0], values[1], 0.0f, 0.0f);      break;
+    //case 3: load (values[0], values[1], values[2], 0.0f); break;
+    //case 4: m_simd = vld1q_f32 (values);                   break;
+    //default: break;
+    m_simd = vld1q_f32(values);
     switch (n) {
-    case 1: m_simd = vdupq_n_f32(0); m_simd[0] = values[0]; break;
-    case 2: load (values[0], values[1], 0.0f, 0.0f);      break;
-    case 3: load (values[0], values[1], values[2], 0.0f); break;
-    case 4: m_simd = vld1q_f32 (values);                   break;
+    case 1: m_simd = vsetq_lane_f32(0.0f, m_simd, 1);
+    case 2: m_simd = vsetq_lane_f32(0.0f, m_simd, 2);
+    case 3: m_simd = vsetq_lane_f32(0.0f, m_simd, 3);
     default: break;
     }
 #else
@@ -6762,6 +6869,12 @@ OIIO_FORCEINLINE void vfloat4::load (const half *values) {
     m_simd = final;
 # undef CONSTI
 # undef CONSTF
+#elif OIIO_SIMD_NEON
+    vint4 h ((const unsigned short *)values);
+    uint32x4_t u32 = vreinterpretq_u32_s32(h);
+    uint16x4_t u16 = vmovn_u32(u32);
+    float16x4_t f16 = vreinterpret_f16_u16(u16);
+    m_simd = vcvt_f32_f16(f16);
 #else /* No SIMD defined: */
     SIMD_CONSTRUCT (values[i]);
 #endif
@@ -6843,6 +6956,10 @@ OIIO_FORCEINLINE void vfloat4::store (half *values) const {
 #if OIIO_F16C_ENABLED && OIIO_SIMD_SSE
     __m128i h = _mm_cvtps_ph (m_simd, (_MM_FROUND_TO_NEAREST_INT |_MM_FROUND_NO_EXC));
     _mm_store_sd ((double *)values, _mm_castsi128_pd(h));
+#elif OIIO_SIMD_NEON
+    float16x4_t f16 = vcvt_f16_f32(m_simd);
+    uint16x4_t u16 = vreinterpret_u16_f16(f16);
+    vst1_u16((unsigned short*)values, u16);
 #else
     SIMD_DO (values[i] = m_val[i]);
 #endif
@@ -7170,6 +7287,8 @@ OIIO_FORCEINLINE vint4::vint4 (const vfloat4& f)
 {
 #if OIIO_SIMD_SSE
     m_simd = _mm_cvttps_epi32(f.simd());
+#elif OIIO_SIMD_NEON
+    m_simd = vcvtq_s32_f32(f.simd());
 #else
     SIMD_CONSTRUCT ((int) f[i]);
 #endif
@@ -7210,6 +7329,8 @@ template<int i>
 OIIO_FORCEINLINE float extract (const vfloat4& a) {
 #if OIIO_SIMD_SSE
     return _mm_cvtss_f32(shuffle_sse<i,i,i,i>(a.simd()));
+#elif OIIO_SIMD_NEON
+    return vgetq_lane_f32(a.simd(), i);
 #else
     return a[i];
 #endif
@@ -7227,6 +7348,8 @@ template<int i>
 OIIO_FORCEINLINE vfloat4 insert (const vfloat4& a, float val) {
 #if OIIO_SIMD_SSE >= 4
     return _mm_insert_ps (a, _mm_set_ss(val), i<<4);
+#elif OIIO_SIMD_NEON
+    return vld1q_lane_f32(&val, a.simd(), i);
 #else
     vfloat4 tmp = a;
     tmp[i] = val;
@@ -7256,6 +7379,8 @@ OIIO_FORCEINLINE vint4 bitcast_to_int (const vfloat4& x)
 {
 #if OIIO_SIMD_SSE
     return _mm_castps_si128 (x.simd());
+#elif OIIO_SIMD_NEON
+    return vreinterpretq_s32_f32 (x.simd());
 #else
     return *(vint4 *)&x;
 #endif
@@ -7265,6 +7390,8 @@ OIIO_FORCEINLINE vfloat4 bitcast_to_float (const vint4& x)
 {
 #if OIIO_SIMD_SSE
     return _mm_castsi128_ps (x.simd());
+#elif OIIO_SIMD_NEON
+    return vreinterpretq_f32_s32 (x.simd());
 #else
     return *(vfloat4 *)&x;
 #endif
@@ -7297,6 +7424,8 @@ OIIO_FORCEINLINE vfloat4 vreduce_add (const vfloat4& v) {
     // now y = (c+d,c+d,a+b,a+b)
     vfloat4 abcd = ab_ab_cd_cd + cd_cd_ab_ab;   // a+b+c+d in all components
     return abcd;
+#elif OIIO_SIMD_NEON && defined(__aarch64__)
+    return vfloat4(vaddvq_f32(v));
 #else
     return vfloat4 (v[0] + v[1] + v[2] + v[3]);
 #endif
@@ -7468,6 +7597,8 @@ OIIO_FORCEINLINE vfloat4 round (const vfloat4& a)
 {
 #if OIIO_SIMD_SSE >= 4  /* SSE >= 4.1 */
     return _mm_round_ps (a, (_MM_FROUND_TO_NEAREST_INT |_MM_FROUND_NO_EXC));
+#elif OIIO_SIMD_NEON
+    return vrndnq_f32(a);
 #else
     SIMD_RETURN (vfloat4, roundf(a[i]));
 #endif
@@ -7513,6 +7644,8 @@ OIIO_FORCEINLINE vfloat4 sqrt (const vfloat4 &a)
 {
 #if OIIO_SIMD_SSE
     return _mm_sqrt_ps (a.simd());
+#elif OIIO_SIMD_NEON
+    return vsqrtq_f32 (a.simd());
 #else
     SIMD_RETURN (vfloat4, sqrtf(a[i]));
 #endif
@@ -7523,6 +7656,8 @@ OIIO_FORCEINLINE vfloat4 rsqrt (const vfloat4 &a)
 {
 #if OIIO_SIMD_SSE
     return _mm_div_ps (_mm_set1_ps(1.0f), _mm_sqrt_ps (a.simd()));
+#elif OIIO_SIMD_NEON && defined(__aarch64__)
+    return vdivq_f32(vdupq_n_f32(1.0f), vsqrtq_f32(a));
 #else
     SIMD_RETURN (vfloat4, 1.0f/sqrtf(a[i]));
 #endif
@@ -7906,7 +8041,6 @@ OIIO_FORCEINLINE vfloat3::vfloat3 (const vfloat4 &other) {
     m_simd = other.simd();
 #else
     SIMD_CONSTRUCT_PAD (other[i]);
-    m_val[3] = 0.0f;
 #endif
 }
 
@@ -7963,9 +8097,6 @@ OIIO_FORCEINLINE void vfloat3::store (half *values) const {
 }
 #endif
 
-OIIO_FORCEINLINE void vfloat3::store (Imath::V3f &vec) const {
-    store ((float *)&vec);
-}
 
 OIIO_FORCEINLINE vfloat3 operator+ (const vfloat3& a, const vfloat3& b) {
     return vfloat3 (vfloat4(a) + vfloat4(b));
@@ -8156,29 +8287,40 @@ OIIO_FORCEINLINE vfloat3 vfloat3::normalized_fast () const
 // matrix44 implementation
 
 
+#ifdef INCLUDED_IMATHMATRIX_H
 OIIO_FORCEINLINE const Imath::M44f& matrix44::M44f() const {
     return *(Imath::M44f*)this;
 }
-
-
-OIIO_FORCEINLINE vfloat4 matrix44::operator[] (int i) const {
-#if OIIO_SIMD_SSE
-    return m_row[i];
-#else
-    return vfloat4 (m_mat[i]);
 #endif
+
+
+OIIO_FORCEINLINE const vfloat4& matrix44::operator[] (int i) const {
+    return m_row[i];
+}
+
+
+OIIO_FORCEINLINE const matrix44& matrix44::operator= (const matrix44& m)
+{
+    m_row[0] = m[0];
+    m_row[1] = m[1];
+    m_row[2] = m[2];
+    m_row[3] = m[3];
+    return *this;
 }
 
 
 OIIO_FORCEINLINE matrix44 matrix44::transposed () const {
-    matrix44 T;
 #if OIIO_SIMD_SSE
+    matrix44 T;
     simd::transpose (m_row[0], m_row[1], m_row[2], m_row[3],
                      T.m_row[0], T.m_row[1], T.m_row[2], T.m_row[3]);
-#else
-    T.m_mat = m_mat.transposed();
-#endif
     return T;
+#else
+    return matrix44(m_vals[0][0], m_vals[1][0], m_vals[2][0], m_vals[3][0],
+                    m_vals[0][1], m_vals[1][1], m_vals[2][1], m_vals[3][1],
+                    m_vals[0][2], m_vals[1][2], m_vals[2][2], m_vals[3][2],
+                    m_vals[0][3], m_vals[1][3], m_vals[2][3], m_vals[3][3]);
+#endif
 }
 
 OIIO_FORCEINLINE vfloat3 matrix44::transformp (const vfloat3 &V) const {
@@ -8188,9 +8330,12 @@ OIIO_FORCEINLINE vfloat3 matrix44::transformp (const vfloat3 &V) const {
     R = R / shuffle<3>(R);
     return vfloat3 (R.xyz0());
 #else
-    Imath::V3f R;
-    m_mat.multVecMatrix (*(Imath::V3f *)&V, R);
-    return vfloat3(R);
+    value_t a, b, c, w;
+    a = V[0] * m_vals[0][0] + V[1] * m_vals[1][0] + V[2] * m_vals[2][0] + m_vals[3][0];
+    b = V[0] * m_vals[0][1] + V[1] * m_vals[1][1] + V[2] * m_vals[2][1] + m_vals[3][1];
+    c = V[0] * m_vals[0][2] + V[1] * m_vals[1][2] + V[2] * m_vals[2][2] + m_vals[3][2];
+    w = V[0] * m_vals[0][3] + V[1] * m_vals[1][3] + V[2] * m_vals[2][3] + m_vals[3][3];
+    return vfloat3(a / w, b / w, c / w);
 #endif
 }
 
@@ -8200,9 +8345,11 @@ OIIO_FORCEINLINE vfloat3 matrix44::transformv (const vfloat3 &V) const {
                shuffle<2>(V) * m_row[2];
     return vfloat3 (R.xyz0());
 #else
-    Imath::V3f R;
-    m_mat.multDirMatrix (*(Imath::V3f *)&V, R);
-    return vfloat3(R);
+    value_t a, b, c;
+    a = V[0] * m_vals[0][0] + V[1] * m_vals[1][0] + V[2] * m_vals[2][0];
+    b = V[0] * m_vals[0][1] + V[1] * m_vals[1][1] + V[2] * m_vals[2][1];
+    c = V[0] * m_vals[0][2] + V[1] * m_vals[1][2] + V[2] * m_vals[2][2];
+    return vfloat3(a, b, c);
 #endif
 }
 
@@ -8213,9 +8360,11 @@ OIIO_FORCEINLINE vfloat3 matrix44::transformvT (const vfloat3 &V) const {
                shuffle<2>(V) * T[2];
     return vfloat3 (R.xyz0());
 #else
-    Imath::V3f R;
-    m_mat.transposed().multDirMatrix (*(Imath::V3f *)&V, R);
-    return vfloat3(R);
+    value_t a, b, c;
+    a = V[0] * m_vals[0][0] + V[1] * m_vals[0][1] + V[2] * m_vals[0][2];
+    b = V[0] * m_vals[1][0] + V[1] * m_vals[1][1] + V[2] * m_vals[1][2];
+    c = V[0] * m_vals[2][0] + V[1] * m_vals[2][1] + V[2] * m_vals[2][2];
+    return vfloat3(a, b, c);
 #endif
 }
 
@@ -8225,7 +8374,12 @@ OIIO_FORCEINLINE vfloat4 operator* (const vfloat4 &V, const matrix44& M)
     return shuffle<0>(V) * M[0] + shuffle<1>(V) * M[1] +
            shuffle<2>(V) * M[2] + shuffle<3>(V) * M[3];
 #else
-    return vfloat4(V.V4f() * M.M44f());
+    float a, b, c, w;
+    a = V[0] * M[0][0] + V[1] * M[1][0] + V[2] * M[2][0] + V[3] * M[3][0];
+    b = V[0] * M[0][1] + V[1] * M[1][1] + V[2] * M[2][1] + V[3] * M[3][1];
+    c = V[0] * M[0][2] + V[1] * M[1][2] + V[2] * M[2][2] + V[3] * M[3][2];
+    w = V[0] * M[0][3] + V[1] * M[1][3] + V[2] * M[2][3] + V[3] * M[3][3];
+    return vfloat4(a, b, c, w);
 #endif
 }
 
@@ -8264,14 +8418,6 @@ OIIO_FORCEINLINE bool matrix44::operator== (const matrix44& m) const {
 #endif
 }
 
-OIIO_FORCEINLINE bool matrix44::operator== (const Imath::M44f& m) const {
-    return memcmp(this, &m, 16*sizeof(float)) == 0;
-}
-
-OIIO_FORCEINLINE bool operator== (const Imath::M44f& a, const matrix44 &b) {
-    return (b == a);
-}
-
 OIIO_FORCEINLINE bool matrix44::operator!= (const matrix44& m) const {
 #if OIIO_SIMD_SSE
     vbool4 b0 = (m_row[0] != m[0]);
@@ -8284,16 +8430,26 @@ OIIO_FORCEINLINE bool matrix44::operator!= (const matrix44& m) const {
 #endif
 }
 
-OIIO_FORCEINLINE bool matrix44::operator!= (const Imath::M44f& m) const {
-    return memcmp(this, &m, 16*sizeof(float)) != 0;
+
+OIIO_FORCEINLINE bool matrix44::operator== (M44fParam m) const {
+    return memcmp(data(), m.data(), 16*sizeof(float)) == 0;
 }
 
-OIIO_FORCEINLINE bool operator!= (const Imath::M44f& a, const matrix44 &b) {
+OIIO_FORCEINLINE bool operator== (M44fParam a, const matrix44 &b) {
+    return (b == a);
+}
+
+OIIO_FORCEINLINE bool matrix44::operator!= (M44fParam m) const {
+    return memcmp(data(), m.data(), 16*sizeof(float)) != 0;
+}
+
+OIIO_FORCEINLINE bool operator!= (M44fParam a, const matrix44 &b) {
     return (b != a);
 }
 
-OIIO_FORCEINLINE matrix44 matrix44::inverse() const {
+
 #if OIIO_SIMD_SSE
+OIIO_FORCEINLINE matrix44 matrix44::inverse() const {
     // Adapted from this code from Intel:
     // ftp://download.intel.com/design/pentiumiii/sml/24504301.pdf
     vfloat4 minor0, minor1, minor2, minor3;
@@ -8369,10 +8525,12 @@ OIIO_FORCEINLINE matrix44 matrix44::inverse() const {
     det = vfloat4(_mm_sub_ss(_mm_add_ss(tmp1, tmp1), _mm_mul_ss(det, _mm_mul_ss(tmp1, tmp1))));
     det = shuffle<0>(det);
     return matrix44 (det*minor0, det*minor1, det*minor2, det*minor3);
-#else
-    return matrix44 (m_mat.inverse());
-#endif
 }
+#elif defined(INCLUDED_IMATHMATRIX_H)
+OIIO_FORCEINLINE matrix44 matrix44::inverse() const {
+    return matrix44 (((Imath::M44f*)this)->inverse());
+}
+#endif
 
 
 inline std::ostream& operator<< (std::ostream& cout, const matrix44 &M) {
@@ -8389,31 +8547,8 @@ OIIO_FORCEINLINE vfloat3 transformp (const matrix44 &M, const vfloat3 &V) {
     return M.transformp (V);
 }
 
-OIIO_FORCEINLINE vfloat3 transformp (const Imath::M44f &M, const vfloat3 &V)
-{
-#if OIIO_SIMD
-    return matrix44(M).transformp (V);
-#else
-    Imath::V3f R;
-    M.multVecMatrix (*(const Imath::V3f *)&V, R);
-    return vfloat3(R);
-#endif
-}
-
-
 OIIO_FORCEINLINE vfloat3 transformv (const matrix44 &M, const vfloat3 &V) {
     return M.transformv (V);
-}
-
-OIIO_FORCEINLINE vfloat3 transformv (const Imath::M44f &M, const vfloat3 &V)
-{
-#if OIIO_SIMD
-    return matrix44(M).transformv (V);
-#else
-    Imath::V3f R;
-    M.multDirMatrix (*(const Imath::V3f *)&V, R);
-    return vfloat3(R);
-#endif
 }
 
 OIIO_FORCEINLINE vfloat3 transformvT (const matrix44 &M, const vfloat3 &V)
@@ -8421,13 +8556,20 @@ OIIO_FORCEINLINE vfloat3 transformvT (const matrix44 &M, const vfloat3 &V)
     return M.transformvT (V);
 }
 
-OIIO_FORCEINLINE vfloat3 transformvT (const Imath::M44f &M, const vfloat3 &V)
+
+OIIO_FORCEINLINE vfloat3 transformp (M44fParam M, const vfloat3 &V)
 {
-#if OIIO_SIMD
+    return matrix44(M).transformp(V);
+}
+
+OIIO_FORCEINLINE vfloat3 transformv (M44fParam M, const vfloat3 &V)
+{
+    return matrix44(M).transformv(V);
+}
+
+OIIO_FORCEINLINE vfloat3 transformvT (M44fParam M, const vfloat3 &V)
+{
     return matrix44(M).transformvT(V);
-#else
-    return transformv (M.transposed(), V);
-#endif
 }
 
 
@@ -8649,7 +8791,7 @@ OIIO_FORCEINLINE void vfloat8::load (const half *values) {
     /* Enabled 16 bit float instructions! */
     vint4 a ((const int *)values);
     m_simd = _mm256_cvtph_ps (a);
-#elif OIIO_SIMD_SSE >= 2
+#elif OIIO_SIMD_SSE >= 2 || OIIO_SIMD_NEON
     m_4[0] = vfloat4(values);
     m_4[1] = vfloat4(values+4);
 #else /* No SIMD defined: */

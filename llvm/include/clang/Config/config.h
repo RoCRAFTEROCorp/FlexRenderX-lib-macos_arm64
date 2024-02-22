@@ -67,7 +67,7 @@
 #define BACKEND_PACKAGE_STRING "LLVM 12.0.0"
 
 /* Linker version detected at compile time. */
-#define HOST_LINK_VERSION "857.1"
+#define HOST_LINK_VERSION "820.1"
 
 /* pass --build-id to ld */
 /* #undef ENABLE_LINKER_BUILD_ID */

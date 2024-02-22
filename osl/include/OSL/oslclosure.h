@@ -109,8 +109,14 @@ OSL_ALIGNAS(16) ClosureComponent : public ClosureColor
     Vec3 w;  ///< Weight of this component
 
     /// Handy method for getting the parameter memory as a void*.
-    OSL_HOSTDEVICE void* data() { return (char*)(this + 1); }
-    OSL_HOSTDEVICE const void* data() const { return (const char*)(this + 1); }
+    OSL_HOSTDEVICE void* data()
+    {
+        return (char*)(this + 1);
+    }
+    OSL_HOSTDEVICE const void* data() const
+    {
+        return (const char*)(this + 1);
+    }
 
     /// Handy methods for extracting the underlying parameters as a struct
     template<typename T> OSL_HOSTDEVICE const T* as() const
@@ -120,7 +126,7 @@ OSL_ALIGNAS(16) ClosureComponent : public ClosureColor
 
     template<typename T> OSL_HOSTDEVICE T* as()
     {
-        return reinterpret_cast<const T*>(data());
+        return reinterpret_cast<T*>(data());
     }
 };
 
@@ -139,5 +145,11 @@ struct OSLEXECPUBLIC ClosureAdd : public ClosureColor {
     const ClosureColor* closureA;
     const ClosureColor* closureB;
 };
+
+/// Type for pointers to closures
+typedef ClosureColor* ClosureColorPtr;
+typedef ClosureComponent* ClosureComponentPtr;
+typedef ClosureAdd* ClosureAddPtr;
+typedef ClosureMul* ClosureMulPtr;
 
 OSL_NAMESPACE_EXIT

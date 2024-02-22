@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio
 
 // clang-format off
@@ -129,7 +129,7 @@ OIIO_FORCEINLINE void clobber (T& p, Ts&... ps)
 /// * Beware of the compiler constant folding operations in your code --
 ///   do not pass constants unless you want to benchmark its performance on
 ///   known constants, and it is probably smart to ensure that all variables
-///   acccessed by your code should be passed to clobber() before running
+///   accessed by your code should be passed to clobber() before running
 ///   the benchmark, to confuse the compiler into not assuming its value.
 
 class OIIO_UTIL_API Benchmarker {

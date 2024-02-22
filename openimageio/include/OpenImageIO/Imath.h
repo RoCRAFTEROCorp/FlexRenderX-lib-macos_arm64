@@ -1,5 +1,5 @@
-// Copyright 2008-present Contributors to the OpenImageIO project.
-// SPDX-License-Identifier: BSD-3-Clause
+// Copyright Contributors to the OpenImageIO project.
+// SPDX-License-Identifier: Apache-2.0
 // https://github.com/OpenImageIO/oiio/
 
 // clang-format off
@@ -7,6 +7,8 @@
 #pragma once
 
 #include <OpenImageIO/detail/fmt.h>
+
+#include <OpenImageIO/half.h>
 
 #ifndef OIIO_IMATH_H_INCLUDED
 #define OIIO_IMATH_H_INCLUDED 1
@@ -20,18 +22,16 @@
 #   include <Imath/ImathColor.h>
 #   include <Imath/ImathMatrix.h>
 #   include <Imath/ImathVec.h>
-#   include <Imath/half.h>
 #else
 #   include <OpenEXR/ImathColor.h>
 #   include <OpenEXR/ImathMatrix.h>
 #   include <OpenEXR/ImathVec.h>
-#   include <OpenEXR/half.h>
 #endif
 
 
 /// Custom fmtlib formatters for Imath types.
 
-namespace fmt {
+FMT_BEGIN_NAMESPACE
 template<> struct formatter<Imath::V2f>
     : OIIO::pvt::array_formatter<Imath::V2f, float, 2> {};
 template<> struct formatter<Imath::V3f>
@@ -46,6 +46,6 @@ template<> struct formatter<Imath::M33f>
     : OIIO::pvt::array_formatter<Imath::M33f, float, 9> {};
 template<> struct formatter<Imath::M44f>
     : OIIO::pvt::array_formatter<Imath::M44f, float, 16> {};
-} // namespace fmt
+FMT_END_NAMESPACE
 
 #endif // !defined(OIIO_IMATH_H_INCLUDED)

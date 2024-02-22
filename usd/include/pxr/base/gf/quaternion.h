@@ -30,8 +30,7 @@
 #include "pxr/pxr.h"
 #include "pxr/base/gf/api.h"
 #include "pxr/base/gf/vec3d.h"
-
-#include <boost/functional/hash.hpp>
+#include "pxr/base/tf/hash.h"
 
 #include <iosfwd>
 
@@ -91,6 +90,12 @@ class GfQuaternion
         return _imaginary;
     }
 
+    /// Returns the zero quaternion, which has a real part of 0 and
+    /// an imaginary part of (0,0,0).
+    static GfQuaternion GetZero() {
+        return GfQuaternion(0.0, GfVec3d(0.0, 0.0, 0.0));
+    }
+
     /// Returns the identity quaternion, which has a real part of 1 and 
     /// an imaginary part of (0,0,0).
     static GfQuaternion GetIdentity() {
@@ -119,10 +124,7 @@ class GfQuaternion
 
     /// Hash.
     friend inline size_t hash_value(const GfQuaternion &q) {
-        size_t h = 0;
-        boost::hash_combine(h, q.GetReal());
-        boost::hash_combine(h, q.GetImaginary());
-        return h;
+        return TfHash::Combine(q.GetReal(), q.GetImaginary());
     }
 
     /// Component-wise quaternion equality test. The real and imaginary parts
@@ -238,6 +240,13 @@ GF_API GfQuaternion GfSlerp(const GfQuaternion& q0, const GfQuaternion& q1, doub
 /// Output a GfQuaternion using the format (r + (x, y, z)).
 /// \ingroup group_gf_DebuggingOutput
 GF_API std::ostream& operator<<(std::ostream& out, const GfQuaternion& q);
+
+
+/// Returns the dot (inner) product of two quaternions.
+inline double
+GfDot(const GfQuaternion &q1, const GfQuaternion &q2) {
+    return  (q1.GetReal() * q2.GetReal()) + GfDot(q1.GetImaginary(), q2.GetImaginary());
+}
 
 PXR_NAMESPACE_CLOSE_SCOPE
 

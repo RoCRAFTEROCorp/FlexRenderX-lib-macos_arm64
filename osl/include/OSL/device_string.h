@@ -7,7 +7,7 @@
 #include <OSL/oslconfig.h>
 
 #ifdef __CUDA_ARCH__
-#include <optix.h>
+#    include <optix.h>
 #endif
 
 // USAGE NOTES:
@@ -19,6 +19,14 @@
 OSL_NAMESPACE_ENTER
 
 
+// Strings are handled differently in OptiX 6 vs OptiX 7.
+//
+// In OptiX 7+:
+// Strings are not stored on the GPU at all.  Strings are represented by
+// their hash values which are computed at compile-time.  Because of this,
+// we have no access to either the strings' contents or their lengths.
+//
+// In OptiX 6:
 // Strings are stored in a block of CUDA device memory. String variables hold a
 // pointer to the start of the char array for each string. Each canonical string
 // has a unique entry in the table, so two strings can be tested for equality by
@@ -28,32 +36,72 @@ OSL_NAMESPACE_ENTER
 // stored in the table, in the 16 bytes preceding the characters.
 
 struct DeviceString {
+#ifdef __CUDA_ARCH__
+    size_t m_chars;
+#else
     const char* m_chars;
+#endif
+
+#ifdef __CUDA_ARCH__
+    OSL_HOSTDEVICE DeviceString() {}
+    OSL_HOSTDEVICE DeviceString(uint64_t i) : m_chars(i) {}
+#endif
 
     OSL_HOSTDEVICE uint64_t hash() const
     {
+#ifdef __CUDA_ARCH__
+        return m_chars;
+#else
         return *(uint64_t*)(m_chars - sizeof(uint64_t) - sizeof(uint64_t));
+#endif
     }
 
+    // In OptiX 7 we don't store the string's length. Make this a compile
+    // time error.
+#ifndef __CUDA_ARCH__
     OSL_HOSTDEVICE uint64_t length() const
     {
         return *(uint64_t*)(m_chars - sizeof(uint64_t));
     }
+#endif
 
+    // In OptiX 7 we can't return the string's contents. Make this a compile
+    // time error.
+#ifndef __CUDA_ARCH__
     OSL_HOSTDEVICE const char* c_str() const
     {
         return m_chars;
     }
+#endif
 
-    OSL_HOSTDEVICE bool operator== (const DeviceString& other) const
+    OSL_HOSTDEVICE bool operator==(const DeviceString& other) const
     {
         return m_chars == other.m_chars;
     }
 
-    OSL_HOSTDEVICE bool operator!= (const DeviceString& other) const
+    OSL_HOSTDEVICE bool operator!=(const DeviceString& other) const
     {
         return m_chars != other.m_chars;
     }
+
+#ifdef __CUDA_ARCH__
+
+    OSL_HOSTDEVICE bool operator==(const size_t other) const
+    {
+        return hash() == other;
+    }
+
+    OSL_HOSTDEVICE bool operator!=(const size_t other) const
+    {
+        return hash() != other;
+    }
+
+    OSL_HOSTDEVICE operator size_t() const
+    {
+        return hash();
+    }
+
+#endif
 };
 
 
@@ -61,9 +109,9 @@ struct DeviceString {
 // macro is the same as the USTR macro defined in oslexec_pvt.h when compiling
 // for the host.
 #ifndef __CUDA_ARCH__
-# define HDSTR(cstr) (*((ustring *)&cstr))
+#    define HDSTR(cstr) (*((ustring*)&cstr))
 #else
-# define HDSTR(cstr) (*(OSL::DeviceString*)&cstr)
+#    define HDSTR(cstr) (*((OSL::DeviceString*)&cstr))
 #endif
 
 
@@ -79,19 +127,22 @@ typedef DeviceString StringParam;
 
 #ifdef __CUDA_ARCH__
 namespace DeviceStrings {
-#define STRDECL(str,var_name)                       \
-    extern __device__ OSL_NAMESPACE::DeviceString var_name;
-#include <OSL/strdecls.h>
-#undef STRDECL
-}
+#    define STRDECL(str, var_name) \
+        extern __device__ OSL_NAMESPACE::DeviceString var_name;
+#    undef STRDECL
+}  // namespace DeviceStrings
+#else
+#    ifdef OSL_HOST_RS_BITCODE
+#        define STRING_PARAMS(x) RS_##x
+#    else
+#        define STRING_PARAMS(x) StringParams::x
+#    endif
 #endif
 
 
 OSL_NAMESPACE_EXIT
 
 
-#ifdef __CUDA_ARCH__
-namespace StringParams = OSL_NAMESPACE::DeviceStrings;
-#else
+#ifndef __CUDA_ARCH__
 namespace StringParams = OSL_NAMESPACE::Strings;
 #endif

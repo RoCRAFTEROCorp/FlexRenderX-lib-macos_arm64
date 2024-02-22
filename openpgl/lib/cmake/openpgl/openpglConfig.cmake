@@ -33,13 +33,11 @@ include("${CMAKE_CURRENT_LIST_DIR}/openpgl_Exports.cmake")
 
 check_required_components("openpgl")
 
-### openvkl ISA build configuration ##
+### openpgl ISA build configuration ##
 
-#set(OPENVKL_ISA_SSE4 )
-#set(OPENVKL_ISA_AVX )
-#set(OPENVKL_ISA_AVX2 )
-#set(OPENVKL_ISA_AVX512KNL )
-#set(OPENVKL_ISA_AVX512SKX )
+#set(OPENPGL_ISA_SSE4 )
+#set(OPENPGL_ISA_AVX )
+#set(OPENPGL_ISA_AVX2 )
 
 ## Standard signal that the package was found ##
 

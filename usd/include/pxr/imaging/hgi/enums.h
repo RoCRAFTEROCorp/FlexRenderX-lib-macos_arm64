@@ -57,19 +57,46 @@ using HgiBits = uint32_t;
 ///   The device can access GPU textures using bindless handles</li>
 /// <li>HgiDeviceCapabilitiesBitsShaderDoublePrecision:
 ///   The device supports double precision types in shaders</li>
+/// <li>HgiDeviceCapabilitiesBitsDepthRangeMinusOnetoOne:
+///   The device's clip space depth ranges from [-1,1]</li>
+/// <li>HgiDeviceCapabilitiesBitsCppShaderPadding:
+///   Use CPP padding for shader language structures</li>
+/// <li>HgiDeviceCapabilitiesBitsConservativeRaster:
+///   The device supports conservative rasterization</li>
+/// <li>HgiDeviceCapabilitiesBitsStencilReadback:
+///   Supports reading back the stencil buffer from GPU to CPU.</li>
+/// <li>HgiDeviceCapabilitiesBitsCustomDepthRange:
+///   The device supports setting a custom depth range.</li>
+/// <li>HgiDeviceCapabilitiesBitsMetalTessellation:
+///   Supports Metal tessellation shaders</li>
+/// <li>HgiDeviceCapabilitiesBitsBasePrimitiveOffset:
+///   The device requires workaround for base primitive offset</li>
+/// <li>HgiDeviceCapabilitiesBitsPrimitiveIdEmulation:
+///   The device requires workaround for primitive id</li>
+/// <li>HgiDeviceCapabilitiesBitsIndirectCommandBuffers:
+///   Indirect command buffers are supported</li>
 /// </ul>
 ///
 enum HgiDeviceCapabilitiesBits : HgiBits
 {
-    HgiDeviceCapabilitiesBitsPresentation          = 1 << 0,
-    HgiDeviceCapabilitiesBitsBindlessBuffers       = 1 << 1,
-    HgiDeviceCapabilitiesBitsConcurrentDispatch    = 1 << 2,
-    HgiDeviceCapabilitiesBitsUnifiedMemory         = 1 << 3,
-    HgiDeviceCapabilitiesBitsBuiltinBarycentrics   = 1 << 4,
-    HgiDeviceCapabilitiesBitsShaderDrawParameters  = 1 << 5,
-    HgiDeviceCapabilitiesBitsMultiDrawIndirect     = 1 << 6,
-    HgiDeviceCapabilitiesBitsBindlessTextures      = 1 << 7,
-    HgiDeviceCapabilitiesBitsShaderDoublePrecision = 1 << 8
+    HgiDeviceCapabilitiesBitsPresentation            = 1 << 0,
+    HgiDeviceCapabilitiesBitsBindlessBuffers         = 1 << 1,
+    HgiDeviceCapabilitiesBitsConcurrentDispatch      = 1 << 2,
+    HgiDeviceCapabilitiesBitsUnifiedMemory           = 1 << 3,
+    HgiDeviceCapabilitiesBitsBuiltinBarycentrics     = 1 << 4,
+    HgiDeviceCapabilitiesBitsShaderDrawParameters    = 1 << 5,
+    HgiDeviceCapabilitiesBitsMultiDrawIndirect       = 1 << 6,
+    HgiDeviceCapabilitiesBitsBindlessTextures        = 1 << 7,
+    HgiDeviceCapabilitiesBitsShaderDoublePrecision   = 1 << 8,
+    HgiDeviceCapabilitiesBitsDepthRangeMinusOnetoOne = 1 << 9,
+    HgiDeviceCapabilitiesBitsCppShaderPadding        = 1 << 10,
+    HgiDeviceCapabilitiesBitsConservativeRaster      = 1 << 11,
+    HgiDeviceCapabilitiesBitsStencilReadback         = 1 << 12,
+    HgiDeviceCapabilitiesBitsCustomDepthRange        = 1 << 13,
+    HgiDeviceCapabilitiesBitsMetalTessellation       = 1 << 14,
+    HgiDeviceCapabilitiesBitsBasePrimitiveOffset     = 1 << 15,
+    HgiDeviceCapabilitiesBitsPrimitiveIdEmulation    = 1 << 16,
+    HgiDeviceCapabilitiesBitsIndirectCommandBuffers  = 1 << 17,
 };
 
 using HgiDeviceCapabilities = HgiBits;
@@ -320,6 +347,9 @@ using HgiBufferUsage = HgiBits;
 ///  stage.</li>
 /// <li>HgiShaderStageGeometry:
 ///   Governs the processing of Primitives.</li>
+/// <li>HgiShaderStagePostTessellationControl:
+///   Metal specific stage which computes tess factors
+///   and modifies user post tess vertex data.</li>
 /// <li>HgiShaderStagePostTessellationVertex:
 ///   Metal specific stage which performs tessellation and 
 ///   vertex processing.</li>
@@ -333,8 +363,9 @@ enum HgiShaderStageBits : HgiBits
     HgiShaderStageTessellationControl    = 1 << 3,
     HgiShaderStageTessellationEval       = 1 << 4,
     HgiShaderStageGeometry               = 1 << 5,
-    HgiShaderStagePostTessellationVertex = 1 << 6,
-    HgiShaderStageCustomBitsBegin        = 1 << 7,
+    HgiShaderStagePostTessellationControl = 1 << 6,
+    HgiShaderStagePostTessellationVertex = 1 << 7,
+    HgiShaderStageCustomBitsBegin        = 1 << 8,
 };
 using HgiShaderStage = HgiBits;
 
@@ -360,6 +391,8 @@ using HgiShaderStage = HgiBits;
 ///   Uniform buffer (UBO).</li>
 /// <li>HgiBindResourceTypeStorageBuffer:
 ///   Shader storage buffer (SSBO).</li>
+/// <li>HgiBindResourceTypeTessFactors:
+///   Tessellation factors for Metal tessellation.</li>
 /// </ul>
 ///
 enum HgiBindResourceType
@@ -370,6 +403,7 @@ enum HgiBindResourceType
     HgiBindResourceTypeStorageImage,
     HgiBindResourceTypeUniformBuffer,
     HgiBindResourceTypeStorageBuffer,
+    HgiBindResourceTypeTessFactors,
 
     HgiBindResourceTypeCount
 };
@@ -595,6 +629,10 @@ enum HgiPrimitiveType
 ///   New attribute data is fetched for each vertex.</li>
 /// <li>HgiVertexBufferStepFunctionPerInstance:
 ///   New attribute data is fetched for each instance.</li>
+/// <li>HgiVertexBufferStepFunctionPerPatch:
+///   New attribute data is fetched for each patch.</li>
+/// <li>HgiVertexBufferStepFunctionPerPatchControlPoint:
+///   New attribute data is fetched for each patch control point.</li>
 /// <li>HgiVertexBufferStepFunctionPerDrawCommand:
 ///   New attribute data is fetched for each draw in a multi-draw command.</li>
 /// </ul>
@@ -604,6 +642,8 @@ enum HgiVertexBufferStepFunction
     HgiVertexBufferStepFunctionConstant = 0,
     HgiVertexBufferStepFunctionPerVertex,
     HgiVertexBufferStepFunctionPerInstance,
+    HgiVertexBufferStepFunctionPerPatch,
+    HgiVertexBufferStepFunctionPerPatchControlPoint,
     HgiVertexBufferStepFunctionPerDrawCommand,
 
     HgiVertexBufferStepFunctionCount
@@ -651,11 +691,19 @@ using HgiMemoryBarrier = HgiBits;
 /// <ul>
 /// <li>HgiBindingTypeValue:
 ///   Shader declares binding as a value.
-///   Glsl example: uniform int parameter;
+///   Glsl example: buffer { int parameter; };
+///   Msl example: int parameter;</li>
+/// <li>HgiBindingTypeUniformValue:
+///   Shader declares binding as a uniform block value.
+///   Glsl example: uniform { int parameter; };
 ///   Msl example: int parameter;</li>
 /// <li>HgiBindingTypeArray:
 ///   Shader declares binding as array value.
-///   Glsl example: uniform int parameter[n];
+///   Glsl example: buffer { int parameter[n]; };
+///   Msl example: int parameter[n];</li>
+/// <li>HgiBindingTypeUniformArray:
+///   Shader declares binding as uniform block array value.
+///   Glsl example: uniform { int parameter[n]; };
 ///   Msl example: int parameter[n];</li>
 /// <li>HgiBindingTypePointer:
 ///   Shader declares binding as pointer value.
@@ -666,13 +714,15 @@ using HgiMemoryBarrier = HgiBits;
 enum HgiBindingType
 {
     HgiBindingTypeValue = 0,
+    HgiBindingTypeUniformValue,
     HgiBindingTypeArray,
+    HgiBindingTypeUniformArray,
     HgiBindingTypePointer,
 };
 
 /// \enum HgiInterpolationType
 ///
-/// Describes the type of shader resource binding model to use.
+/// Describes the type of parameter interpolation.
 ///
 /// <ul>
 /// <li>HgiInterpolationDefault:
@@ -694,6 +744,88 @@ enum HgiInterpolationType
     HgiInterpolationDefault = 0,
     HgiInterpolationFlat,
     HgiInterpolationNoPerspective,
+};
+
+/// \enum HgiSamplingType
+///
+/// Describes the type of parameter sampling.
+///
+/// <ul>
+/// <li>HgiSamplingDefault:
+///   The shader input will have default sampling.
+///   Glsl example: vec2 parameter;
+///   Msl example: vec2 parameter;</li>
+/// <li>HgiSamplingCentroid:
+///   The shader input will have centroid sampling.
+///   Glsl example: centroid vec2 parameter;
+///   Msl example: vec2 parameter[[centroid_perspective]];</li>
+/// <li>HgiSamplingSample:
+///   The shader input will have per-sample sampling.
+///   Glsl example: sample vec2 parameter;
+///   Msl example: vec2 parameter[[sample_perspective]];</li>
+/// </ul>
+///
+enum HgiSamplingType
+{
+    HgiSamplingDefault = 0,
+    HgiSamplingCentroid,
+    HgiSamplingSample,
+};
+
+/// \enum HgiStorageType
+///
+/// Describes the type of parameter storage.
+///
+/// <ul>
+/// <li>HgiStorageDefault:
+///   The shader input will have default storage.
+///   Glsl example: vec2 parameter;</li>
+/// <li>HgiStoragePatch:
+///   The shader input will have per-patch storage.
+///   Glsl example: patch vec2 parameter;</li>
+/// </ul>
+///
+enum HgiStorageType
+{
+    HgiStorageDefault = 0,
+    HgiStoragePatch,
+};
+
+/// \enum HgiShaderTextureType
+///
+/// Describes the type of texture to be used in shader gen.
+///
+/// <ul>
+/// <li>HgiShaderTextureTypeTexture:
+///   Indicates a regular texture.</li>
+/// <li>HgiShaderTextureTypeShadowTexture:
+///   Indicates a shadow texture.</li>
+/// <li>HgiShaderTextureTypeArrayTexture:
+///   Indicates an array texture.</li>
+/// </ul>
+///
+enum HgiShaderTextureType
+{
+    HgiShaderTextureTypeTexture = 0,
+    HgiShaderTextureTypeShadowTexture,
+    HgiShaderTextureTypeArrayTexture
+};
+
+/// \enum HgiComputeDispatch
+///
+/// Specifies the dispatch method for compute encoders.
+///
+/// <ul>
+/// <li>HgiComputeDispatchSerial:
+///   Kernels are dispatched serially.</li>
+/// <li>HgiComputeDispatchConcurrent:
+///   Kernels are dispatched concurrently, if supported by the API</li>
+/// </ul>
+///
+enum HgiComputeDispatch
+{
+    HgiComputeDispatchSerial = 0,
+    HgiComputeDispatchConcurrent
 };
 
 PXR_NAMESPACE_CLOSE_SCOPE

@@ -5,8 +5,8 @@
 
 #include "../openpgl.h"
 #include "PathSegment.h"
-#include "Sampler.h"
 #include "SampleData.h"
+#include "SampleStorage.h"
 
 namespace openpgl
 {
@@ -40,14 +40,12 @@ struct PathSegmentStorage
     /**
      * @brief  Generates and internally stores -radiance- samples from the the collected path segments.
      * 
-     * @param splatSamples If the samples generated samples should be spatially jittered (i.e., to share information with neighboring cells). DEPRECATED
-     * @param sampler The RNG used during splatting. DEPRECATED
      * @param useNEEMiWeights If the direct illumination should be multiplied with the mis weights for NEE.
      * @param guideDirectLight If the gererated samples should include direct illumination.
      * @param rrAffectsDirectContribution If the Russian roulette probability needs to be integrated into the direct illumination.
      * @return size_t The number of generated samples.
      */
-    size_t PrepareSamples(const bool& splatSamples = false, Sampler* sampler = nullptr, const bool useNEEMiWeights = false, const bool guideDirectLight = false, const bool rrAffectsDirectContribution = true);
+    size_t PrepareSamples(const bool useNEEMiWeights = false, const bool guideDirectLight = false, const bool rrAffectsDirectContribution = true);
 
     /**
      * @brief Calculates the color estimate of the random walk/path from the path segments.
@@ -95,6 +93,36 @@ struct PathSegmentStorage
     void AddSample(SampleData sample);
 
     /**
+     * @brief Sets the max. distance for a generated SampleData
+     * (i.e., the distance used when hitting an environment map).
+     * If not set the default value is 1e6f.
+     * @param maxDistance 
+     */
+    void SetMaxDistance(const float maxDistance);
+
+    /**
+     * @brief Returns the max. distance for a generated SampleData
+     * (i.e., the distance used when hitting an environment map).
+     */
+    float GetMaxDistance() const;
+
+    /**
+     * @brief Gets the number of stored path segments.
+     * 
+     * @return int number of stored path segments.
+     */
+    int GetNumSegments() const;
+
+    /**
+     * @brief Gets the number of samples generated from the path 
+     * segments and the ones added explicitly by the user.
+     * 
+     * @return int number of generated or added samples.
+     */
+    int GetNumSamples() const;
+
+
+    /**
      * @brief Validates the PathSegments as well as the generated SampleData.
      * The function returns false if either a SampleData or a PathSegment is invalid.
      */
@@ -111,6 +139,8 @@ struct PathSegmentStorage
      * The function returns false if one of the SampleData is invalid.
      */
     bool ValidateSamples() const;
+
+    void PropagateSamples(SampleStorage* sampleStorage, const bool guideDirectLight = false, const bool useNEEMiWeights = false, const bool rrAffectsDirectContribution = true);
 
     private:
         PGLPathSegmentStorage m_pathSegmentStorageHandle{nullptr};
@@ -144,14 +174,10 @@ OPENPGL_INLINE void PathSegmentStorage::Clear()
     pglPathSegmentStorageClear(m_pathSegmentStorageHandle);
 }
 
-OPENPGL_INLINE size_t PathSegmentStorage::PrepareSamples(const bool& splatSamples, Sampler* sampler, const bool useNEEMiWeights, const bool guideDirectLight, const bool rrAffectsDirectContribution)
+OPENPGL_INLINE size_t PathSegmentStorage::PrepareSamples(const bool useNEEMiWeights, const bool guideDirectLight, const bool rrAffectsDirectContribution)
 {
     OPENPGL_ASSERT(m_pathSegmentStorageHandle);
-    //OPENPGL_ASSERT(&sampler.m_samplerHandle);
-    if(sampler)
-        return pglPathSegmentStoragePrepareSamples(m_pathSegmentStorageHandle, splatSamples, &sampler->m_samplerHandle, useNEEMiWeights, guideDirectLight, rrAffectsDirectContribution);
-    else
-        return pglPathSegmentStoragePrepareSamples(m_pathSegmentStorageHandle, splatSamples, nullptr, useNEEMiWeights, guideDirectLight, rrAffectsDirectContribution);
+    return pglPathSegmentStoragePrepareSamples(m_pathSegmentStorageHandle, useNEEMiWeights, guideDirectLight, rrAffectsDirectContribution);
 }
 
 OPENPGL_INLINE pgl_vec3f PathSegmentStorage::CalculatePixelEstimate(const bool rrAffectsDirectContribution) const
@@ -185,6 +211,31 @@ OPENPGL_INLINE void PathSegmentStorage::AddSegment(const PathSegment& segment)
     pglPathSegmentStorageAddSegment(m_pathSegmentStorageHandle, segment);
 }
 
+OPENPGL_INLINE void PathSegmentStorage::SetMaxDistance(const float maxDistance)
+{
+    OPENPGL_ASSERT(m_pathSegmentStorageHandle);
+    pglPathSegmentSetMaxDistance(m_pathSegmentStorageHandle, maxDistance);
+
+}
+
+OPENPGL_INLINE float PathSegmentStorage::GetMaxDistance() const
+{
+    OPENPGL_ASSERT(m_pathSegmentStorageHandle);
+    return pglPathSegmentGetMaxDistance(m_pathSegmentStorageHandle);
+}
+
+OPENPGL_INLINE int PathSegmentStorage::GetNumSegments() const 
+{
+    OPENPGL_ASSERT(m_pathSegmentStorageHandle);
+    return pglPathSegmentGetNumSegments(m_pathSegmentStorageHandle);
+}
+
+OPENPGL_INLINE int PathSegmentStorage::GetNumSamples() const
+{
+    OPENPGL_ASSERT(m_pathSegmentStorageHandle);
+    return pglPathSegmentGetNumSamples(m_pathSegmentStorageHandle);
+}
+
 OPENPGL_INLINE bool PathSegmentStorage::Validate() const
 { 
     return ValidateSegments() && ValidateSamples();
@@ -201,6 +252,15 @@ OPENPGL_INLINE bool PathSegmentStorage::ValidateSamples() const
     OPENPGL_ASSERT(m_pathSegmentStorageHandle);
     return pglPathSegmentStorageValidateSamples(m_pathSegmentStorageHandle);
 }
+
+OPENPGL_INLINE void PathSegmentStorage::PropagateSamples(SampleStorage* sampleStorage, const bool guideDirectLight, const bool useNEEMiWeights, const bool rrAffectsDirectContribution)
+{
+    OPENPGL_ASSERT(m_pathSegmentStorageHandle);
+    OPENPGL_ASSERT(sampleStorage);
+    OPENPGL_ASSERT(sampleStorage->m_sampleStorageHandle);
+    return pglPathSegmentStoragePropagateSamples(m_pathSegmentStorageHandle, sampleStorage->m_sampleStorageHandle, guideDirectLight, useNEEMiWeights, rrAffectsDirectContribution);
+}
+
 
 }
 }

@@ -32,6 +32,8 @@ PXR_NAMESPACE_OPEN_SCOPE
 
 
 #define USDIMAGING_TOKENS   \
+    ((collectionLightLink, "collection:lightLink")) \
+    ((collectionShadowLink, "collection:shadowLink")) \
     ((infoSource, "info:source")) \
     (faceIndexPrimvar)      \
     (faceOffsetPrimvar)     \
@@ -56,9 +58,13 @@ PXR_NAMESPACE_OPEN_SCOPE
     (UsdPrimvarReader_float3)\
     (UsdPrimvarReader_float4)\
     (UsdPrimvarReader_int)   \
-    (UsdTransform2d)
+    (UsdTransform2d)         \
+    ((stageSceneIndexRepopulate,  "__usdStageSceneIndexRepopulate")) \
+    ((propagatedPrototypesScope, "UsdNiPropagatedPrototypes"))
 
-TF_DECLARE_PUBLIC_TOKENS(UsdImagingTokens, USDIMAGING_API, USDIMAGING_TOKENS);
+TF_DECLARE_PUBLIC_TOKENS(
+    UsdImagingTokens,
+    USDIMAGING_API, USDIMAGING_TOKENS);
 
 PXR_NAMESPACE_CLOSE_SCOPE
 

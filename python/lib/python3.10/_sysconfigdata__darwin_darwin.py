@@ -12,15 +12,15 @@ build_time_vars = {'ABIFLAGS': '',
  'BASECFLAGS': '-Wno-unused-result -Wsign-compare -Wunreachable-code',
  'BASECPPFLAGS': '',
  'BASEMODLIBS': '',
- 'BINDIR': '/Users/brecht/dev/build_darwin/deps_33/Release/python/bin',
- 'BINLIBDEST': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10',
+ 'BINDIR': '/Users/brecht/dev/build_darwin/deps/Release/python/bin',
+ 'BINLIBDEST': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10',
  'BLDLIBRARY': 'libpython3.10.a',
  'BLDSHARED': 'gcc -bundle -undefined dynamic_lookup '
-              '-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
+              '-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib '
+              '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+              '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+              '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+              '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib '
               '-isysroot '
               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
               '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -34,10 +34,10 @@ build_time_vars = {'ABIFLAGS': '',
  'CCSHARED': '',
  'CFLAGS': '-Wno-unused-result -Wsign-compare -Wunreachable-code -DNDEBUG -g '
            '-fwrapv -O3 -Wall '
-           '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-           '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-           '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-           '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+           '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+           '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+           '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+           '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
            '-isysroot '
            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
            '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -48,10 +48,10 @@ build_time_vars = {'ABIFLAGS': '',
  'CFLAGS_NODIST': '',
  'CONFIGFILES': 'configure configure.ac acconfig.h pyconfig.h.in '
                 'Makefile.pre.in',
- 'CONFIGURE_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                     '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                     '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                     '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+ 'CONFIGURE_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                     '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                     '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                     '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                      '-isysroot '
                      '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                      '-mmacosx-version-min=11.00 -arch arm64',
@@ -60,72 +60,71 @@ build_time_vars = {'ABIFLAGS': '',
                             '-Wno-missing-field-initializers '
                             '-Werror=implicit-function-declaration '
                             '-fvisibility=hidden',
- 'CONFIGURE_CPPFLAGS': '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                       '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                       '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                       '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+ 'CONFIGURE_CPPFLAGS': '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                       '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                       '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                       '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                        '-isysroot '
                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                        '-mmacosx-version-min=11.00 -arch arm64',
- 'CONFIGURE_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
+ 'CONFIGURE_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib '
+                      '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+                      '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+                      '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+                      '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib '
                       '-isysroot '
                       '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                       '-mmacosx-version-min=11.00 -arch arm64',
  'CONFIGURE_LDFLAGS_NODIST': '',
  'CONFIG_ARGS': "'--build=aarch64-apple-darwin20.0.0' "
-                "'--prefix=/Users/brecht/dev/build_darwin/deps_33/Release/python' "
-                "'--with-openssl=/Users/brecht/dev/build_darwin/deps_33/Release/ssl' "
+                "'--prefix=/Users/brecht/dev/build_darwin/deps/Release/python' "
                 "'build_alias=aarch64-apple-darwin20.0.0' "
-                "'CFLAGS=-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include "
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                "'CFLAGS=-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include "
+                '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                 '-isysroot '
                 '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                 "-mmacosx-version-min=11.00 -arch arm64' "
-                "'LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib "
-                '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-                '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-                '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-                '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
+                "'LDFLAGS=-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib "
+                '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+                '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+                '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+                '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib '
                 '-isysroot '
                 '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                 "-mmacosx-version-min=11.00 -arch arm64' "
-                "'CPPFLAGS=-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include "
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                "'CPPFLAGS=-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include "
+                '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                 '-isysroot '
                 '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                 "-mmacosx-version-min=11.00 -arch arm64' "
-                "'PKG_CONFIG_PATH=/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib/pkgconfig'",
- 'CONFINCLUDEDIR': '/Users/brecht/dev/build_darwin/deps_33/Release/python/include',
- 'CONFINCLUDEPY': '/Users/brecht/dev/build_darwin/deps_33/Release/python/include/python3.10',
+                "'PKG_CONFIG_PATH=/Users/brecht/dev/build_darwin/deps/Release/ffi/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps/Release/ssl/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps/Release/ssl/lib64/pkgconfig'",
+ 'CONFINCLUDEDIR': '/Users/brecht/dev/build_darwin/deps/Release/python/include',
+ 'CONFINCLUDEPY': '/Users/brecht/dev/build_darwin/deps/Release/python/include/python3.10',
  'COREPYTHONPATH': '',
- 'COVERAGE_INFO': '/Users/brecht/dev/build_darwin/deps_33/build/python/src/external_python/coverage.info',
- 'COVERAGE_REPORT': '/Users/brecht/dev/build_darwin/deps_33/build/python/src/external_python/lcov-report',
+ 'COVERAGE_INFO': '/Users/brecht/dev/build_darwin/deps/build/python/src/external_python/coverage.info',
+ 'COVERAGE_REPORT': '/Users/brecht/dev/build_darwin/deps/build/python/src/external_python/lcov-report',
  'COVERAGE_REPORT_OPTIONS': '--no-branch-coverage --title "CPython lcov '
                             'report"',
  'CPPFLAGS': '-I. -I./Include '
-             '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-             '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-             '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-             '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+             '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+             '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+             '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+             '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
              '-isysroot '
              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
              '-mmacosx-version-min=11.00 -arch arm64',
  'CXX': 'g++',
- 'DESTDIRS': '/Users/brecht/dev/build_darwin/deps_33/Release/python '
-             '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib '
-             '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10 '
-             '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10/lib-dynload',
- 'DESTLIB': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10',
+ 'DESTDIRS': '/Users/brecht/dev/build_darwin/deps/Release/python '
+             '/Users/brecht/dev/build_darwin/deps/Release/python/lib '
+             '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10 '
+             '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10/lib-dynload',
+ 'DESTLIB': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10',
  'DESTPATH': '',
- 'DESTSHARED': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10/lib-dynload',
+ 'DESTSHARED': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10/lib-dynload',
  'DFLAGS': '',
  'DIRMODE': 755,
  'DIST': 'README.rst ChangeLog configure configure.ac acconfig.h pyconfig.h.in '
@@ -593,12 +592,12 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE_ZLIB_COPY': 1,
  'HAVE__GETPTY': 0,
  'HOST_GNU_TYPE': 'aarch64-apple-darwin20.0.0',
- 'INCLDIRSTOMAKE': '/Users/brecht/dev/build_darwin/deps_33/Release/python/include '
-                   '/Users/brecht/dev/build_darwin/deps_33/Release/python/include '
-                   '/Users/brecht/dev/build_darwin/deps_33/Release/python/include/python3.10 '
-                   '/Users/brecht/dev/build_darwin/deps_33/Release/python/include/python3.10',
- 'INCLUDEDIR': '/Users/brecht/dev/build_darwin/deps_33/Release/python/include',
- 'INCLUDEPY': '/Users/brecht/dev/build_darwin/deps_33/Release/python/include/python3.10',
+ 'INCLDIRSTOMAKE': '/Users/brecht/dev/build_darwin/deps/Release/python/include '
+                   '/Users/brecht/dev/build_darwin/deps/Release/python/include '
+                   '/Users/brecht/dev/build_darwin/deps/Release/python/include/python3.10 '
+                   '/Users/brecht/dev/build_darwin/deps/Release/python/include/python3.10',
+ 'INCLUDEDIR': '/Users/brecht/dev/build_darwin/deps/Release/python/include',
+ 'INCLUDEPY': '/Users/brecht/dev/build_darwin/deps/Release/python/include/python3.10',
  'INSTALL': '/usr/bin/install -c',
  'INSTALL_DATA': '/usr/bin/install -c -m 644',
  'INSTALL_PROGRAM': '/usr/bin/install -c',
@@ -608,12 +607,11 @@ build_time_vars = {'ABIFLAGS': '',
  'IO_H': 'Modules/_io/_iomodule.h',
  'IO_OBJS': '\\',
  'LDCXXSHARED': 'g++ -bundle -undefined dynamic_lookup',
- 'LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
-            '-isysroot '
+ 'LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib '
+            '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+            '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+            '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+            '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib -isysroot '
             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
             '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
@@ -622,26 +620,25 @@ build_time_vars = {'ABIFLAGS': '',
  'LDLIBRARY': 'libpython3.10.a',
  'LDLIBRARYDIR': '',
  'LDSHARED': 'gcc -bundle -undefined dynamic_lookup '
-             '-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
-             '-isysroot '
+             '-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib '
+             '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+             '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+             '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+             '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib -isysroot '
              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
              '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
              '-mmacosx-version-min=11.00 -arch arm64',
  'LDVERSION': '3.10',
  'LIBC': '',
- 'LIBDEST': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10',
- 'LIBDIR': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib',
+ 'LIBDEST': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10',
+ 'LIBDIR': '/Users/brecht/dev/build_darwin/deps/Release/python/lib',
  'LIBFFI_INCLUDEDIR': '',
  'LIBM': '',
  'LIBOBJDIR': 'Python/',
  'LIBOBJS': '',
- 'LIBPC': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/pkgconfig',
- 'LIBPL': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10/config-3.10-darwin',
+ 'LIBPC': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/pkgconfig',
+ 'LIBPL': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10/config-3.10-darwin',
  'LIBPYTHON': '',
  'LIBRARY': 'libpython3.10.a',
  'LIBRARY_DEPS': 'libpython3.10.a',
@@ -661,13 +658,13 @@ build_time_vars = {'ABIFLAGS': '',
  'LOCALMODLIBS': '',
  'MACHDEP': 'darwin',
  'MACHDEP_OBJS': '',
- 'MACHDESTLIB': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib/python3.10',
+ 'MACHDESTLIB': '/Users/brecht/dev/build_darwin/deps/Release/python/lib/python3.10',
  'MACOSX_DEPLOYMENT_TARGET': '11.00',
  'MAINCC': 'gcc',
  'MAJOR_IN_MKDEV': 0,
  'MAJOR_IN_SYSMACROS': 0,
  'MAKESETUP': './Modules/makesetup',
- 'MANDIR': '/Users/brecht/dev/build_darwin/deps_33/Release/python/share/man',
+ 'MANDIR': '/Users/brecht/dev/build_darwin/deps/Release/python/share/man',
  'MKDIR_P': './install-sh -c -d',
  'MODBUILT_NAMES': 'posix  errno  pwd  _sre  _codecs  _weakref  _functools  '
                    '_operator  _collections  _abc  itertools  atexit  _signal  '
@@ -693,8 +690,8 @@ build_time_vars = {'ABIFLAGS': '',
  'MVWDELCH_IS_EXPRESSION': 1,
  'NO_AS_NEEDED': '',
  'OBJECT_OBJS': '\\',
- 'OPENSSL_INCLUDES': '-I/Users/brecht/dev/build_darwin/deps_33/Release/ssl/include',
- 'OPENSSL_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_33/Release/ssl/lib',
+ 'OPENSSL_INCLUDES': '-I/Users/brecht/dev/build_darwin/deps/Release/ssl/include',
+ 'OPENSSL_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps/Release/ssl/lib',
  'OPENSSL_LIBS': '-lssl -lcrypto',
  'OPENSSL_RPATH': '',
  'OPT': '-DNDEBUG -g -fwrapv -O3 -Wall',
@@ -733,10 +730,10 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_BUILTIN_HASHLIB_HASHES': '"md5,sha1,sha256,sha512,sha3,blake2"',
  'PY_BUILTIN_MODULE_CFLAGS': '-Wno-unused-result -Wsign-compare '
                              '-Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                              '-isysroot '
                              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                              '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -747,20 +744,20 @@ build_time_vars = {'ABIFLAGS': '',
                              '-Werror=implicit-function-declaration '
                              '-fvisibility=hidden  -I./Include/internal -I. '
                              '-I./Include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                             '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                             '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                              '-isysroot '
                              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                              '-mmacosx-version-min=11.00 -arch arm64 '
                              '-DPy_BUILD_CORE_BUILTIN',
  'PY_CFLAGS': '-Wno-unused-result -Wsign-compare -Wunreachable-code -DNDEBUG '
               '-g -fwrapv -O3 -Wall '
-              '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-              '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-              '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-              '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+              '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+              '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+              '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+              '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
               '-isysroot '
               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
               '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -773,10 +770,10 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_COERCE_C_LOCALE': 1,
  'PY_CORE_CFLAGS': '-Wno-unused-result -Wsign-compare -Wunreachable-code '
                    '-DNDEBUG -g -fwrapv -O3 -Wall '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                    '-isysroot '
                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                    '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -786,38 +783,38 @@ build_time_vars = {'ABIFLAGS': '',
                    '-Wno-missing-field-initializers '
                    '-Werror=implicit-function-declaration -fvisibility=hidden  '
                    '-I./Include/internal -I. -I./Include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                   '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                   '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                    '-isysroot '
                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                    '-mmacosx-version-min=11.00 -arch arm64 -DPy_BUILD_CORE',
- 'PY_CORE_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
+ 'PY_CORE_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib '
+                    '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+                    '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+                    '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+                    '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib '
                     '-isysroot '
                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                     '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                     '-mmacosx-version-min=11.00 -arch arm64',
  'PY_CPPFLAGS': '-I. -I./Include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                 '-isysroot '
                 '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                 '-mmacosx-version-min=11.00 -arch arm64',
  'PY_ENABLE_SHARED': 0,
  'PY_FORMAT_SIZE_T': '"z"',
- 'PY_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_33/Release/ffi/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_33/Release/lzma/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_33/Release/zlib/lib '
+ 'PY_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps/Release/ffi/lib '
+               '-L/Users/brecht/dev/build_darwin/deps/Release/sqlite/lib '
+               '-L/Users/brecht/dev/build_darwin/deps/Release/bzip2/lib '
+               '-L/Users/brecht/dev/build_darwin/deps/Release/lzma/lib '
+               '-L/Users/brecht/dev/build_darwin/deps/Release/zlib/lib '
                '-isysroot '
                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -828,10 +825,10 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_SSL_DEFAULT_CIPHER_STRING': 0,
  'PY_STDMODULE_CFLAGS': '-Wno-unused-result -Wsign-compare -Wunreachable-code '
                         '-DNDEBUG -g -fwrapv -O3 -Wall '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                         '-isysroot '
                         '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                         '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
@@ -842,10 +839,10 @@ build_time_vars = {'ABIFLAGS': '',
                         '-Werror=implicit-function-declaration '
                         '-fvisibility=hidden  -I./Include/internal -I. '
                         '-I./Include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/sqlite/include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/bzip2/include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/lzma/include '
-                        '-I/Users/brecht/dev/build_darwin/deps_33/Release/zlib/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/sqlite/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/bzip2/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/lzma/include '
+                        '-I/Users/brecht/dev/build_darwin/deps/Release/zlib/include '
                         '-isysroot '
                         '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk '
                         '-mmacosx-version-min=11.00 -arch arm64',
@@ -858,7 +855,7 @@ build_time_vars = {'ABIFLAGS': '',
  'RESSRCDIR': 'Mac/Resources/framework',
  'RETSIGTYPE': 'void',
  'RUNSHARED': '',
- 'SCRIPTDIR': '/Users/brecht/dev/build_darwin/deps_33/Release/python/lib',
+ 'SCRIPTDIR': '/Users/brecht/dev/build_darwin/deps/Release/python/lib',
  'SETPGRP_HAVE_ARG': 0,
  'SHELL': '/bin/sh',
  'SHLIBS': '-ldl   -framework CoreFoundation',
@@ -928,9 +925,9 @@ build_time_vars = {'ABIFLAGS': '',
  'WITH_VALGRIND': 0,
  'X87_DOUBLE_ROUNDING': 0,
  'XMLLIBSUBDIRS': 'xml xml/dom xml/etree xml/parsers xml/sax',
- 'abs_builddir': '/Users/brecht/dev/build_darwin/deps_33/build/python/src/external_python',
- 'abs_srcdir': '/Users/brecht/dev/build_darwin/deps_33/build/python/src/external_python',
- 'datarootdir': '/Users/brecht/dev/build_darwin/deps_33/Release/python/share',
- 'exec_prefix': '/Users/brecht/dev/build_darwin/deps_33/Release/python',
- 'prefix': '/Users/brecht/dev/build_darwin/deps_33/Release/python',
+ 'abs_builddir': '/Users/brecht/dev/build_darwin/deps/build/python/src/external_python',
+ 'abs_srcdir': '/Users/brecht/dev/build_darwin/deps/build/python/src/external_python',
+ 'datarootdir': '/Users/brecht/dev/build_darwin/deps/Release/python/share',
+ 'exec_prefix': '/Users/brecht/dev/build_darwin/deps/Release/python',
+ 'prefix': '/Users/brecht/dev/build_darwin/deps/Release/python',
  'srcdir': '.'}
