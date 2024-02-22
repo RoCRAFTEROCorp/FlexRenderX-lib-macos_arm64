@@ -56,7 +56,7 @@
 ///@{
 /// @brief Library major, minor and patch version numbers
 /// @hideinitializer
-#define OPENVDB_LIBRARY_MAJOR_VERSION_NUMBER 10
+#define OPENVDB_LIBRARY_MAJOR_VERSION_NUMBER 11
 /// @hideinitializer
 #define OPENVDB_LIBRARY_MINOR_VERSION_NUMBER 0
 /// @hideinitializer
@@ -71,7 +71,7 @@
 #ifndef OPENVDB_ABI_VERSION_NUMBER
 /// @brief The ABI version that OpenVDB was built with
 /// @hideinitializer
-#define OPENVDB_ABI_VERSION_NUMBER 10
+#define OPENVDB_ABI_VERSION_NUMBER 11
 #endif
 
 /// @brief Library version number string of the form "<major>.<minor>.<patch>"
@@ -79,18 +79,18 @@
 /// want the compile-time version number, not the runtime version number
 /// (although the two are usually the same).
 /// @hideinitializer
-#define OPENVDB_LIBRARY_VERSION_STRING "10.0.0"
+#define OPENVDB_LIBRARY_VERSION_STRING "11.0.0"
 
 /// @brief Library version number string of the form "<major>.<minor>.<patch>abi<abi>"
 /// @details This is a macro rather than a static constant because we typically
 /// want the compile-time version number, not the runtime version number
 /// (although the two are usually the same).
 /// @hideinitializer
-#define OPENVDB_LIBRARY_ABI_VERSION_STRING "10.0.0abi10"
+#define OPENVDB_LIBRARY_ABI_VERSION_STRING "11.0.0abi11"
 
 /// @brief Library version number as a packed integer ("%02x%02x%04x", major, minor, patch)
 /// @hideinitializer
-#define OPENVDB_LIBRARY_VERSION_NUMBER 167772160
+#define OPENVDB_LIBRARY_VERSION_NUMBER 184549376
 
 /// @brief Where this version was compiled from if it comes from a
 /// git repo.
@@ -116,9 +116,9 @@
 ///
 /// where X, Y and N are the major, minor and ABI version numbers, respectively.
 #if OPENVDB_ABI_VERSION_NUMBER == OPENVDB_LIBRARY_MAJOR_VERSION_NUMBER
-    #define OPENVDB_VERSION_NAME v10_0
+    #define OPENVDB_VERSION_NAME v11_0
 #else
-    #define OPENVDB_VERSION_NAME v10_0abi10
+    #define OPENVDB_VERSION_NAME v11_0abi11
 #endif
 
 /* Denotes whether VDB was built with IMath Half support */
@@ -196,9 +196,9 @@
     // This can be suppressed by defining OPENVDB_USE_FUTURE_ABI_<VERSION>=ON.
     // Note that, whilst the VDB CMake does not allow this option to be hit,
     // it exists to propagate this message to downstream targets
-    #if OPENVDB_ABI_VERSION_NUMBER == 11
-        #ifndef OPENVDB_USE_FUTURE_ABI_11
-            PRAGMA(message("NOTE: ABI = 11 is still in active development and has not been finalized, "
+    #if OPENVDB_ABI_VERSION_NUMBER == 12
+        #ifndef OPENVDB_USE_FUTURE_ABI_12
+            PRAGMA(message("NOTE: ABI = 12 is still in active development and has not been finalized, "
                 "define OPENVDB_USE_FUTURE_ABI_11 to suppress this message"))
         #endif
     #else
@@ -210,15 +210,15 @@
 // directive. This can be suppressed by defining OPENVDB_USE_DEPRECATED_ABI_<VERSION>.
 // Note that, whilst the VDB CMake does not allow this option to be hit,
 // it exists to propagate this message to downstream targets
-#ifndef OPENVDB_USE_DEPRECATED_ABI_8
-    #if OPENVDB_ABI_VERSION_NUMBER == 8
-        PRAGMA(message("NOTE: ABI = 8 is deprecated, define OPENVDB_USE_DEPRECATED_ABI_7 "
+#ifndef OPENVDB_USE_DEPRECATED_ABI_9
+    #if OPENVDB_ABI_VERSION_NUMBER == 9
+        PRAGMA(message("NOTE: ABI = 9 is deprecated, define OPENVDB_USE_DEPRECATED_ABI_9 "
             "to suppress this message"))
     #endif
 #endif
-#ifndef OPENVDB_USE_DEPRECATED_ABI_9
-    #if OPENVDB_ABI_VERSION_NUMBER == 9
-        PRAGMA(message("NOTE: ABI = 9 is deprecated, define OPENVDB_USE_DEPRECATED_ABI_8 "
+#ifndef OPENVDB_USE_DEPRECATED_ABI_10
+    #if OPENVDB_ABI_VERSION_NUMBER == 10
+        PRAGMA(message("NOTE: ABI = 10 is deprecated, define OPENVDB_USE_DEPRECATED_ABI_10 "
             "to suppress this message"))
     #endif
 #endif

@@ -31,6 +31,10 @@ public:
       return writeAtomicType(static_cast<const AtomicType *>(node));
     case Type::Attributed:
       return writeAttributedType(static_cast<const AttributedType *>(node));
+    case Type::BTFTagAttributed:
+      return writeBTFTagAttributedType(static_cast<const BTFTagAttributedType *>(node));
+    case Type::BitInt:
+      return writeBitIntType(static_cast<const BitIntType *>(node));
     case Type::BlockPointer:
       return writeBlockPointerType(static_cast<const BlockPointerType *>(node));
     case Type::Builtin:
@@ -45,8 +49,8 @@ public:
       return writeDeducedTemplateSpecializationType(static_cast<const DeducedTemplateSpecializationType *>(node));
     case Type::DependentAddressSpace:
       return writeDependentAddressSpaceType(static_cast<const DependentAddressSpaceType *>(node));
-    case Type::DependentExtInt:
-      return writeDependentExtIntType(static_cast<const DependentExtIntType *>(node));
+    case Type::DependentBitInt:
+      return writeDependentBitIntType(static_cast<const DependentBitIntType *>(node));
     case Type::DependentName:
       return writeDependentNameType(static_cast<const DependentNameType *>(node));
     case Type::DependentSizedExtVector:
@@ -57,8 +61,6 @@ public:
       return writeDependentVectorType(static_cast<const DependentVectorType *>(node));
     case Type::Elaborated:
       return writeElaboratedType(static_cast<const ElaboratedType *>(node));
-    case Type::ExtInt:
-      return writeExtIntType(static_cast<const ExtIntType *>(node));
     case Type::FunctionNoProto:
       return writeFunctionNoProtoType(static_cast<const FunctionNoProtoType *>(node));
     case Type::FunctionProto:
@@ -115,6 +117,8 @@ public:
       return writeUnaryTransformType(static_cast<const UnaryTransformType *>(node));
     case Type::UnresolvedUsing:
       return writeUnresolvedUsingType(static_cast<const UnresolvedUsingType *>(node));
+    case Type::Using:
+      return writeUsingType(static_cast<const UsingType *>(node));
     case Type::Vector:
       return writeVectorType(static_cast<const VectorType *>(node));
     case Type::ExtVector:
@@ -201,6 +205,20 @@ public:
     W.find("attribute").writeAttrKind(attribute);
   }
 
+  void writeBTFTagAttributedType(const BTFTagAttributedType *node) {
+    const BTFTypeTagAttr * attr = ( node->getAttr() );
+    W.find("attr").writeBTFTypeTagAttr(attr);
+    QualType wrappedType = ( node->getWrappedType() );
+    W.find("wrappedType").writeQualType(wrappedType);
+  }
+
+  void writeBitIntType(const BitIntType *node) {
+    bool isUnsigned = ( node->isUnsigned() );
+    W.find("isUnsigned").writeBool(isUnsigned);
+    uint32_t numBits = ( node->getNumBits() );
+    W.find("numBits").writeUInt32(numBits);
+  }
+
   void writeBlockPointerType(const BlockPointerType *node) {
     QualType pointeeType = ( node->getPointeeType() );
     W.find("pointeeType").writeQualType(pointeeType);
@@ -224,11 +242,11 @@ public:
   }
 
   void writeAutoType(const AutoType *node) {
-    llvm::Optional<QualType> deducedType = ( makeOptionalFromNullable(node->getDeducedType()) );
+    std::optional<QualType> deducedType = ( makeOptionalFromNullable(node->getDeducedType()) );
     W.find("deducedType").writeOptional(deducedType);
     AutoTypeKeyword keyword = ( node->getKeyword() );
     W.find("keyword").writeAutoTypeKeyword(keyword);
-    llvm::Optional<const ConceptDecl*> typeConstraintConcept = ( makeOptionalFromPointer(
+    std::optional<const ConceptDecl*> typeConstraintConcept = ( makeOptionalFromPointer(
         const_cast<const ConceptDecl*>(node->getTypeConstraintConcept())) );
     W.find("typeConstraintConcept").writeOptional(typeConstraintConcept);
     llvm::ArrayRef<TemplateArgument> typeConstraintArguments = ( node->getTypeConstraintArguments() );
@@ -240,7 +258,7 @@ public:
   }
 
   void writeDeducedTemplateSpecializationType(const DeducedTemplateSpecializationType *node) {
-    llvm::Optional<TemplateName> templateName = ( makeOptionalFromNullable(node->getTemplateName()) );
+    std::optional<TemplateName> templateName = ( makeOptionalFromNullable(node->getTemplateName()) );
     W.find("templateName").writeOptional(templateName);
     QualType deducedType = ( node->getDeducedType() );
     W.find("deducedType").writeQualType(deducedType);
@@ -258,7 +276,7 @@ public:
     W.find("attributeLoc").writeSourceLocation(attributeLoc);
   }
 
-  void writeDependentExtIntType(const DependentExtIntType *node) {
+  void writeDependentBitIntType(const DependentBitIntType *node) {
     bool isUnsigned = ( node->isUnsigned() );
     W.find("isUnsigned").writeBool(isUnsigned);
     const Expr* numBitsExpr = ( node->getNumBitsExpr() );
@@ -272,10 +290,10 @@ public:
     W.find("qualifier").writeNestedNameSpecifier(qualifier);
     const IdentifierInfo* name = ( node->getIdentifier() );
     W.find("name").writeIdentifier(name);
-    llvm::Optional<QualType> underlyingType = (
+    std::optional<QualType> underlyingType = (
       node->isCanonicalUnqualified()
-        ? llvm::None
-        : llvm::Optional<QualType>(node->getCanonicalTypeInternal())
+        ? std::nullopt
+        : std::optional<QualType>(node->getCanonicalTypeInternal())
     );
     W.find("underlyingType").writeOptional(underlyingType);
   }
@@ -318,16 +336,9 @@ public:
     W.find("qualifier").writeNestedNameSpecifier(qualifier);
     QualType namedType = ( node->getNamedType() );
     W.find("namedType").writeQualType(namedType);
-    llvm::Optional<const TagDecl*> ownedTag = ( makeOptionalFromPointer(
+    std::optional<const TagDecl*> ownedTag = ( makeOptionalFromPointer(
                     const_cast<const TagDecl *>(node->getOwnedTagDecl())) );
     W.find("ownedTag").writeOptional(ownedTag);
-  }
-
-  void writeExtIntType(const ExtIntType *node) {
-    bool isUnsigned = ( node->isUnsigned() );
-    W.find("isUnsigned").writeBool(isUnsigned);
-    uint32_t numBits = ( node->getNumBits() );
-    W.find("numBits").writeUInt32(numBits);
   }
 
   void writeFunctionNoProtoType(const FunctionNoProtoType *node) {
@@ -460,7 +471,7 @@ public:
   void writePackExpansionType(const PackExpansionType *node) {
     QualType pattern = ( node->getPattern() );
     W.find("pattern").writeQualType(pattern);
-    llvm::Optional<uint32_t> numExpansions = ( node->getNumExpansions() );
+    std::optional<uint32_t> numExpansions = ( node->getNumExpansions() );
     W.find("numExpansions").writeOptional(numExpansions);
   }
 
@@ -494,17 +505,25 @@ public:
   }
 
   void writeSubstTemplateTypeParmPackType(const SubstTemplateTypeParmPackType *node) {
-    QualType replacedParameter = ( QualType(node->getReplacedParameter(), 0) );
-    W.find("replacedParameter").writeQualType(replacedParameter);
+    const Decl* associatedDecl = ( node->getAssociatedDecl() );
+    W.find("associatedDecl").writeDeclRef(associatedDecl);
+    uint32_t Index = ( node->getIndex() );
+    W.find("Index").writeUInt32(Index);
+    bool Final = ( node->getFinal() );
+    W.find("Final").writeBool(Final);
     TemplateArgument replacementPack = ( node->getArgumentPack() );
     W.find("replacementPack").writeTemplateArgument(replacementPack);
   }
 
   void writeSubstTemplateTypeParmType(const SubstTemplateTypeParmType *node) {
-    QualType replacedParameter = ( QualType(node->getReplacedParameter(), 0) );
-    W.find("replacedParameter").writeQualType(replacedParameter);
     QualType replacementType = ( node->getReplacementType() );
     W.find("replacementType").writeQualType(replacementType);
+    const Decl* associatedDecl = ( node->getAssociatedDecl() );
+    W.find("associatedDecl").writeDeclRef(associatedDecl);
+    uint32_t Index = ( node->getIndex() );
+    W.find("Index").writeUInt32(Index);
+    std::optional<uint32_t> PackIndex = ( node->getPackIndex() );
+    W.find("PackIndex").writeOptional(PackIndex);
   }
 
   void writeEnumType(const EnumType *node) {
@@ -528,12 +547,12 @@ public:
     W.find("templateName").writeTemplateName(templateName);
     llvm::ArrayRef<TemplateArgument> templateArguments = ( node->template_arguments() );
     W.find("templateArguments").writeArray(templateArguments);
-    llvm::Optional<QualType> underlyingType = (
+    std::optional<QualType> underlyingType = (
       node->isTypeAlias()
-        ? llvm::Optional<QualType>(node->getAliasedType())
+        ? std::optional<QualType>(node->getAliasedType())
         : node->isCanonicalUnqualified()
-            ? llvm::None
-            : llvm::Optional<QualType>(node->getCanonicalTypeInternal())
+            ? std::nullopt
+            : std::optional<QualType>(node->getCanonicalTypeInternal())
     );
     W.find("underlyingType").writeOptional(underlyingType);
   }
@@ -545,7 +564,7 @@ public:
     W.find("index").writeUInt32(index);
     bool isParameterPack = ( node->isParameterPack() );
     W.find("isParameterPack").writeBool(isParameterPack);
-    llvm::Optional<const TemplateTypeParmDecl*> declaration = ( makeOptionalFromPointer(
+    std::optional<const TemplateTypeParmDecl*> declaration = ( makeOptionalFromPointer(
                     const_cast<const TemplateTypeParmDecl*>(node->getDecl())) );
     W.find("declaration").writeOptional(declaration);
   }
@@ -553,18 +572,22 @@ public:
   void writeTypeOfExprType(const TypeOfExprType *node) {
     const Expr* expression = ( node->getUnderlyingExpr() );
     W.find("expression").writeExprRef(expression);
+    TypeOfKind kind = ( node->getKind() );
+    W.find("kind").writeTypeOfKind(kind);
   }
 
   void writeTypeOfType(const TypeOfType *node) {
-    QualType underlyingType = ( node->getUnderlyingType() );
-    W.find("underlyingType").writeQualType(underlyingType);
+    QualType unmodifiedType = ( node->getUnmodifiedType() );
+    W.find("unmodifiedType").writeQualType(unmodifiedType);
+    TypeOfKind kind = ( node->getKind() );
+    W.find("kind").writeTypeOfKind(kind);
   }
 
   void writeTypedefType(const TypedefType *node) {
     const Decl* declaration = ( node->getDecl() );
     W.find("declaration").writeDeclRef(declaration);
-    llvm::Optional<QualType> canonicalType = ( makeOptionalFromNullable(node->getCanonicalTypeInternal()) );
-    W.find("canonicalType").writeOptional(canonicalType);
+    QualType underlyingType = ( node->desugar() );
+    W.find("underlyingType").writeQualType(underlyingType);
   }
 
   void writeUnaryTransformType(const UnaryTransformType *node) {
@@ -579,6 +602,13 @@ public:
   void writeUnresolvedUsingType(const UnresolvedUsingType *node) {
     const Decl* declaration = ( node->getDecl() );
     W.find("declaration").writeDeclRef(declaration);
+  }
+
+  void writeUsingType(const UsingType *node) {
+    const UsingShadowDecl* foundDeclaration = ( node->getFoundDecl() );
+    W.find("foundDeclaration").writeUsingShadowDeclRef(foundDeclaration);
+    QualType underlyingType = ( node->getUnderlyingType() );
+    W.find("underlyingType").writeQualType(underlyingType);
   }
 
   void writeVectorType(const VectorType *node) {

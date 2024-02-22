@@ -42,11 +42,15 @@
 .Case("__clang_arm_builtin_alias", true)
 .Case("availability", true)
 .Case("blocks", true)
+.Case("builtin_alias", true)
+.Case("clang_builtin_alias", true)
 .Case("guard", true)
 .Case("callable_when", true)
 .Case("consumable", true)
 .Case("enum_extensibility", true)
 .Case("format", true)
+.Case("function_return", true)
+.Case("shader", true)
 .Case("loop", true)
 .Case("unroll", true)
 .Case("nounroll", true)
@@ -71,6 +75,7 @@
 .Case("return_typestate", true)
 .Case("set_typestate", true)
 .Case("swift_async", true)
+.Case("swift_async_error", true)
 .Case("swift_error", true)
 .Case("swift_newtype", true)
 .Case("swift_wrapper", true)
@@ -78,6 +83,7 @@
 .Case("type_tag_for_datatype", true)
 .Case("type_visibility", true)
 .Case("visibility", true)
+.Case("zero_call_used_regs", true)
 #endif // CLANG_ATTR_IDENTIFIER_ARG_LIST
 
 #if defined(CLANG_ATTR_VARIADIC_IDENTIFIER_ARG_LIST)
@@ -89,6 +95,11 @@
 #if defined(CLANG_ATTR_THIS_ISA_IDENTIFIER_ARG_LIST)
 .Case("callback", true)
 #endif // CLANG_ATTR_THIS_ISA_IDENTIFIER_ARG_LIST
+
+#if defined(CLANG_ATTR_ACCEPTS_EXPR_PACK)
+.Case("annotate", true)
+.Case("annotate_type", true)
+#endif // CLANG_ATTR_ACCEPTS_EXPR_PACK
 
 #if defined(CLANG_ATTR_TYPE_ARG_LIST)
 .Case("iboutletcollection", true)

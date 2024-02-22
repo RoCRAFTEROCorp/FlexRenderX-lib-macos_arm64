@@ -7,6 +7,13 @@
 \*===----------------------------------------------------------------------===*/
 
   switch (A->getKind()) {
+  case attr::AArch64SVEPcs: {
+    const auto *SA = cast<AArch64SVEPcsAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::AArch64VectorPcs: {
     const auto *SA = cast<AArch64VectorPcsAttr>(A);
     Record.push_back(SA->isInherited());
@@ -21,6 +28,13 @@
     Record.push_back(A->isPackExpansion());
     Record.AddStmt(SA->getMin());
     Record.AddStmt(SA->getMax());
+    break;
+  }
+  case attr::AMDGPUKernelCall: {
+    const auto *SA = cast<AMDGPUKernelCallAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
     break;
   }
   case attr::AMDGPUNumSGPR: {
@@ -207,6 +221,22 @@ Record.push_back(SA->getInterrupt());
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
+    Record.push_back(SA->delayedArgs_size());
+    for (auto &Val : SA->delayedArgs())
+      Record.AddStmt(Val);
+    Record.AddString(SA->getAnnotation());
+    Record.push_back(SA->args_size());
+    for (auto &Val : SA->args())
+      Record.AddStmt(Val);
+    break;
+  }
+  case attr::AnnotateType: {
+    const auto *SA = cast<AnnotateTypeAttr>(A);
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.push_back(SA->delayedArgs_size());
+    for (auto &Val : SA->delayedArgs())
+      Record.AddStmt(Val);
     Record.AddString(SA->getAnnotation());
     Record.push_back(SA->args_size());
     for (auto &Val : SA->args())
@@ -261,6 +291,11 @@ Record.push_back(SA->getInterrupt());
     break;
   }
   case attr::ArmMveStrictPolymorphism: {
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::ArmStreaming: {
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
     break;
@@ -344,11 +379,33 @@ Record.push_back(SA->getInterrupt());
     Record.push_back(SA->getPriority());
     break;
   }
+  case attr::AvailableOnlyInDefaultEvalMethod: {
+    const auto *SA = cast<AvailableOnlyInDefaultEvalMethodAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::BPFPreserveAccessIndex: {
     const auto *SA = cast<BPFPreserveAccessIndexAttr>(A);
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::BTFDeclTag: {
+    const auto *SA = cast<BTFDeclTagAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddString(SA->getBTFDeclTag());
+    break;
+  }
+  case attr::BTFTypeTag: {
+    const auto *SA = cast<BTFTypeTagAttr>(A);
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddString(SA->getBTFTypeTag());
     break;
   }
   case attr::Blocks: {
@@ -365,6 +422,13 @@ Record.push_back(SA->getType());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
     Record.push_back(SA->getID());
+    break;
+  }
+  case attr::BuiltinAlias: {
+    const auto *SA = cast<BuiltinAliasAttr>(A);
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddIdentifierRef(SA->getBuiltinName());
     break;
   }
   case attr::C11NoReturn: {
@@ -708,6 +772,17 @@ Record.push_back(SA->getDefaultState());
     Record.push_back(SA->getPriority());
     break;
   }
+  case attr::DiagnoseAsBuiltin: {
+    const auto *SA = cast<DiagnoseAsBuiltinAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddDeclRef(SA->getFunction());
+    Record.push_back(SA->argIndices_size());
+    for (auto &Val : SA->argIndices())
+      Record.push_back(Val);
+    break;
+  }
   case attr::DiagnoseIf: {
     const auto *SA = cast<DiagnoseIfAttr>(A);
     Record.push_back(SA->isInherited());
@@ -718,6 +793,13 @@ Record.push_back(SA->getDefaultState());
 Record.push_back(SA->getDiagnosticType());
     Record.push_back(SA->getArgDependent());
     Record.AddDeclRef(SA->getParent());
+    break;
+  }
+  case attr::DisableSanitizerInstrumentation: {
+    const auto *SA = cast<DisableSanitizerInstrumentationAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
     break;
   }
   case attr::DisableTailCalls: {
@@ -767,6 +849,14 @@ Record.push_back(SA->getDiagnosticType());
 Record.push_back(SA->getExtensibility());
     break;
   }
+  case attr::Error: {
+    const auto *SA = cast<ErrorAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddString(SA->getUserDiagnostic());
+    break;
+  }
   case attr::ExcludeFromExplicitInstantiation: {
     const auto *SA = cast<ExcludeFromExplicitInstantiationAttr>(A);
     Record.push_back(SA->isInherited());
@@ -793,6 +883,7 @@ Record.push_back(SA->getExtensibility());
     Record.AddString(SA->getLanguage());
     Record.AddString(SA->getDefinedIn());
     Record.push_back(SA->getGeneratedDeclaration());
+    Record.AddString(SA->getUSR());
     break;
   }
   case attr::FallThrough: {
@@ -846,6 +937,14 @@ Record.push_back(SA->getExtensibility());
     Record.push_back(SA->getFormatIdx().serialize());
     break;
   }
+  case attr::FunctionReturnThunks: {
+    const auto *SA = cast<FunctionReturnThunksAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+Record.push_back(SA->getThunkType());
+    break;
+  }
   case attr::GNUInline: {
     const auto *SA = cast<GNUInlineAttr>(A);
     Record.push_back(SA->isInherited());
@@ -873,6 +972,61 @@ Record.push_back(SA->getExtensibility());
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::HLSLGroupSharedAddressSpace: {
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::HLSLNumThreads: {
+    const auto *SA = cast<HLSLNumThreadsAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.push_back(SA->getX());
+    Record.push_back(SA->getY());
+    Record.push_back(SA->getZ());
+    break;
+  }
+  case attr::HLSLResource: {
+    const auto *SA = cast<HLSLResourceAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+Record.push_back(SA->getResourceType());
+Record.push_back(SA->getResourceShape());
+    break;
+  }
+  case attr::HLSLResourceBinding: {
+    const auto *SA = cast<HLSLResourceBindingAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddString(SA->getSlot());
+    Record.AddString(SA->getSpace());
+    break;
+  }
+  case attr::HLSLSV_DispatchThreadID: {
+    const auto *SA = cast<HLSLSV_DispatchThreadIDAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::HLSLSV_GroupIndex: {
+    const auto *SA = cast<HLSLSV_GroupIndexAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::HLSLShader: {
+    const auto *SA = cast<HLSLShaderAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+Record.push_back(SA->getType());
     break;
   }
   case attr::Hot: {
@@ -1006,6 +1160,14 @@ Record.push_back(SA->getState());
     Record.AddStmt(SA->getValue());
     break;
   }
+  case attr::M68kInterrupt: {
+    const auto *SA = cast<M68kInterruptAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.push_back(SA->getNumber());
+    break;
+  }
   case attr::MIGServerRoutine: {
     const auto *SA = cast<MIGServerRoutineAttr>(A);
     Record.push_back(SA->isInherited());
@@ -1080,6 +1242,13 @@ Record.push_back(SA->getState());
     Record.push_back(A->isPackExpansion());
     break;
   }
+  case attr::MaybeUndef: {
+    const auto *SA = cast<MaybeUndefAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::MicroMips: {
     const auto *SA = cast<MicroMipsAttr>(A);
     Record.push_back(SA->isInherited());
@@ -1138,6 +1307,11 @@ Record.push_back(SA->getInterrupt());
     Record.AddIdentifierRef(SA->getMode());
     break;
   }
+  case attr::MustTail: {
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::NSConsumed: {
     const auto *SA = cast<NSConsumedAttr>(A);
     Record.push_back(SA->isInherited());
@@ -1176,6 +1350,13 @@ Record.push_back(SA->getInterrupt());
   }
   case attr::NSReturnsRetained: {
     const auto *SA = cast<NSReturnsRetainedAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::NVPTXKernel: {
+    const auto *SA = cast<NVPTXKernelAttr>(A);
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
@@ -1277,6 +1458,20 @@ Record.push_back(SA->getInterrupt());
     Record.push_back(A->isPackExpansion());
     break;
   }
+  case attr::NoProfileFunction: {
+    const auto *SA = cast<NoProfileFunctionAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::NoRandomizeLayout: {
+    const auto *SA = cast<NoRandomizeLayoutAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::NoReturn: {
     const auto *SA = cast<NoReturnAttr>(A);
     Record.push_back(SA->isInherited());
@@ -1336,6 +1531,13 @@ Record.push_back(SA->getInterrupt());
     Record.push_back(A->isPackExpansion());
     break;
   }
+  case attr::NoUwtable: {
+    const auto *SA = cast<NoUwtableAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::NonNull: {
     const auto *SA = cast<NonNullAttr>(A);
     Record.push_back(SA->isInherited());
@@ -1360,6 +1562,7 @@ Record.push_back(SA->getInterrupt());
     Record.push_back(A->isPackExpansion());
 Record.push_back(SA->getAllocatorType());
     Record.AddStmt(SA->getAllocator());
+    Record.AddStmt(SA->getAlignment());
     break;
   }
   case attr::OMPCaptureKind: {
@@ -1409,6 +1612,8 @@ Record.push_back(SA->getBranchState());
     Record.push_back(A->isPackExpansion());
 Record.push_back(SA->getMapType());
 Record.push_back(SA->getDevType());
+    Record.AddStmt(SA->getIndirectExpr());
+    Record.push_back(SA->getIndirect());
     Record.push_back(SA->getLevel());
     break;
   }
@@ -1419,6 +1624,17 @@ Record.push_back(SA->getDevType());
     Record.push_back(A->isPackExpansion());
     Record.AddStmt(SA->getVariantFuncRef());
     Record.writeOMPTraitInfo(SA->getTraitInfos());
+    Record.push_back(SA->adjustArgsNothing_size());
+    for (auto &Val : SA->adjustArgsNothing())
+      Record.AddStmt(Val);
+    Record.push_back(SA->adjustArgsNeedDevicePtr_size());
+    for (auto &Val : SA->adjustArgsNeedDevicePtr())
+      Record.AddStmt(Val);
+    Record.push_back(SA->appendArgs_size());
+    for (OMPDeclareVariantAttr::appendArgs_iterator I = SA->appendArgs_begin(), E = SA->appendArgs_end(); I != E; ++I) {
+      Record.writeBool(I->IsTarget);
+      Record.writeBool(I->IsTargetSync);
+    }
     break;
   }
   case attr::OMPReferencedVar: {
@@ -1717,7 +1933,6 @@ Record.push_back(SA->getFamily());
   }
   case attr::OpenCLUnrollHint: {
     const auto *SA = cast<OpenCLUnrollHintAttr>(A);
-    Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
     Record.push_back(SA->getUnrollHint());
@@ -1918,6 +2133,20 @@ Record.push_back(SA->getPCS());
 Record.push_back(SA->getInterrupt());
     break;
   }
+  case attr::RandomizeLayout: {
+    const auto *SA = cast<RandomizeLayoutAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::ReadOnlyPlacement: {
+    const auto *SA = cast<ReadOnlyPlacementAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::RegCall: {
     const auto *SA = cast<RegCallAttr>(A);
     Record.push_back(SA->isInherited());
@@ -1982,6 +2211,13 @@ Record.push_back(SA->getInterrupt());
     Record.push_back(A->isPackExpansion());
     break;
   }
+  case attr::Retain: {
+    const auto *SA = cast<RetainAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::ReturnTypestate: {
     const auto *SA = cast<ReturnTypestateAttr>(A);
     Record.push_back(SA->isInherited());
@@ -2011,6 +2247,13 @@ Record.push_back(SA->getState());
   }
   case attr::SYCLKernel: {
     const auto *SA = cast<SYCLKernelAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::SYCLSpecialClass: {
+    const auto *SA = cast<SYCLSpecialClassAttr>(A);
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
@@ -2073,6 +2316,13 @@ Record.push_back(SA->getNewState());
     Record.push_back(A->isPackExpansion());
     break;
   }
+  case attr::StandaloneDebug: {
+    const auto *SA = cast<StandaloneDebugAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::StdCall: {
     const auto *SA = cast<StdCallAttr>(A);
     Record.push_back(SA->isInherited());
@@ -2082,6 +2332,13 @@ Record.push_back(SA->getNewState());
   }
   case attr::StrictFP: {
     const auto *SA = cast<StrictFPAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::StrictGuardStackCheck: {
+    const auto *SA = cast<StrictGuardStackCheckAttr>(A);
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
@@ -2103,6 +2360,29 @@ Record.push_back(SA->getNewState());
     Record.push_back(A->isPackExpansion());
 Record.push_back(SA->getKind());
     Record.push_back(SA->getCompletionHandlerIndex().serialize());
+    break;
+  }
+  case attr::SwiftAsyncCall: {
+    const auto *SA = cast<SwiftAsyncCallAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::SwiftAsyncContext: {
+    const auto *SA = cast<SwiftAsyncContextAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::SwiftAsyncError: {
+    const auto *SA = cast<SwiftAsyncErrorAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+Record.push_back(SA->getConvention());
+    Record.push_back(SA->getHandlerParamIdx());
     break;
   }
   case attr::SwiftAsyncName: {
@@ -2223,6 +2503,24 @@ Record.push_back(SA->getNewtypeKind());
     Record.AddString(SA->getFeaturesStr());
     break;
   }
+  case attr::TargetClones: {
+    const auto *SA = cast<TargetClonesAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.push_back(SA->featuresStrs_size());
+    for (auto &Val : SA->featuresStrs())
+      Record.AddString(Val);
+    break;
+  }
+  case attr::TargetVersion: {
+    const auto *SA = cast<TargetVersionAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    Record.AddString(SA->getNamesStr());
+    break;
+  }
   case attr::TestTypestate: {
     const auto *SA = cast<TestTypestateAttr>(A);
     Record.push_back(SA->isInherited());
@@ -2333,6 +2631,13 @@ Record.push_back(SA->getImplicitReason());
     Record.push_back(A->isPackExpansion());
     break;
   }
+  case attr::UnsafeBufferUsage: {
+    const auto *SA = cast<UnsafeBufferUsageAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::Unused: {
     const auto *SA = cast<UnusedAttr>(A);
     Record.push_back(SA->isInherited());
@@ -2350,6 +2655,13 @@ Record.push_back(SA->getImplicitReason());
   }
   case attr::Used: {
     const auto *SA = cast<UsedAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
+  case attr::UsingIfExists: {
+    const auto *SA = cast<UsingIfExistsAttr>(A);
     Record.push_back(SA->isInherited());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
@@ -2439,6 +2751,11 @@ Record.push_back(SA->getVisibility());
     Record.AddString(SA->getExportName());
     break;
   }
+  case attr::WebAssemblyFuncref: {
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+    break;
+  }
   case attr::WebAssemblyImportModule: {
     const auto *SA = cast<WebAssemblyImportModuleAttr>(A);
     Record.push_back(SA->isInherited());
@@ -2485,6 +2802,14 @@ Record.push_back(SA->getVisibility());
     Record.push_back(A->isImplicit());
     Record.push_back(A->isPackExpansion());
     Record.push_back(SA->getArgumentCount());
+    break;
+  }
+  case attr::ZeroCallUsedRegs: {
+    const auto *SA = cast<ZeroCallUsedRegsAttr>(A);
+    Record.push_back(SA->isInherited());
+    Record.push_back(A->isImplicit());
+    Record.push_back(A->isPackExpansion());
+Record.push_back(SA->getZeroCallUsedRegs());
     break;
   }
   }

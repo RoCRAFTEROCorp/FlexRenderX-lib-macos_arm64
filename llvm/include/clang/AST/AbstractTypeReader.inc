@@ -31,6 +31,10 @@ public:
       return readAtomicType();
     case Type::Attributed:
       return readAttributedType();
+    case Type::BTFTagAttributed:
+      return readBTFTagAttributedType();
+    case Type::BitInt:
+      return readBitIntType();
     case Type::BlockPointer:
       return readBlockPointerType();
     case Type::Builtin:
@@ -45,8 +49,8 @@ public:
       return readDeducedTemplateSpecializationType();
     case Type::DependentAddressSpace:
       return readDependentAddressSpaceType();
-    case Type::DependentExtInt:
-      return readDependentExtIntType();
+    case Type::DependentBitInt:
+      return readDependentBitIntType();
     case Type::DependentName:
       return readDependentNameType();
     case Type::DependentSizedExtVector:
@@ -57,8 +61,6 @@ public:
       return readDependentVectorType();
     case Type::Elaborated:
       return readElaboratedType();
-    case Type::ExtInt:
-      return readExtIntType();
     case Type::FunctionNoProto:
       return readFunctionNoProtoType();
     case Type::FunctionProto:
@@ -115,6 +117,8 @@ public:
       return readUnaryTransformType();
     case Type::UnresolvedUsing:
       return readUnresolvedUsingType();
+    case Type::Using:
+      return readUsingType();
     case Type::Vector:
       return readVectorType();
     case Type::ExtVector:
@@ -211,6 +215,24 @@ public:
   
   }
 
+  QualType readBTFTagAttributedType() {
+    auto &ctx = R.getASTContext();
+    const BTFTypeTagAttr * attr = R.find("attr").readBTFTypeTagAttr();
+    QualType wrappedType = R.find("wrappedType").readQualType();
+    
+    return ctx.getBTFTagAttributedType(attr, wrappedType);
+  
+  }
+
+  QualType readBitIntType() {
+    auto &ctx = R.getASTContext();
+    bool isUnsigned = R.find("isUnsigned").readBool();
+    uint32_t numBits = R.find("numBits").readUInt32();
+    
+    return ctx.getBitIntType(isUnsigned, numBits);
+  
+  }
+
   QualType readBlockPointerType() {
     auto &ctx = R.getASTContext();
     QualType pointeeType = R.find("pointeeType").readQualType();
@@ -238,6 +260,14 @@ public:
       case BuiltinType::ID: return ctx.ID##Ty;
 #include "clang/Basic/PPCTypes.def"
 
+#define RVV_TYPE(NAME, ID, SINGLETON_ID) \
+      case BuiltinType::ID: return ctx.SINGLETON_ID;
+#include "clang/Basic/RISCVVTypes.def"
+
+#define WASM_TYPE(NAME, ID, SINGLETON_ID) \
+      case BuiltinType::ID: return ctx.SINGLETON_ID;
+#include "clang/Basic/WebAssemblyReferenceTypes.def"
+
 #define BUILTIN_TYPE(ID, SINGLETON_ID) \
       case BuiltinType::ID: return ctx.SINGLETON_ID;
 #include "clang/AST/BuiltinTypes.def"
@@ -263,9 +293,9 @@ public:
 
   QualType readAutoType() {
     auto &ctx = R.getASTContext();
-    llvm::Optional<QualType> deducedType = R.find("deducedType").template readOptional<QualType>();
+    std::optional<QualType> deducedType = R.find("deducedType").template readOptional<QualType>();
     AutoTypeKeyword keyword = R.find("keyword").readAutoTypeKeyword();
-    llvm::Optional<ConceptDecl*> typeConstraintConcept = R.find("typeConstraintConcept").template readOptional<ConceptDecl*>();
+    std::optional<ConceptDecl*> typeConstraintConcept = R.find("typeConstraintConcept").template readOptional<ConceptDecl*>();
     llvm::SmallVector<TemplateArgument, 8> typeConstraintArguments_buffer_0;
     llvm::ArrayRef<TemplateArgument> typeConstraintArguments = R.find("typeConstraintArguments").template readArray<TemplateArgument>(typeConstraintArguments_buffer_0);
     uint32_t dependence = R.find("dependence").readUInt32();
@@ -280,7 +310,7 @@ public:
 
   QualType readDeducedTemplateSpecializationType() {
     auto &ctx = R.getASTContext();
-    llvm::Optional<TemplateName> templateName = R.find("templateName").template readOptional<TemplateName>();
+    std::optional<TemplateName> templateName = R.find("templateName").template readOptional<TemplateName>();
     QualType deducedType = R.find("deducedType").readQualType();
     bool dependent = R.find("dependent").readBool();
     
@@ -301,12 +331,12 @@ public:
   
   }
 
-  QualType readDependentExtIntType() {
+  QualType readDependentBitIntType() {
     auto &ctx = R.getASTContext();
     bool isUnsigned = R.find("isUnsigned").readBool();
     Expr* numBitsExpr = R.find("numBitsExpr").readExprRef();
     
-    return ctx.getDependentExtIntType(isUnsigned, numBitsExpr);
+    return ctx.getDependentBitIntType(isUnsigned, numBitsExpr);
   
   }
 
@@ -315,7 +345,7 @@ public:
     ElaboratedTypeKeyword keyword = R.find("keyword").readElaboratedTypeKeyword();
     NestedNameSpecifier * qualifier = R.find("qualifier").readNestedNameSpecifier();
     IdentifierInfo* name = R.find("name").readIdentifier();
-    llvm::Optional<QualType> underlyingType = R.find("underlyingType").template readOptional<QualType>();
+    std::optional<QualType> underlyingType = R.find("underlyingType").template readOptional<QualType>();
     
     QualType canon = (underlyingType
                         ? ctx.getCanonicalType(*underlyingType)
@@ -364,19 +394,10 @@ public:
     ElaboratedTypeKeyword keyword = R.find("keyword").readElaboratedTypeKeyword();
     NestedNameSpecifier * qualifier = R.find("qualifier").readNestedNameSpecifier();
     QualType namedType = R.find("namedType").readQualType();
-    llvm::Optional<TagDecl*> ownedTag = R.find("ownedTag").template readOptional<TagDecl*>();
+    std::optional<TagDecl*> ownedTag = R.find("ownedTag").template readOptional<TagDecl*>();
     
     return ctx.getElaboratedType(keyword, qualifier, namedType,
                                  makePointerFromOptional(ownedTag));
-  
-  }
-
-  QualType readExtIntType() {
-    auto &ctx = R.getASTContext();
-    bool isUnsigned = R.find("isUnsigned").readBool();
-    uint32_t numBits = R.find("numBits").readUInt32();
-    
-    return ctx.getExtIntType(isUnsigned, numBits);
   
   }
 
@@ -547,7 +568,7 @@ public:
   QualType readPackExpansionType() {
     auto &ctx = R.getASTContext();
     QualType pattern = R.find("pattern").readQualType();
-    llvm::Optional<uint32_t> numExpansions = R.find("numExpansions").template readOptional<uint32_t>();
+    std::optional<uint32_t> numExpansions = R.find("numExpansions").template readOptional<uint32_t>();
     
     return ctx.getPackExpansionType(pattern, numExpansions,
                                     /*ExpectPackInType*/false);
@@ -597,24 +618,25 @@ public:
 
   QualType readSubstTemplateTypeParmPackType() {
     auto &ctx = R.getASTContext();
-    QualType replacedParameter = R.find("replacedParameter").readQualType();
+    Decl* associatedDecl = R.find("associatedDecl").readDeclRef();
+    uint32_t Index = R.find("Index").readUInt32();
+    bool Final = R.find("Final").readBool();
     TemplateArgument replacementPack = R.find("replacementPack").readTemplateArgument();
     
     return ctx.getSubstTemplateTypeParmPackType(
-                         cast<TemplateTypeParmType>(replacedParameter),
-                        replacementPack);
+                        associatedDecl, Index, Final, replacementPack);
   
   }
 
   QualType readSubstTemplateTypeParmType() {
     auto &ctx = R.getASTContext();
-    QualType replacedParameter = R.find("replacedParameter").readQualType();
     QualType replacementType = R.find("replacementType").readQualType();
+    Decl* associatedDecl = R.find("associatedDecl").readDeclRef();
+    uint32_t Index = R.find("Index").readUInt32();
+    std::optional<uint32_t> PackIndex = R.find("PackIndex").template readOptional<uint32_t>();
     
-    // The call to getCanonicalType here existed in ASTReader.cpp, too.
     return ctx.getSubstTemplateTypeParmType(
-        cast<TemplateTypeParmType>(replacedParameter),
-        ctx.getCanonicalType(replacementType));
+        replacementType, associatedDecl, Index, PackIndex);
   
   }
 
@@ -651,10 +673,10 @@ public:
     TemplateName templateName = R.find("templateName").readTemplateName();
     llvm::SmallVector<TemplateArgument, 8> templateArguments_buffer_0;
     llvm::ArrayRef<TemplateArgument> templateArguments = R.find("templateArguments").template readArray<TemplateArgument>(templateArguments_buffer_0);
-    llvm::Optional<QualType> underlyingType = R.find("underlyingType").template readOptional<QualType>();
+    std::optional<QualType> underlyingType = R.find("underlyingType").template readOptional<QualType>();
     
     QualType result;
-    if (!underlyingType.hasValue()) {
+    if (!underlyingType) {
       result = ctx.getCanonicalTemplateSpecializationType(templateName,
                                                           templateArguments);
     } else {
@@ -674,7 +696,7 @@ public:
     uint32_t depth = R.find("depth").readUInt32();
     uint32_t index = R.find("index").readUInt32();
     bool isParameterPack = R.find("isParameterPack").readBool();
-    llvm::Optional<TemplateTypeParmDecl*> declaration = R.find("declaration").template readOptional<TemplateTypeParmDecl*>();
+    std::optional<TemplateTypeParmDecl*> declaration = R.find("declaration").template readOptional<TemplateTypeParmDecl*>();
     
     return ctx.getTemplateTypeParmType(depth, index, isParameterPack,
                                        makePointerFromOptional(declaration));
@@ -684,29 +706,27 @@ public:
   QualType readTypeOfExprType() {
     auto &ctx = R.getASTContext();
     Expr* expression = R.find("expression").readExprRef();
+    TypeOfKind kind = R.find("kind").readTypeOfKind();
     
-    return ctx.getTypeOfExprType(expression);
+    return ctx.getTypeOfExprType(expression, kind);
   
   }
 
   QualType readTypeOfType() {
     auto &ctx = R.getASTContext();
-    QualType underlyingType = R.find("underlyingType").readQualType();
+    QualType unmodifiedType = R.find("unmodifiedType").readQualType();
+    TypeOfKind kind = R.find("kind").readTypeOfKind();
     
-    return ctx.getTypeOfType(underlyingType);
+    return ctx.getTypeOfType(unmodifiedType, kind);
   
   }
 
   QualType readTypedefType() {
     auto &ctx = R.getASTContext();
     Decl* declaration = R.find("declaration").readDeclRef();
-    llvm::Optional<QualType> canonicalType = R.find("canonicalType").template readOptional<QualType>();
+    QualType underlyingType = R.find("underlyingType").readQualType();
     
-    QualType finalCanonicalType =
-      canonicalType ? ctx.getCanonicalType(*canonicalType)
-                    : QualType();
-    return ctx.getTypedefType(cast<TypedefNameDecl>(declaration),
-                              finalCanonicalType);
+    return ctx.getTypedefType(cast<TypedefNameDecl>(declaration), underlyingType);
   
   }
 
@@ -724,7 +744,16 @@ public:
     auto &ctx = R.getASTContext();
     Decl* declaration = R.find("declaration").readDeclRef();
     
-    return ctx.getTypeDeclType(cast<UnresolvedUsingTypenameDecl>(declaration));
+    return ctx.getUnresolvedUsingType(cast<UnresolvedUsingTypenameDecl>(declaration));
+  
+  }
+
+  QualType readUsingType() {
+    auto &ctx = R.getASTContext();
+    UsingShadowDecl* foundDeclaration = R.find("foundDeclaration").readUsingShadowDeclRef();
+    QualType underlyingType = R.find("underlyingType").readQualType();
+    
+    return ctx.getUsingType(foundDeclaration, underlyingType);
   
   }
 

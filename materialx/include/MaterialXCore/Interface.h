@@ -1,6 +1,6 @@
 //
-// TM & (c) 2017 Lucasfilm Entertainment Company Ltd. and Lucasfilm Ltd.
-// All rights reserved.  See LICENSE.txt for license.
+// Copyright Contributors to the MaterialX Project
+// SPDX-License-Identifier: Apache-2.0
 //
 
 #ifndef MATERIALX_INTERFACE_H
@@ -638,6 +638,9 @@ class MX_CORE_API InterfaceElement : public TypedElement
     /// @return A shared pointer to declaration, or an empty shared pointer if
     ///    no declaration was found.
     virtual ConstInterfaceElementPtr getDeclaration(const string& target = EMPTY_STRING) const;
+
+    /// Clear all attributes and descendants from this element.
+    void clearContent() override;
 
     /// Return true if this instance has an exact input match with the given
     /// declaration, where each input of this the instance corresponds to a

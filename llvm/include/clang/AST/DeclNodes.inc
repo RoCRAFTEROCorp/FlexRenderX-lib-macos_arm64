@@ -77,6 +77,12 @@ FRIEND(Friend, Decl)
 FRIENDTEMPLATE(FriendTemplate, Decl)
 #undef FRIENDTEMPLATE
 
+#ifndef IMPLICITCONCEPTSPECIALIZATION
+#  define IMPLICITCONCEPTSPECIALIZATION(Type, Base) DECL(Type, Base)
+#endif
+IMPLICITCONCEPTSPECIALIZATION(ImplicitConceptSpecialization, Decl)
+#undef IMPLICITCONCEPTSPECIALIZATION
+
 #ifndef IMPORT
 #  define IMPORT(Type, Base) DECL(Type, Base)
 #endif
@@ -99,6 +105,32 @@ LINKAGESPEC(LinkageSpec, Decl)
 #  define NAMED(Type, Base) DECL(Type, Base)
 #endif
 ABSTRACT_DECL(NAMED(Named, Decl))
+#ifndef BASEUSING
+#  define BASEUSING(Type, Base) NAMED(Type, Base)
+#endif
+ABSTRACT_DECL(BASEUSING(BaseUsing, NamedDecl))
+#ifndef USING
+#  define USING(Type, Base) BASEUSING(Type, Base)
+#endif
+USING(Using, BaseUsingDecl)
+#undef USING
+
+#ifndef USINGENUM
+#  define USINGENUM(Type, Base) BASEUSING(Type, Base)
+#endif
+USINGENUM(UsingEnum, BaseUsingDecl)
+#undef USINGENUM
+
+DECL_RANGE(BaseUsing, Using, UsingEnum)
+
+#undef BASEUSING
+
+#ifndef HLSLBUFFER
+#  define HLSLBUFFER(Type, Base) NAMED(Type, Base)
+#endif
+HLSLBUFFER(HLSLBuffer, NamedDecl)
+#undef HLSLBUFFER
+
 #ifndef LABEL
 #  define LABEL(Type, Base) NAMED(Type, Base)
 #endif
@@ -329,11 +361,11 @@ DECL_RANGE(Type, Enum, UnresolvedUsingTypename)
 
 #undef TYPE
 
-#ifndef USING
-#  define USING(Type, Base) NAMED(Type, Base)
+#ifndef UNRESOLVEDUSINGIFEXISTS
+#  define UNRESOLVEDUSINGIFEXISTS(Type, Base) NAMED(Type, Base)
 #endif
-USING(Using, NamedDecl)
-#undef USING
+UNRESOLVEDUSINGIFEXISTS(UnresolvedUsingIfExists, NamedDecl)
+#undef UNRESOLVEDUSINGIFEXISTS
 
 #ifndef USINGDIRECTIVE
 #  define USINGDIRECTIVE(Type, Base) NAMED(Type, Base)
@@ -533,6 +565,12 @@ OMPDECLAREREDUCTION(OMPDeclareReduction, ValueDecl)
 TEMPLATEPARAMOBJECT(TemplateParamObject, ValueDecl)
 #undef TEMPLATEPARAMOBJECT
 
+#ifndef UNNAMEDGLOBALCONSTANT
+#  define UNNAMEDGLOBALCONSTANT(Type, Base) VALUE(Type, Base)
+#endif
+UNNAMEDGLOBALCONSTANT(UnnamedGlobalConstant, ValueDecl)
+#undef UNNAMEDGLOBALCONSTANT
+
 #ifndef UNRESOLVEDUSINGVALUE
 #  define UNRESOLVEDUSINGVALUE(Type, Base) VALUE(Type, Base)
 #endif
@@ -543,7 +581,7 @@ DECL_RANGE(Value, Binding, UnresolvedUsingValue)
 
 #undef VALUE
 
-DECL_RANGE(Named, Label, UnresolvedUsingValue)
+DECL_RANGE(Named, Using, UnresolvedUsingValue)
 
 #undef NAMED
 
@@ -595,6 +633,12 @@ REQUIRESEXPRBODY(RequiresExprBody, Decl)
 STATICASSERT(StaticAssert, Decl)
 #undef STATICASSERT
 
+#ifndef TOPLEVELSTMT
+#  define TOPLEVELSTMT(Type, Base) DECL(Type, Base)
+#endif
+TOPLEVELSTMT(TopLevelStmt, Decl)
+#undef TOPLEVELSTMT
+
 #ifndef TRANSLATIONUNIT
 #  define TRANSLATIONUNIT(Type, Base) DECL(Type, Base)
 #endif
@@ -628,6 +672,7 @@ DECL_CONTEXT(Block)
 DECL_CONTEXT(Captured)
 DECL_CONTEXT(Export)
 DECL_CONTEXT(ExternCContext)
+DECL_CONTEXT(HLSLBuffer)
 DECL_CONTEXT(LinkageSpec)
 DECL_CONTEXT(Namespace)
 DECL_CONTEXT(OMPDeclareMapper)

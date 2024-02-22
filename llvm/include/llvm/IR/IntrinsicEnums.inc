@@ -6,17 +6,21 @@
 |*                                                                            *|
 \*===----------------------------------------------------------------------===*/
 
+#ifdef GET_INTRINSIC_ENUM_VALUES
 // Enum values for intrinsics
     abs = 1,                                       // llvm.abs
     addressofreturnaddress,                    // llvm.addressofreturnaddress
     adjust_trampoline,                         // llvm.adjust.trampoline
     annotation,                                // llvm.annotation
+    arithmetic_fence,                          // llvm.arithmetic.fence
+    asan_check_memaccess,                      // llvm.asan.check.memaccess
     assume,                                    // llvm.assume
     bitreverse,                                // llvm.bitreverse
     bswap,                                     // llvm.bswap
     call_preallocated_arg,                     // llvm.call.preallocated.arg
     call_preallocated_setup,                   // llvm.call.preallocated.setup
     call_preallocated_teardown,                // llvm.call.preallocated.teardown
+    callbr_landingpad,                         // llvm.callbr.landingpad
     canonicalize,                              // llvm.canonicalize
     ceil,                                      // llvm.ceil
     clear_cache,                               // llvm.clear_cache
@@ -24,6 +28,7 @@
     convert_from_fp16,                         // llvm.convert.from.fp16
     convert_to_fp16,                           // llvm.convert.to.fp16
     copysign,                                  // llvm.copysign
+    coro_align,                                // llvm.coro.align
     coro_alloc,                                // llvm.coro.alloc
     coro_alloca_alloc,                         // llvm.coro.alloca.alloc
     coro_alloca_free,                          // llvm.coro.alloca.free
@@ -31,6 +36,7 @@
     coro_async_context_alloc,                  // llvm.coro.async.context.alloc
     coro_async_context_dealloc,                // llvm.coro.async.context.dealloc
     coro_async_resume,                         // llvm.coro.async.resume
+    coro_async_size_replace,                   // llvm.coro.async.size.replace
     coro_begin,                                // llvm.coro.begin
     coro_destroy,                              // llvm.coro.destroy
     coro_done,                                 // llvm.coro.done
@@ -43,7 +49,6 @@
     coro_id_retcon,                            // llvm.coro.id.retcon
     coro_id_retcon_once,                       // llvm.coro.id.retcon.once
     coro_noop,                                 // llvm.coro.noop
-    coro_param,                                // llvm.coro.param
     coro_prepare_async,                        // llvm.coro.prepare.async
     coro_prepare_retcon,                       // llvm.coro.prepare.retcon
     coro_promise,                              // llvm.coro.promise
@@ -58,7 +63,7 @@
     ctlz,                                      // llvm.ctlz
     ctpop,                                     // llvm.ctpop
     cttz,                                      // llvm.cttz
-    dbg_addr,                                  // llvm.dbg.addr
+    dbg_assign,                                // llvm.dbg.assign
     dbg_declare,                               // llvm.dbg.declare
     dbg_label,                                 // llvm.dbg.label
     dbg_value,                                 // llvm.dbg.value
@@ -100,6 +105,7 @@
     experimental_constrained_fptrunc,          // llvm.experimental.constrained.fptrunc
     experimental_constrained_frem,             // llvm.experimental.constrained.frem
     experimental_constrained_fsub,             // llvm.experimental.constrained.fsub
+    experimental_constrained_ldexp,            // llvm.experimental.constrained.ldexp
     experimental_constrained_llrint,           // llvm.experimental.constrained.llrint
     experimental_constrained_llround,          // llvm.experimental.constrained.llround
     experimental_constrained_log,              // llvm.experimental.constrained.log
@@ -122,26 +128,39 @@
     experimental_constrained_sqrt,             // llvm.experimental.constrained.sqrt
     experimental_constrained_trunc,            // llvm.experimental.constrained.trunc
     experimental_constrained_uitofp,           // llvm.experimental.constrained.uitofp
+    experimental_convergence_anchor,           // llvm.experimental.convergence.anchor
+    experimental_convergence_entry,            // llvm.experimental.convergence.entry
+    experimental_convergence_loop,             // llvm.experimental.convergence.loop
     experimental_deoptimize,                   // llvm.experimental.deoptimize
+    experimental_gc_get_pointer_base,          // llvm.experimental.gc.get.pointer.base
+    experimental_gc_get_pointer_offset,        // llvm.experimental.gc.get.pointer.offset
     experimental_gc_relocate,                  // llvm.experimental.gc.relocate
     experimental_gc_result,                    // llvm.experimental.gc.result
     experimental_gc_statepoint,                // llvm.experimental.gc.statepoint
+    experimental_get_vector_length,            // llvm.experimental.get.vector.length
     experimental_guard,                        // llvm.experimental.guard
     experimental_noalias_scope_decl,           // llvm.experimental.noalias.scope.decl
     experimental_patchpoint_i64,               // llvm.experimental.patchpoint.i64
     experimental_patchpoint_void,              // llvm.experimental.patchpoint.void
     experimental_stackmap,                     // llvm.experimental.stackmap
-    experimental_vector_extract,               // llvm.experimental.vector.extract
-    experimental_vector_insert,                // llvm.experimental.vector.insert
+    experimental_stepvector,                   // llvm.experimental.stepvector
+    experimental_vector_deinterleave2,         // llvm.experimental.vector.deinterleave2
+    experimental_vector_interleave2,           // llvm.experimental.vector.interleave2
+    experimental_vector_reverse,               // llvm.experimental.vector.reverse
+    experimental_vector_splice,                // llvm.experimental.vector.splice
+    experimental_vp_splice,                    // llvm.experimental.vp.splice
+    experimental_vp_strided_load,              // llvm.experimental.vp.strided.load
+    experimental_vp_strided_store,             // llvm.experimental.vp.strided.store
     experimental_widenable_condition,          // llvm.experimental.widenable.condition
     fabs,                                      // llvm.fabs
     floor,                                     // llvm.floor
-    flt_rounds,                                // llvm.flt.rounds
     fma,                                       // llvm.fma
     fmuladd,                                   // llvm.fmuladd
     fptosi_sat,                                // llvm.fptosi.sat
     fptoui_sat,                                // llvm.fptoui.sat
+    fptrunc_round,                             // llvm.fptrunc.round
     frameaddress,                              // llvm.frameaddress
+    frexp,                                     // llvm.frexp
     fshl,                                      // llvm.fshl
     fshr,                                      // llvm.fshr
     gcread,                                    // llvm.gcread
@@ -149,17 +168,23 @@
     gcwrite,                                   // llvm.gcwrite
     get_active_lane_mask,                      // llvm.get.active.lane.mask
     get_dynamic_area_offset,                   // llvm.get.dynamic.area.offset
+    get_fpenv,                                 // llvm.get.fpenv
+    get_rounding,                              // llvm.get.rounding
     hwasan_check_memaccess,                    // llvm.hwasan.check.memaccess
     hwasan_check_memaccess_shortgranules,      // llvm.hwasan.check.memaccess.shortgranules
     icall_branch_funnel,                       // llvm.icall.branch.funnel
     init_trampoline,                           // llvm.init.trampoline
+    instrprof_cover,                           // llvm.instrprof.cover
     instrprof_increment,                       // llvm.instrprof.increment
     instrprof_increment_step,                  // llvm.instrprof.increment.step
+    instrprof_timestamp,                       // llvm.instrprof.timestamp
     instrprof_value_profile,                   // llvm.instrprof.value.profile
     invariant_end,                             // llvm.invariant.end
     invariant_start,                           // llvm.invariant.start
     is_constant,                               // llvm.is.constant
+    is_fpclass,                                // llvm.is.fpclass
     launder_invariant_group,                   // llvm.launder.invariant.group
+    ldexp,                                     // llvm.ldexp
     lifetime_end,                              // llvm.lifetime.end
     lifetime_start,                            // llvm.lifetime.start
     llrint,                                    // llvm.llrint
@@ -194,6 +219,7 @@
     memmove_element_unordered_atomic,          // llvm.memmove.element.unordered.atomic
     memset,                                    // llvm.memset
     memset_element_unordered_atomic,           // llvm.memset.element.unordered.atomic
+    memset_inline,                             // llvm.memset.inline
     minimum,                                   // llvm.minimum
     minnum,                                    // llvm.minnum
     nearbyint,                                 // llvm.nearbyint
@@ -205,6 +231,7 @@
     objc_autoreleasePoolPop,                   // llvm.objc.autoreleasePoolPop
     objc_autoreleasePoolPush,                  // llvm.objc.autoreleasePoolPush
     objc_autoreleaseReturnValue,               // llvm.objc.autoreleaseReturnValue
+    objc_clang_arc_noop_use,                   // llvm.objc.clang.arc.noop.use
     objc_clang_arc_use,                        // llvm.objc.clang.arc.use
     objc_copyWeak,                             // llvm.objc.copyWeak
     objc_destroyWeak,                          // llvm.objc.destroyWeak
@@ -237,10 +264,18 @@
     preserve_union_access_index,               // llvm.preserve.union.access.index
     pseudoprobe,                               // llvm.pseudoprobe
     ptr_annotation,                            // llvm.ptr.annotation
+    ptrauth_auth,                              // llvm.ptrauth.auth
+    ptrauth_blend,                             // llvm.ptrauth.blend
+    ptrauth_resign,                            // llvm.ptrauth.resign
+    ptrauth_sign,                              // llvm.ptrauth.sign
+    ptrauth_sign_generic,                      // llvm.ptrauth.sign.generic
+    ptrauth_strip,                             // llvm.ptrauth.strip
     ptrmask,                                   // llvm.ptrmask
+    public_type_test,                          // llvm.public.type.test
     read_register,                             // llvm.read_register
     read_volatile_register,                    // llvm.read_volatile_register
     readcyclecounter,                          // llvm.readcyclecounter
+    reset_fpenv,                               // llvm.reset.fpenv
     returnaddress,                             // llvm.returnaddress
     rint,                                      // llvm.rint
     round,                                     // llvm.round
@@ -249,7 +284,13 @@
     sadd_with_overflow,                        // llvm.sadd.with.overflow
     sdiv_fix,                                  // llvm.sdiv.fix
     sdiv_fix_sat,                              // llvm.sdiv.fix.sat
+    seh_scope_begin,                           // llvm.seh.scope.begin
+    seh_scope_end,                             // llvm.seh.scope.end
+    seh_try_begin,                             // llvm.seh.try.begin
+    seh_try_end,                               // llvm.seh.try.end
+    set_fpenv,                                 // llvm.set.fpenv
     set_loop_iterations,                       // llvm.set.loop.iterations
+    set_rounding,                              // llvm.set.rounding
     sideeffect,                                // llvm.sideeffect
     sin,                                       // llvm.sin
     smax,                                      // llvm.smax
@@ -269,11 +310,15 @@
     stacksave,                                 // llvm.stacksave
     start_loop_iterations,                     // llvm.start.loop.iterations
     strip_invariant_group,                     // llvm.strip.invariant.group
+    swift_async_context_addr,                  // llvm.swift.async.context.addr
     test_set_loop_iterations,                  // llvm.test.set.loop.iterations
+    test_start_loop_iterations,                // llvm.test.start.loop.iterations
     thread_pointer,                            // llvm.thread.pointer
+    threadlocal_address,                       // llvm.threadlocal.address
     trap,                                      // llvm.trap
     trunc,                                     // llvm.trunc
     type_checked_load,                         // llvm.type.checked.load
+    type_checked_load_relative,                // llvm.type.checked.load.relative
     type_test,                                 // llvm.type.test
     uadd_sat,                                  // llvm.uadd.sat
     uadd_with_overflow,                        // llvm.uadd.with.overflow
@@ -292,11 +337,15 @@
     vaend,                                     // llvm.va_end
     vastart,                                   // llvm.va_start
     var_annotation,                            // llvm.var.annotation
+    vector_extract,                            // llvm.vector.extract
+    vector_insert,                             // llvm.vector.insert
     vector_reduce_add,                         // llvm.vector.reduce.add
     vector_reduce_and,                         // llvm.vector.reduce.and
     vector_reduce_fadd,                        // llvm.vector.reduce.fadd
     vector_reduce_fmax,                        // llvm.vector.reduce.fmax
+    vector_reduce_fmaximum,                    // llvm.vector.reduce.fmaximum
     vector_reduce_fmin,                        // llvm.vector.reduce.fmin
+    vector_reduce_fminimum,                    // llvm.vector.reduce.fminimum
     vector_reduce_fmul,                        // llvm.vector.reduce.fmul
     vector_reduce_mul,                         // llvm.vector.reduce.mul
     vector_reduce_or,                          // llvm.vector.reduce.or
@@ -305,21 +354,97 @@
     vector_reduce_umax,                        // llvm.vector.reduce.umax
     vector_reduce_umin,                        // llvm.vector.reduce.umin
     vector_reduce_xor,                         // llvm.vector.reduce.xor
+    vp_abs,                                    // llvm.vp.abs
     vp_add,                                    // llvm.vp.add
     vp_and,                                    // llvm.vp.and
     vp_ashr,                                   // llvm.vp.ashr
+    vp_bitreverse,                             // llvm.vp.bitreverse
+    vp_bswap,                                  // llvm.vp.bswap
+    vp_ceil,                                   // llvm.vp.ceil
+    vp_copysign,                               // llvm.vp.copysign
+    vp_ctlz,                                   // llvm.vp.ctlz
+    vp_ctpop,                                  // llvm.vp.ctpop
+    vp_cttz,                                   // llvm.vp.cttz
+    vp_fabs,                                   // llvm.vp.fabs
+    vp_fadd,                                   // llvm.vp.fadd
+    vp_fcmp,                                   // llvm.vp.fcmp
+    vp_fdiv,                                   // llvm.vp.fdiv
+    vp_floor,                                  // llvm.vp.floor
+    vp_fma,                                    // llvm.vp.fma
+    vp_fmul,                                   // llvm.vp.fmul
+    vp_fmuladd,                                // llvm.vp.fmuladd
+    vp_fneg,                                   // llvm.vp.fneg
+    vp_fpext,                                  // llvm.vp.fpext
+    vp_fptosi,                                 // llvm.vp.fptosi
+    vp_fptoui,                                 // llvm.vp.fptoui
+    vp_fptrunc,                                // llvm.vp.fptrunc
+    vp_frem,                                   // llvm.vp.frem
+    vp_fshl,                                   // llvm.vp.fshl
+    vp_fshr,                                   // llvm.vp.fshr
+    vp_fsub,                                   // llvm.vp.fsub
+    vp_gather,                                 // llvm.vp.gather
+    vp_icmp,                                   // llvm.vp.icmp
+    vp_inttoptr,                               // llvm.vp.inttoptr
+    vp_load,                                   // llvm.vp.load
     vp_lshr,                                   // llvm.vp.lshr
+    vp_maxnum,                                 // llvm.vp.maxnum
+    vp_merge,                                  // llvm.vp.merge
+    vp_minnum,                                 // llvm.vp.minnum
     vp_mul,                                    // llvm.vp.mul
+    vp_nearbyint,                              // llvm.vp.nearbyint
     vp_or,                                     // llvm.vp.or
+    vp_ptrtoint,                               // llvm.vp.ptrtoint
+    vp_reduce_add,                             // llvm.vp.reduce.add
+    vp_reduce_and,                             // llvm.vp.reduce.and
+    vp_reduce_fadd,                            // llvm.vp.reduce.fadd
+    vp_reduce_fmax,                            // llvm.vp.reduce.fmax
+    vp_reduce_fmin,                            // llvm.vp.reduce.fmin
+    vp_reduce_fmul,                            // llvm.vp.reduce.fmul
+    vp_reduce_mul,                             // llvm.vp.reduce.mul
+    vp_reduce_or,                              // llvm.vp.reduce.or
+    vp_reduce_smax,                            // llvm.vp.reduce.smax
+    vp_reduce_smin,                            // llvm.vp.reduce.smin
+    vp_reduce_umax,                            // llvm.vp.reduce.umax
+    vp_reduce_umin,                            // llvm.vp.reduce.umin
+    vp_reduce_xor,                             // llvm.vp.reduce.xor
+    vp_rint,                                   // llvm.vp.rint
+    vp_round,                                  // llvm.vp.round
+    vp_roundeven,                              // llvm.vp.roundeven
+    vp_roundtozero,                            // llvm.vp.roundtozero
+    vp_scatter,                                // llvm.vp.scatter
     vp_sdiv,                                   // llvm.vp.sdiv
+    vp_select,                                 // llvm.vp.select
+    vp_sext,                                   // llvm.vp.sext
     vp_shl,                                    // llvm.vp.shl
+    vp_sitofp,                                 // llvm.vp.sitofp
+    vp_smax,                                   // llvm.vp.smax
+    vp_smin,                                   // llvm.vp.smin
+    vp_sqrt,                                   // llvm.vp.sqrt
     vp_srem,                                   // llvm.vp.srem
+    vp_store,                                  // llvm.vp.store
     vp_sub,                                    // llvm.vp.sub
+    vp_trunc,                                  // llvm.vp.trunc
     vp_udiv,                                   // llvm.vp.udiv
+    vp_uitofp,                                 // llvm.vp.uitofp
+    vp_umax,                                   // llvm.vp.umax
+    vp_umin,                                   // llvm.vp.umin
     vp_urem,                                   // llvm.vp.urem
     vp_xor,                                    // llvm.vp.xor
+    vp_zext,                                   // llvm.vp.zext
     vscale,                                    // llvm.vscale
     write_register,                            // llvm.write_register
     xray_customevent,                          // llvm.xray.customevent
     xray_typedevent,                           // llvm.xray.typedevent
-    num_intrinsics = 9920
+    num_intrinsics = 11926
+#endif
+
+// llvm::Intrinsic::IITDescriptor::ArgKind
+#ifdef GET_INTRINSIC_ARGKIND
+    AK_Any = 0,
+    AK_AnyInteger = 1,
+    AK_AnyFloat = 2,
+    AK_AnyVector = 3,
+    AK_AnyPointer = 4,
+    AK_MatchType = 7,
+#endif
+

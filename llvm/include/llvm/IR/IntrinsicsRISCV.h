@@ -13,7 +13,22 @@ namespace llvm {
 namespace Intrinsic {
 enum RISCVIntrinsics : unsigned {
 // Enum values for intrinsics
-    riscv_masked_atomicrmw_add_i32 = 6622,            // llvm.riscv.masked.atomicrmw.add.i32
+    riscv_aes32dsi = 8196,                            // llvm.riscv.aes32dsi
+    riscv_aes32dsmi,                           // llvm.riscv.aes32dsmi
+    riscv_aes32esi,                            // llvm.riscv.aes32esi
+    riscv_aes32esmi,                           // llvm.riscv.aes32esmi
+    riscv_aes64ds,                             // llvm.riscv.aes64ds
+    riscv_aes64dsm,                            // llvm.riscv.aes64dsm
+    riscv_aes64es,                             // llvm.riscv.aes64es
+    riscv_aes64esm,                            // llvm.riscv.aes64esm
+    riscv_aes64im,                             // llvm.riscv.aes64im
+    riscv_aes64ks1i,                           // llvm.riscv.aes64ks1i
+    riscv_aes64ks2,                            // llvm.riscv.aes64ks2
+    riscv_brev8,                               // llvm.riscv.brev8
+    riscv_clmul,                               // llvm.riscv.clmul
+    riscv_clmulh,                              // llvm.riscv.clmulh
+    riscv_clmulr,                              // llvm.riscv.clmulr
+    riscv_masked_atomicrmw_add_i32,            // llvm.riscv.masked.atomicrmw.add.i32
     riscv_masked_atomicrmw_add_i64,            // llvm.riscv.masked.atomicrmw.add.i64
     riscv_masked_atomicrmw_max_i32,            // llvm.riscv.masked.atomicrmw.max.i32
     riscv_masked_atomicrmw_max_i64,            // llvm.riscv.masked.atomicrmw.max.i64
@@ -31,6 +46,134 @@ enum RISCVIntrinsics : unsigned {
     riscv_masked_atomicrmw_xchg_i64,           // llvm.riscv.masked.atomicrmw.xchg.i64
     riscv_masked_cmpxchg_i32,                  // llvm.riscv.masked.cmpxchg.i32
     riscv_masked_cmpxchg_i64,                  // llvm.riscv.masked.cmpxchg.i64
+    riscv_masked_strided_load,                 // llvm.riscv.masked.strided.load
+    riscv_masked_strided_store,                // llvm.riscv.masked.strided.store
+    riscv_orc_b,                               // llvm.riscv.orc.b
+    riscv_seg2_load,                           // llvm.riscv.seg2.load
+    riscv_seg2_store,                          // llvm.riscv.seg2.store
+    riscv_seg3_load,                           // llvm.riscv.seg3.load
+    riscv_seg3_store,                          // llvm.riscv.seg3.store
+    riscv_seg4_load,                           // llvm.riscv.seg4.load
+    riscv_seg4_store,                          // llvm.riscv.seg4.store
+    riscv_seg5_load,                           // llvm.riscv.seg5.load
+    riscv_seg5_store,                          // llvm.riscv.seg5.store
+    riscv_seg6_load,                           // llvm.riscv.seg6.load
+    riscv_seg6_store,                          // llvm.riscv.seg6.store
+    riscv_seg7_load,                           // llvm.riscv.seg7.load
+    riscv_seg7_store,                          // llvm.riscv.seg7.store
+    riscv_seg8_load,                           // llvm.riscv.seg8.load
+    riscv_seg8_store,                          // llvm.riscv.seg8.store
+    riscv_sf_vc_fv_se,                         // llvm.riscv.sf.vc.fv.se
+    riscv_sf_vc_fvv_se,                        // llvm.riscv.sf.vc.fvv.se
+    riscv_sf_vc_fvw_se,                        // llvm.riscv.sf.vc.fvw.se
+    riscv_sf_vc_i_se_e16m1,                    // llvm.riscv.sf.vc.i.se.e16m1
+    riscv_sf_vc_i_se_e16m2,                    // llvm.riscv.sf.vc.i.se.e16m2
+    riscv_sf_vc_i_se_e16m4,                    // llvm.riscv.sf.vc.i.se.e16m4
+    riscv_sf_vc_i_se_e16m8,                    // llvm.riscv.sf.vc.i.se.e16m8
+    riscv_sf_vc_i_se_e16mf2,                   // llvm.riscv.sf.vc.i.se.e16mf2
+    riscv_sf_vc_i_se_e16mf4,                   // llvm.riscv.sf.vc.i.se.e16mf4
+    riscv_sf_vc_i_se_e32m1,                    // llvm.riscv.sf.vc.i.se.e32m1
+    riscv_sf_vc_i_se_e32m2,                    // llvm.riscv.sf.vc.i.se.e32m2
+    riscv_sf_vc_i_se_e32m4,                    // llvm.riscv.sf.vc.i.se.e32m4
+    riscv_sf_vc_i_se_e32m8,                    // llvm.riscv.sf.vc.i.se.e32m8
+    riscv_sf_vc_i_se_e32mf2,                   // llvm.riscv.sf.vc.i.se.e32mf2
+    riscv_sf_vc_i_se_e64m1,                    // llvm.riscv.sf.vc.i.se.e64m1
+    riscv_sf_vc_i_se_e64m2,                    // llvm.riscv.sf.vc.i.se.e64m2
+    riscv_sf_vc_i_se_e64m4,                    // llvm.riscv.sf.vc.i.se.e64m4
+    riscv_sf_vc_i_se_e64m8,                    // llvm.riscv.sf.vc.i.se.e64m8
+    riscv_sf_vc_i_se_e8m1,                     // llvm.riscv.sf.vc.i.se.e8m1
+    riscv_sf_vc_i_se_e8m2,                     // llvm.riscv.sf.vc.i.se.e8m2
+    riscv_sf_vc_i_se_e8m4,                     // llvm.riscv.sf.vc.i.se.e8m4
+    riscv_sf_vc_i_se_e8m8,                     // llvm.riscv.sf.vc.i.se.e8m8
+    riscv_sf_vc_i_se_e8mf2,                    // llvm.riscv.sf.vc.i.se.e8mf2
+    riscv_sf_vc_i_se_e8mf4,                    // llvm.riscv.sf.vc.i.se.e8mf4
+    riscv_sf_vc_i_se_e8mf8,                    // llvm.riscv.sf.vc.i.se.e8mf8
+    riscv_sf_vc_iv_se,                         // llvm.riscv.sf.vc.iv.se
+    riscv_sf_vc_ivv_se,                        // llvm.riscv.sf.vc.ivv.se
+    riscv_sf_vc_ivw_se,                        // llvm.riscv.sf.vc.ivw.se
+    riscv_sf_vc_v_fv,                          // llvm.riscv.sf.vc.v.fv
+    riscv_sf_vc_v_fv_se,                       // llvm.riscv.sf.vc.v.fv.se
+    riscv_sf_vc_v_fvv,                         // llvm.riscv.sf.vc.v.fvv
+    riscv_sf_vc_v_fvv_se,                      // llvm.riscv.sf.vc.v.fvv.se
+    riscv_sf_vc_v_fvw,                         // llvm.riscv.sf.vc.v.fvw
+    riscv_sf_vc_v_fvw_se,                      // llvm.riscv.sf.vc.v.fvw.se
+    riscv_sf_vc_v_i,                           // llvm.riscv.sf.vc.v.i
+    riscv_sf_vc_v_i_se,                        // llvm.riscv.sf.vc.v.i.se
+    riscv_sf_vc_v_iv,                          // llvm.riscv.sf.vc.v.iv
+    riscv_sf_vc_v_iv_se,                       // llvm.riscv.sf.vc.v.iv.se
+    riscv_sf_vc_v_ivv,                         // llvm.riscv.sf.vc.v.ivv
+    riscv_sf_vc_v_ivv_se,                      // llvm.riscv.sf.vc.v.ivv.se
+    riscv_sf_vc_v_ivw,                         // llvm.riscv.sf.vc.v.ivw
+    riscv_sf_vc_v_ivw_se,                      // llvm.riscv.sf.vc.v.ivw.se
+    riscv_sf_vc_v_vv,                          // llvm.riscv.sf.vc.v.vv
+    riscv_sf_vc_v_vv_se,                       // llvm.riscv.sf.vc.v.vv.se
+    riscv_sf_vc_v_vvv,                         // llvm.riscv.sf.vc.v.vvv
+    riscv_sf_vc_v_vvv_se,                      // llvm.riscv.sf.vc.v.vvv.se
+    riscv_sf_vc_v_vvw,                         // llvm.riscv.sf.vc.v.vvw
+    riscv_sf_vc_v_vvw_se,                      // llvm.riscv.sf.vc.v.vvw.se
+    riscv_sf_vc_v_x,                           // llvm.riscv.sf.vc.v.x
+    riscv_sf_vc_v_x_se,                        // llvm.riscv.sf.vc.v.x.se
+    riscv_sf_vc_v_xv,                          // llvm.riscv.sf.vc.v.xv
+    riscv_sf_vc_v_xv_se,                       // llvm.riscv.sf.vc.v.xv.se
+    riscv_sf_vc_v_xvv,                         // llvm.riscv.sf.vc.v.xvv
+    riscv_sf_vc_v_xvv_se,                      // llvm.riscv.sf.vc.v.xvv.se
+    riscv_sf_vc_v_xvw,                         // llvm.riscv.sf.vc.v.xvw
+    riscv_sf_vc_v_xvw_se,                      // llvm.riscv.sf.vc.v.xvw.se
+    riscv_sf_vc_vv_se,                         // llvm.riscv.sf.vc.vv.se
+    riscv_sf_vc_vvv_se,                        // llvm.riscv.sf.vc.vvv.se
+    riscv_sf_vc_vvw_se,                        // llvm.riscv.sf.vc.vvw.se
+    riscv_sf_vc_x_se_e16m1,                    // llvm.riscv.sf.vc.x.se.e16m1
+    riscv_sf_vc_x_se_e16m2,                    // llvm.riscv.sf.vc.x.se.e16m2
+    riscv_sf_vc_x_se_e16m4,                    // llvm.riscv.sf.vc.x.se.e16m4
+    riscv_sf_vc_x_se_e16m8,                    // llvm.riscv.sf.vc.x.se.e16m8
+    riscv_sf_vc_x_se_e16mf2,                   // llvm.riscv.sf.vc.x.se.e16mf2
+    riscv_sf_vc_x_se_e16mf4,                   // llvm.riscv.sf.vc.x.se.e16mf4
+    riscv_sf_vc_x_se_e32m1,                    // llvm.riscv.sf.vc.x.se.e32m1
+    riscv_sf_vc_x_se_e32m2,                    // llvm.riscv.sf.vc.x.se.e32m2
+    riscv_sf_vc_x_se_e32m4,                    // llvm.riscv.sf.vc.x.se.e32m4
+    riscv_sf_vc_x_se_e32m8,                    // llvm.riscv.sf.vc.x.se.e32m8
+    riscv_sf_vc_x_se_e32mf2,                   // llvm.riscv.sf.vc.x.se.e32mf2
+    riscv_sf_vc_x_se_e64m1,                    // llvm.riscv.sf.vc.x.se.e64m1
+    riscv_sf_vc_x_se_e64m2,                    // llvm.riscv.sf.vc.x.se.e64m2
+    riscv_sf_vc_x_se_e64m4,                    // llvm.riscv.sf.vc.x.se.e64m4
+    riscv_sf_vc_x_se_e64m8,                    // llvm.riscv.sf.vc.x.se.e64m8
+    riscv_sf_vc_x_se_e8m1,                     // llvm.riscv.sf.vc.x.se.e8m1
+    riscv_sf_vc_x_se_e8m2,                     // llvm.riscv.sf.vc.x.se.e8m2
+    riscv_sf_vc_x_se_e8m4,                     // llvm.riscv.sf.vc.x.se.e8m4
+    riscv_sf_vc_x_se_e8m8,                     // llvm.riscv.sf.vc.x.se.e8m8
+    riscv_sf_vc_x_se_e8mf2,                    // llvm.riscv.sf.vc.x.se.e8mf2
+    riscv_sf_vc_x_se_e8mf4,                    // llvm.riscv.sf.vc.x.se.e8mf4
+    riscv_sf_vc_x_se_e8mf8,                    // llvm.riscv.sf.vc.x.se.e8mf8
+    riscv_sf_vc_xv_se,                         // llvm.riscv.sf.vc.xv.se
+    riscv_sf_vc_xvv_se,                        // llvm.riscv.sf.vc.xvv.se
+    riscv_sf_vc_xvw_se,                        // llvm.riscv.sf.vc.xvw.se
+    riscv_sha256sig0,                          // llvm.riscv.sha256sig0
+    riscv_sha256sig1,                          // llvm.riscv.sha256sig1
+    riscv_sha256sum0,                          // llvm.riscv.sha256sum0
+    riscv_sha256sum1,                          // llvm.riscv.sha256sum1
+    riscv_sha512sig0,                          // llvm.riscv.sha512sig0
+    riscv_sha512sig0h,                         // llvm.riscv.sha512sig0h
+    riscv_sha512sig0l,                         // llvm.riscv.sha512sig0l
+    riscv_sha512sig1,                          // llvm.riscv.sha512sig1
+    riscv_sha512sig1h,                         // llvm.riscv.sha512sig1h
+    riscv_sha512sig1l,                         // llvm.riscv.sha512sig1l
+    riscv_sha512sum0,                          // llvm.riscv.sha512sum0
+    riscv_sha512sum0r,                         // llvm.riscv.sha512sum0r
+    riscv_sha512sum1,                          // llvm.riscv.sha512sum1
+    riscv_sha512sum1r,                         // llvm.riscv.sha512sum1r
+    riscv_sm3p0,                               // llvm.riscv.sm3p0
+    riscv_sm3p1,                               // llvm.riscv.sm3p1
+    riscv_sm4ed,                               // llvm.riscv.sm4ed
+    riscv_sm4ks,                               // llvm.riscv.sm4ks
+    riscv_th_vmaqa,                            // llvm.riscv.th.vmaqa
+    riscv_th_vmaqa_mask,                       // llvm.riscv.th.vmaqa.mask
+    riscv_th_vmaqasu,                          // llvm.riscv.th.vmaqasu
+    riscv_th_vmaqasu_mask,                     // llvm.riscv.th.vmaqasu.mask
+    riscv_th_vmaqau,                           // llvm.riscv.th.vmaqau
+    riscv_th_vmaqau_mask,                      // llvm.riscv.th.vmaqau.mask
+    riscv_th_vmaqaus,                          // llvm.riscv.th.vmaqaus
+    riscv_th_vmaqaus_mask,                     // llvm.riscv.th.vmaqaus.mask
+    riscv_unzip,                               // llvm.riscv.unzip
     riscv_vaadd,                               // llvm.riscv.vaadd
     riscv_vaadd_mask,                          // llvm.riscv.vaadd.mask
     riscv_vaaddu,                              // llvm.riscv.vaaddu
@@ -38,24 +181,6 @@ enum RISCVIntrinsics : unsigned {
     riscv_vadc,                                // llvm.riscv.vadc
     riscv_vadd,                                // llvm.riscv.vadd
     riscv_vadd_mask,                           // llvm.riscv.vadd.mask
-    riscv_vamoadd,                             // llvm.riscv.vamoadd
-    riscv_vamoadd_mask,                        // llvm.riscv.vamoadd.mask
-    riscv_vamoand,                             // llvm.riscv.vamoand
-    riscv_vamoand_mask,                        // llvm.riscv.vamoand.mask
-    riscv_vamomax,                             // llvm.riscv.vamomax
-    riscv_vamomax_mask,                        // llvm.riscv.vamomax.mask
-    riscv_vamomaxu,                            // llvm.riscv.vamomaxu
-    riscv_vamomaxu_mask,                       // llvm.riscv.vamomaxu.mask
-    riscv_vamomin,                             // llvm.riscv.vamomin
-    riscv_vamomin_mask,                        // llvm.riscv.vamomin.mask
-    riscv_vamominu,                            // llvm.riscv.vamominu
-    riscv_vamominu_mask,                       // llvm.riscv.vamominu.mask
-    riscv_vamoor,                              // llvm.riscv.vamoor
-    riscv_vamoor_mask,                         // llvm.riscv.vamoor.mask
-    riscv_vamoswap,                            // llvm.riscv.vamoswap
-    riscv_vamoswap_mask,                       // llvm.riscv.vamoswap.mask
-    riscv_vamoxor,                             // llvm.riscv.vamoxor
-    riscv_vamoxor_mask,                        // llvm.riscv.vamoxor.mask
     riscv_vand,                                // llvm.riscv.vand
     riscv_vand_mask,                           // llvm.riscv.vand.mask
     riscv_vasub,                               // llvm.riscv.vasub
@@ -63,6 +188,8 @@ enum RISCVIntrinsics : unsigned {
     riscv_vasubu,                              // llvm.riscv.vasubu
     riscv_vasubu_mask,                         // llvm.riscv.vasubu.mask
     riscv_vcompress,                           // llvm.riscv.vcompress
+    riscv_vcpop,                               // llvm.riscv.vcpop
+    riscv_vcpop_mask,                          // llvm.riscv.vcpop.mask
     riscv_vdiv,                                // llvm.riscv.vdiv
     riscv_vdiv_mask,                           // llvm.riscv.vdiv.mask
     riscv_vdivu,                               // llvm.riscv.vdivu
@@ -139,8 +266,8 @@ enum RISCVIntrinsics : unsigned {
     riscv_vfredmin_mask,                       // llvm.riscv.vfredmin.mask
     riscv_vfredosum,                           // llvm.riscv.vfredosum
     riscv_vfredosum_mask,                      // llvm.riscv.vfredosum.mask
-    riscv_vfredsum,                            // llvm.riscv.vfredsum
-    riscv_vfredsum_mask,                       // llvm.riscv.vfredsum.mask
+    riscv_vfredusum,                           // llvm.riscv.vfredusum
+    riscv_vfredusum_mask,                      // llvm.riscv.vfredusum.mask
     riscv_vfrsqrt7,                            // llvm.riscv.vfrsqrt7
     riscv_vfrsqrt7_mask,                       // llvm.riscv.vfrsqrt7.mask
     riscv_vfrsub,                              // llvm.riscv.vfrsub
@@ -189,8 +316,8 @@ enum RISCVIntrinsics : unsigned {
     riscv_vfwnmsac_mask,                       // llvm.riscv.vfwnmsac.mask
     riscv_vfwredosum,                          // llvm.riscv.vfwredosum
     riscv_vfwredosum_mask,                     // llvm.riscv.vfwredosum.mask
-    riscv_vfwredsum,                           // llvm.riscv.vfwredsum
-    riscv_vfwredsum_mask,                      // llvm.riscv.vfwredsum.mask
+    riscv_vfwredusum,                          // llvm.riscv.vfwredusum
+    riscv_vfwredusum_mask,                     // llvm.riscv.vfwredusum.mask
     riscv_vfwsub,                              // llvm.riscv.vfwsub
     riscv_vfwsub_mask,                         // llvm.riscv.vfwsub.mask
     riscv_vfwsub_w,                            // llvm.riscv.vfwsub.w
@@ -201,9 +328,9 @@ enum RISCVIntrinsics : unsigned {
     riscv_viota_mask,                          // llvm.riscv.viota.mask
     riscv_vle,                                 // llvm.riscv.vle
     riscv_vle_mask,                            // llvm.riscv.vle.mask
-    riscv_vle1,                                // llvm.riscv.vle1
     riscv_vleff,                               // llvm.riscv.vleff
     riscv_vleff_mask,                          // llvm.riscv.vleff.mask
+    riscv_vlm,                                 // llvm.riscv.vlm
     riscv_vloxei,                              // llvm.riscv.vloxei
     riscv_vloxei_mask,                         // llvm.riscv.vloxei.mask
     riscv_vloxseg2,                            // llvm.riscv.vloxseg2
@@ -287,7 +414,7 @@ enum RISCVIntrinsics : unsigned {
     riscv_vmadd,                               // llvm.riscv.vmadd
     riscv_vmadd_mask,                          // llvm.riscv.vmadd.mask
     riscv_vmand,                               // llvm.riscv.vmand
-    riscv_vmandnot,                            // llvm.riscv.vmandnot
+    riscv_vmandn,                              // llvm.riscv.vmandn
     riscv_vmax,                                // llvm.riscv.vmax
     riscv_vmax_mask,                           // llvm.riscv.vmax.mask
     riscv_vmaxu,                               // llvm.riscv.vmaxu
@@ -313,7 +440,7 @@ enum RISCVIntrinsics : unsigned {
     riscv_vmnand,                              // llvm.riscv.vmnand
     riscv_vmnor,                               // llvm.riscv.vmnor
     riscv_vmor,                                // llvm.riscv.vmor
-    riscv_vmornot,                             // llvm.riscv.vmornot
+    riscv_vmorn,                               // llvm.riscv.vmorn
     riscv_vmsbc,                               // llvm.riscv.vmsbc
     riscv_vmsbc_borrow_in,                     // llvm.riscv.vmsbc.borrow.in
     riscv_vmsbf,                               // llvm.riscv.vmsbf
@@ -321,6 +448,10 @@ enum RISCVIntrinsics : unsigned {
     riscv_vmseq,                               // llvm.riscv.vmseq
     riscv_vmseq_mask,                          // llvm.riscv.vmseq.mask
     riscv_vmset,                               // llvm.riscv.vmset
+    riscv_vmsge,                               // llvm.riscv.vmsge
+    riscv_vmsge_mask,                          // llvm.riscv.vmsge.mask
+    riscv_vmsgeu,                              // llvm.riscv.vmsgeu
+    riscv_vmsgeu_mask,                         // llvm.riscv.vmsgeu.mask
     riscv_vmsgt,                               // llvm.riscv.vmsgt
     riscv_vmsgt_mask,                          // llvm.riscv.vmsgt.mask
     riscv_vmsgtu,                              // llvm.riscv.vmsgtu
@@ -367,8 +498,6 @@ enum RISCVIntrinsics : unsigned {
     riscv_vnsrl_mask,                          // llvm.riscv.vnsrl.mask
     riscv_vor,                                 // llvm.riscv.vor
     riscv_vor_mask,                            // llvm.riscv.vor.mask
-    riscv_vpopc,                               // llvm.riscv.vpopc
-    riscv_vpopc_mask,                          // llvm.riscv.vpopc.mask
     riscv_vredand,                             // llvm.riscv.vredand
     riscv_vredand_mask,                        // llvm.riscv.vredand.mask
     riscv_vredmax,                             // llvm.riscv.vredmax
@@ -389,10 +518,12 @@ enum RISCVIntrinsics : unsigned {
     riscv_vrem_mask,                           // llvm.riscv.vrem.mask
     riscv_vremu,                               // llvm.riscv.vremu
     riscv_vremu_mask,                          // llvm.riscv.vremu.mask
-    riscv_vrgather,                            // llvm.riscv.vrgather
-    riscv_vrgather_mask,                       // llvm.riscv.vrgather.mask
-    riscv_vrgatherei16,                        // llvm.riscv.vrgatherei16
-    riscv_vrgatherei16_mask,                   // llvm.riscv.vrgatherei16.mask
+    riscv_vrgather_vv,                         // llvm.riscv.vrgather.vv
+    riscv_vrgather_vv_mask,                    // llvm.riscv.vrgather.vv.mask
+    riscv_vrgather_vx,                         // llvm.riscv.vrgather.vx
+    riscv_vrgather_vx_mask,                    // llvm.riscv.vrgather.vx.mask
+    riscv_vrgatherei16_vv,                     // llvm.riscv.vrgatherei16.vv
+    riscv_vrgatherei16_vv_mask,                // llvm.riscv.vrgatherei16.vv.mask
     riscv_vrsub,                               // llvm.riscv.vrsub
     riscv_vrsub_mask,                          // llvm.riscv.vrsub.mask
     riscv_vsadd,                               // llvm.riscv.vsadd
@@ -402,7 +533,6 @@ enum RISCVIntrinsics : unsigned {
     riscv_vsbc,                                // llvm.riscv.vsbc
     riscv_vse,                                 // llvm.riscv.vse
     riscv_vse_mask,                            // llvm.riscv.vse.mask
-    riscv_vse1,                                // llvm.riscv.vse1
     riscv_vsetvli,                             // llvm.riscv.vsetvli
     riscv_vsetvlimax,                          // llvm.riscv.vsetvlimax
     riscv_vsext,                               // llvm.riscv.vsext
@@ -417,6 +547,7 @@ enum RISCVIntrinsics : unsigned {
     riscv_vslideup_mask,                       // llvm.riscv.vslideup.mask
     riscv_vsll,                                // llvm.riscv.vsll
     riscv_vsll_mask,                           // llvm.riscv.vsll.mask
+    riscv_vsm,                                 // llvm.riscv.vsm
     riscv_vsmul,                               // llvm.riscv.vsmul
     riscv_vsmul_mask,                          // llvm.riscv.vsmul.mask
     riscv_vsoxei,                              // llvm.riscv.vsoxei
@@ -533,6 +664,9 @@ enum RISCVIntrinsics : unsigned {
     riscv_vxor_mask,                           // llvm.riscv.vxor.mask
     riscv_vzext,                               // llvm.riscv.vzext
     riscv_vzext_mask,                          // llvm.riscv.vzext.mask
+    riscv_xperm4,                              // llvm.riscv.xperm4
+    riscv_xperm8,                              // llvm.riscv.xperm8
+    riscv_zip,                                 // llvm.riscv.zip
 }; // enum
 } // namespace Intrinsic
 } // namespace llvm

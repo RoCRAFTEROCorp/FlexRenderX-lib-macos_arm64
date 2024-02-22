@@ -58,6 +58,13 @@ struct ReadDispatcher<AutoTypeKeyword> {
   }
 };
 template <>
+struct ReadDispatcher<const BTFTypeTagAttr *> {
+  template <class BasicReader, class... Args>
+  static const BTFTypeTagAttr * read(BasicReader &R, Args &&... args) {
+    return R.readBTFTypeTagAttr(std::forward<Args>(args)...);
+  }
+};
+template <>
 struct ReadDispatcher<bool> {
   template <class BasicReader, class... Args>
   static bool read(BasicReader &R, Args &&... args) {
@@ -331,6 +338,13 @@ struct ReadDispatcher<TemplateTypeParmDecl*> {
   }
 };
 template <>
+struct ReadDispatcher<TypeOfKind> {
+  template <class BasicReader, class... Args>
+  static TypeOfKind read(BasicReader &R, Args &&... args) {
+    return R.readTypeOfKind(std::forward<Args>(args)...);
+  }
+};
+template <>
 struct ReadDispatcher<uint32_t> {
   template <class BasicReader, class... Args>
   static uint32_t read(BasicReader &R, Args &&... args) {
@@ -349,6 +363,13 @@ struct ReadDispatcher<UnaryTransformType::UTTKind> {
   template <class BasicReader, class... Args>
   static UnaryTransformType::UTTKind read(BasicReader &R, Args &&... args) {
     return R.readUnaryTypeTransformKind(std::forward<Args>(args)...);
+  }
+};
+template <>
+struct ReadDispatcher<UsingShadowDecl*> {
+  template <class BasicReader, class... Args>
+  static UsingShadowDecl* read(BasicReader &R, Args &&... args) {
+    return R.readUsingShadowDeclRef(std::forward<Args>(args)...);
   }
 };
 template <>
@@ -373,9 +394,9 @@ struct ReadDispatcher<llvm::ArrayRef<T>> {
   }
 };
 template <class T>
-struct ReadDispatcher<llvm::Optional<T>> {
+struct ReadDispatcher<std::optional<T>> {
   template <class BasicReader, class... Args>
-  static llvm::Optional<T> read(BasicReader &R, Args &&... args) {
+  static std::optional<T> read(BasicReader &R, Args &&... args) {
     return R.readOptional(std::forward<Args>(args)...);
   }
 };
@@ -384,128 +405,134 @@ template <class ValueType>
 struct UnpackOptionalValue;
 template <>
 struct UnpackOptionalValue<CXXRecordDecl*> {
-  static Optional<CXXRecordDecl*> unpack(CXXRecordDecl* value) {
-    return value ? llvm::Optional<CXXRecordDecl*>(value) : llvm::None;
+  static std::optional<CXXRecordDecl*> unpack(CXXRecordDecl* value) {
+    return value ? std::optional<CXXRecordDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<ConceptDecl*> {
-  static Optional<ConceptDecl*> unpack(ConceptDecl* value) {
-    return value ? llvm::Optional<ConceptDecl*>(value) : llvm::None;
+  static std::optional<ConceptDecl*> unpack(ConceptDecl* value) {
+    return value ? std::optional<ConceptDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<Decl*> {
-  static Optional<Decl*> unpack(Decl* value) {
-    return value ? llvm::Optional<Decl*>(value) : llvm::None;
+  static std::optional<Decl*> unpack(Decl* value) {
+    return value ? std::optional<Decl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<Expr*> {
-  static Optional<Expr*> unpack(Expr* value) {
-    return value ? llvm::Optional<Expr*>(value) : llvm::None;
+  static std::optional<Expr*> unpack(Expr* value) {
+    return value ? std::optional<Expr*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<FunctionDecl*> {
-  static Optional<FunctionDecl*> unpack(FunctionDecl* value) {
-    return value ? llvm::Optional<FunctionDecl*>(value) : llvm::None;
+  static std::optional<FunctionDecl*> unpack(FunctionDecl* value) {
+    return value ? std::optional<FunctionDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<IdentifierInfo*> {
-  static Optional<IdentifierInfo*> unpack(IdentifierInfo* value) {
-    return value ? llvm::Optional<IdentifierInfo*>(value) : llvm::None;
+  static std::optional<IdentifierInfo*> unpack(IdentifierInfo* value) {
+    return value ? std::optional<IdentifierInfo*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<NamedDecl*> {
-  static Optional<NamedDecl*> unpack(NamedDecl* value) {
-    return value ? llvm::Optional<NamedDecl*>(value) : llvm::None;
+  static std::optional<NamedDecl*> unpack(NamedDecl* value) {
+    return value ? std::optional<NamedDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<NamespaceAliasDecl*> {
-  static Optional<NamespaceAliasDecl*> unpack(NamespaceAliasDecl* value) {
-    return value ? llvm::Optional<NamespaceAliasDecl*>(value) : llvm::None;
+  static std::optional<NamespaceAliasDecl*> unpack(NamespaceAliasDecl* value) {
+    return value ? std::optional<NamespaceAliasDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<NamespaceDecl*> {
-  static Optional<NamespaceDecl*> unpack(NamespaceDecl* value) {
-    return value ? llvm::Optional<NamespaceDecl*>(value) : llvm::None;
+  static std::optional<NamespaceDecl*> unpack(NamespaceDecl* value) {
+    return value ? std::optional<NamespaceDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<ObjCProtocolDecl*> {
-  static Optional<ObjCProtocolDecl*> unpack(ObjCProtocolDecl* value) {
-    return value ? llvm::Optional<ObjCProtocolDecl*>(value) : llvm::None;
+  static std::optional<ObjCProtocolDecl*> unpack(ObjCProtocolDecl* value) {
+    return value ? std::optional<ObjCProtocolDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<ObjCTypeParamDecl*> {
-  static Optional<ObjCTypeParamDecl*> unpack(ObjCTypeParamDecl* value) {
-    return value ? llvm::Optional<ObjCTypeParamDecl*>(value) : llvm::None;
+  static std::optional<ObjCTypeParamDecl*> unpack(ObjCTypeParamDecl* value) {
+    return value ? std::optional<ObjCTypeParamDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<QualType> {
-  static Optional<QualType> unpack(QualType value) {
-    return value.isNull() ? llvm::None : llvm::Optional<QualType>(value);
+  static std::optional<QualType> unpack(QualType value) {
+    return value.isNull() ? std::nullopt : std::optional<QualType>(value);
   }
 };
 template <>
 struct UnpackOptionalValue<Stmt*> {
-  static Optional<Stmt*> unpack(Stmt* value) {
-    return value ? llvm::Optional<Stmt*>(value) : llvm::None;
+  static std::optional<Stmt*> unpack(Stmt* value) {
+    return value ? std::optional<Stmt*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<TagDecl*> {
-  static Optional<TagDecl*> unpack(TagDecl* value) {
-    return value ? llvm::Optional<TagDecl*>(value) : llvm::None;
+  static std::optional<TagDecl*> unpack(TagDecl* value) {
+    return value ? std::optional<TagDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<TemplateDecl*> {
-  static Optional<TemplateDecl*> unpack(TemplateDecl* value) {
-    return value ? llvm::Optional<TemplateDecl*>(value) : llvm::None;
+  static std::optional<TemplateDecl*> unpack(TemplateDecl* value) {
+    return value ? std::optional<TemplateDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<TemplateName> {
-  static Optional<TemplateName> unpack(TemplateName value) {
-    return value.isNull() ? llvm::None : llvm::Optional<TemplateName>(value);
+  static std::optional<TemplateName> unpack(TemplateName value) {
+    return value.isNull() ? std::nullopt : std::optional<TemplateName>(value);
   }
 };
 template <>
 struct UnpackOptionalValue<TemplateTemplateParmDecl*> {
-  static Optional<TemplateTemplateParmDecl*> unpack(TemplateTemplateParmDecl* value) {
-    return value ? llvm::Optional<TemplateTemplateParmDecl*>(value) : llvm::None;
+  static std::optional<TemplateTemplateParmDecl*> unpack(TemplateTemplateParmDecl* value) {
+    return value ? std::optional<TemplateTemplateParmDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<TemplateTypeParmDecl*> {
-  static Optional<TemplateTypeParmDecl*> unpack(TemplateTypeParmDecl* value) {
-    return value ? llvm::Optional<TemplateTypeParmDecl*>(value) : llvm::None;
+  static std::optional<TemplateTypeParmDecl*> unpack(TemplateTypeParmDecl* value) {
+    return value ? std::optional<TemplateTypeParmDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<uint32_t> {
-  static Optional<uint32_t> unpack(uint32_t value) {
-    return value ? llvm::Optional<uint32_t>(value - 1) : llvm::None;
+  static std::optional<uint32_t> unpack(uint32_t value) {
+    return value ? std::optional<uint32_t>(value - 1) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<uint64_t> {
-  static Optional<uint64_t> unpack(uint64_t value) {
-    return value ? llvm::Optional<uint64_t>(value - 1) : llvm::None;
+  static std::optional<uint64_t> unpack(uint64_t value) {
+    return value ? std::optional<uint64_t>(value - 1) : std::nullopt;
+  }
+};
+template <>
+struct UnpackOptionalValue<UsingShadowDecl*> {
+  static std::optional<UsingShadowDecl*> unpack(UsingShadowDecl* value) {
+    return value ? std::optional<UsingShadowDecl*>(value) : std::nullopt;
   }
 };
 template <>
 struct UnpackOptionalValue<ValueDecl*> {
-  static Optional<ValueDecl*> unpack(ValueDecl* value) {
-    return value ? llvm::Optional<ValueDecl*>(value) : llvm::None;
+  static std::optional<ValueDecl*> unpack(ValueDecl* value) {
+    return value ? std::optional<ValueDecl*>(value) : std::nullopt;
   }
 };
 
@@ -524,6 +551,25 @@ public:
     switch (kind) {
     case APValue::None: {
      return APValue(); 
+    }
+
+    case APValue::Indeterminate: {
+     return APValue::IndeterminateValue(); 
+    }
+
+    case APValue::Int: {
+    llvm::APSInt value = subR.find("value").readAPSInt();
+     return APValue(value); 
+    }
+
+    case APValue::Float: {
+    uint32_t semantics = subR.find("semantics").readUInt32();
+    llvm::APInt value = subR.find("value").readAPInt();
+    
+    const llvm::fltSemantics &floatSema = llvm::APFloatBase::EnumToSemantics(
+        static_cast<llvm::APFloatBase::Semantics>(semantics));
+    return APValue(llvm::APFloat(floatSema, value));
+  
     }
 
     case APValue::FixedPoint: {
@@ -564,10 +610,6 @@ public:
       result.getVectorElt(i) = elements[i];
     return result;
   
-    }
-
-    case APValue::Indeterminate: {
-     return APValue::IndeterminateValue(); 
     }
 
     case APValue::Array: {
@@ -619,11 +661,6 @@ public:
   
     }
 
-    case APValue::Int: {
-    llvm::APSInt value = subR.find("value").readAPSInt();
-     return APValue(value); 
-    }
-
     case APValue::MemberPointer: {
     bool isDerived = subR.find("isDerived").readBool();
     ValueDecl* member = subR.find("member").readValueDeclRef();
@@ -645,55 +682,59 @@ public:
     bool isLValueOnePastTheEnd = subR.find("isLValueOnePastTheEnd").readBool();
     bool isExpr = subR.find("isExpr").readBool();
     bool isTypeInfo = subR.find("isTypeInfo").readBool();
+    bool isDynamicAlloc = subR.find("isDynamicAlloc").readBool();
     bool hasBase = subR.find("hasBase").readBool();
     bool isNullPtr = subR.find("isNullPtr").readBool();
-    llvm::Optional<QualType> typeInfo;
+    std::optional<QualType> typeInfo;
     if ( hasBase && isTypeInfo ) {
       typeInfo.emplace(subR.find("typeInfo").readQualType());
     }
-    llvm::Optional<QualType> type;
-    if ( hasBase && isTypeInfo ) {
+    std::optional<uint32_t> dynamicAlloc;
+    if ( hasBase && isDynamicAlloc ) {
+      dynamicAlloc.emplace(subR.find("dynamicAlloc").readUInt32());
+    }
+    std::optional<QualType> type;
+    if ( hasBase && (isTypeInfo || isDynamicAlloc) ) {
       type.emplace(subR.find("type").readQualType());
     }
-    llvm::Optional<uint32_t> callIndex;
+    std::optional<uint32_t> callIndex;
     if ( hasBase && !isTypeInfo ) {
       callIndex.emplace(subR.find("callIndex").readUInt32());
     }
-    llvm::Optional<uint32_t> version;
+    std::optional<uint32_t> version;
     if ( hasBase && !isTypeInfo ) {
       version.emplace(subR.find("version").readUInt32());
     }
-    llvm::Optional<Stmt*> stmt;
+    std::optional<Stmt*> stmt;
     if ( hasBase && !isTypeInfo && isExpr ) {
       stmt.emplace(subR.find("stmt").readStmtRef());
     }
-    llvm::Optional<Decl*> decl;
-    if ( hasBase && !isTypeInfo && !isExpr ) {
+    std::optional<Decl*> decl;
+    if ( hasBase && !isTypeInfo && !isDynamicAlloc && !isExpr ) {
       decl.emplace(subR.find("decl").readDeclRef());
     }
     uint32_t offsetQuantity = subR.find("offsetQuantity").readUInt32();
     llvm::SmallVector<APValue::LValuePathEntry, 8> lvaluePath_buffer_0;
-    llvm::Optional<APValue::LValuePathSerializationHelper> lvaluePath;
+    std::optional<APValue::LValuePathSerializationHelper> lvaluePath;
     if ( hasLValuePath ) {
       lvaluePath.emplace(subR.find("lvaluePath").readLValuePathSerializationHelper(lvaluePath_buffer_0));
     }
     
     (void)ctx;
     APValue::LValueBase base;
-    QualType elemTy;
     if (hasBase) {
       if (isTypeInfo) {
         base = APValue::LValueBase::getTypeInfo(
-            TypeInfoLValue(typeInfo.getValue().getTypePtr()), type.getValue());
-        elemTy = base.getTypeInfoType();
+            TypeInfoLValue(typeInfo->getTypePtr()), *type);
+      } else if (isDynamicAlloc) {
+        base = APValue::LValueBase::getDynamicAlloc(
+            DynamicAllocLValue(*dynamicAlloc), *type);
       } else if (isExpr) {
-        base = APValue::LValueBase(cast<Expr>(stmt.getValue()),
-                                   callIndex.getValue(), version.getValue());
-        elemTy = base.get<const Expr *>()->getType();
+        base = APValue::LValueBase(cast<Expr>(*stmt),
+                                   *callIndex, *version);
       } else {
-        base = APValue::LValueBase(cast<ValueDecl>(decl.getValue()),
-                                   callIndex.getValue(), version.getValue());
-        elemTy = base.get<const ValueDecl *>()->getType();
+        base = APValue::LValueBase(cast<ValueDecl>(*decl),
+                                   *callIndex, *version);
       }
     }
     CharUnits offset = CharUnits::fromQuantity(offsetQuantity);
@@ -706,19 +747,8 @@ public:
     auto pathLength = lvaluePath->Path.size();
     APValue::LValuePathEntry *path = result.setLValueUninit(
         base, offset, pathLength, isLValueOnePastTheEnd, isNullPtr).data();
-    assert(lvaluePath->getType() == elemTy && "Unexpected type reference!");
     llvm::copy(lvaluePath->Path, path);
     return result;
-  
-    }
-
-    case APValue::Float: {
-    llvm::APInt value = subR.find("value").readAPInt();
-    uint32_t semantics = subR.find("semantics").readUInt32();
-    
-    const llvm::fltSemantics &floatSema = llvm::APFloatBase::EnumToSemantics(
-        static_cast<llvm::APFloatBase::Semantics>(semantics));
-    return APValue(llvm::APFloat(floatSema, value));
   
     }
 
@@ -754,19 +784,6 @@ public:
     auto &&subR = asImpl().readObject();
     DeclarationName::NameKind kind = subR.find("kind").readDeclarationNameKind();
     switch (kind) {
-    case DeclarationName::CXXLiteralOperatorName: {
-    IdentifierInfo* identifier = subR.find("identifier").readIdentifier();
-    
-    return ctx.DeclarationNames.getCXXLiteralOperatorName(identifier);
-  
-    }
-
-    case DeclarationName::CXXUsingDirective: {
-    
-    return DeclarationName::getUsingDirectiveName();
-  
-    }
-
     case DeclarationName::Identifier: {
     IdentifierInfo* identifier = subR.find("identifier").readIdentifier();
     
@@ -833,6 +850,19 @@ public:
   
     }
 
+    case DeclarationName::CXXLiteralOperatorName: {
+    IdentifierInfo* identifier = subR.find("identifier").readIdentifier();
+    
+    return ctx.DeclarationNames.getCXXLiteralOperatorName(identifier);
+  
+    }
+
+    case DeclarationName::CXXUsingDirective: {
+    
+    return DeclarationName::getUsingDirectiveName();
+  
+    }
+
     }
     llvm_unreachable("bad DeclarationName::NameKind");
   }
@@ -888,55 +918,63 @@ public:
 
     case TemplateArgument::Type: {
     QualType type = subR.find("type").readQualType();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    return TemplateArgument(type);
+    return TemplateArgument(type, /* isNullPtr */ false, isDefaulted);
   
     }
 
     case TemplateArgument::Declaration: {
     ValueDecl* declaration = subR.find("declaration").readValueDeclRef();
     QualType parameterType = subR.find("parameterType").readQualType();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    return TemplateArgument(declaration, parameterType);
+    return TemplateArgument(declaration, parameterType, isDefaulted);
   
     }
 
     case TemplateArgument::NullPtr: {
     QualType type = subR.find("type").readQualType();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    return TemplateArgument(type, /*nullptr*/ true);
+    return TemplateArgument(type, /*nullptr*/ true, isDefaulted);
   
     }
 
     case TemplateArgument::Integral: {
     llvm::APSInt value = subR.find("value").readAPSInt();
     QualType type = subR.find("type").readQualType();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    return TemplateArgument(ctx, value, type);
+    return TemplateArgument(ctx, value, type, isDefaulted);
   
     }
 
     case TemplateArgument::Template: {
     TemplateName name = subR.find("name").readTemplateName();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    return TemplateArgument(name);
+    return TemplateArgument(name, isDefaulted);
   
     }
 
     case TemplateArgument::TemplateExpansion: {
     TemplateName name = subR.find("name").readTemplateName();
-    llvm::Optional<uint32_t> numExpansions = subR.find("numExpansions").template readOptional<uint32_t>();
+    std::optional<uint32_t> numExpansions = subR.find("numExpansions").template readOptional<uint32_t>();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    auto numExpansionsUnsigned =
-      numExpansions.map([](uint32_t i) { return unsigned(i); });
-    return TemplateArgument(name, numExpansionsUnsigned);
+    auto numExpansionsUnsigned = llvm::transformOptional(
+        numExpansions, [](uint32_t i) { return unsigned(i); });
+
+    return TemplateArgument(name, numExpansionsUnsigned, isDefaulted);
   
     }
 
     case TemplateArgument::Expression: {
     Expr* expression = subR.find("expression").readExprRef();
+    bool isDefaulted = subR.find("isDefaulted").readBool();
     
-    return TemplateArgument(expression);
+    return TemplateArgument(expression, isDefaulted);
   
     }
 
@@ -948,7 +986,7 @@ public:
     TemplateArgument *ctxElements = new (ctx) TemplateArgument[elements.size()];
     for (size_t i = 0, e = elements.size(); i != e; ++i)
       ctxElements[i] = elements[i];
-    return TemplateArgument(llvm::makeArrayRef(ctxElements, elements.size()));
+    return TemplateArgument(llvm::ArrayRef(ctxElements, elements.size()));
   
     }
 
@@ -970,6 +1008,13 @@ public:
     TemplateDecl* declaration = subR.find("declaration").readTemplateDeclRef();
     
     return TemplateName(declaration);
+  
+    }
+
+    case TemplateName::UsingTemplate: {
+    UsingShadowDecl* foundDecl = subR.find("foundDecl").readUsingShadowDeclRef();
+    
+    return TemplateName(foundDecl);
   
     }
 
@@ -998,17 +1043,17 @@ public:
     case TemplateName::QualifiedTemplate: {
     NestedNameSpecifier * qualifier = subR.find("qualifier").readNestedNameSpecifier();
     bool hasTemplateKeyword = subR.find("hasTemplateKeyword").readBool();
-    TemplateDecl* declaration = subR.find("declaration").readTemplateDeclRef();
+    TemplateName underlyingTemplateName = subR.find("underlyingTemplateName").readTemplateName();
     
     return ctx.getQualifiedTemplateName(qualifier, hasTemplateKeyword,
-                                        declaration);
+                                        underlyingTemplateName);
   
     }
 
     case TemplateName::DependentTemplate: {
     NestedNameSpecifier * qualifier = subR.find("qualifier").readNestedNameSpecifier();
-    llvm::Optional<IdentifierInfo*> identifier = subR.find("identifier").template readOptional<IdentifierInfo*>();
-    llvm::Optional<OverloadedOperatorKind> operatorKind;
+    std::optional<IdentifierInfo*> identifier = subR.find("identifier").template readOptional<IdentifierInfo*>();
+    std::optional<OverloadedOperatorKind> operatorKind;
     if ( !identifier ) {
       operatorKind.emplace(subR.find("operatorKind").readOverloadedOperatorKind());
     }
@@ -1022,18 +1067,22 @@ public:
     }
 
     case TemplateName::SubstTemplateTemplateParm: {
-    TemplateTemplateParmDecl* parameter = subR.find("parameter").readTemplateTemplateParmDeclRef();
     TemplateName replacement = subR.find("replacement").readTemplateName();
+    Decl* associatedDecl = subR.find("associatedDecl").readDeclRef();
+    uint32_t index = subR.find("index").readUInt32();
+    std::optional<uint32_t> packIndex = subR.find("packIndex").template readOptional<uint32_t>();
     
-    return ctx.getSubstTemplateTemplateParm(parameter, replacement);
+    return ctx.getSubstTemplateTemplateParm(replacement, associatedDecl, index, packIndex);
   
     }
 
     case TemplateName::SubstTemplateTemplateParmPack: {
-    TemplateTemplateParmDecl* parameterPack = subR.find("parameterPack").readTemplateTemplateParmDeclRef();
     TemplateArgument argumentPack = subR.find("argumentPack").readTemplateArgument();
+    Decl* associatedDecl = subR.find("associatedDecl").readDeclRef();
+    uint32_t index = subR.find("index").readUInt32();
+    bool final = subR.find("final").readBool();
     
-    return ctx.getSubstTemplateTemplateParmPack(parameterPack, argumentPack);
+    return ctx.getSubstTemplateTemplateParmPack(argumentPack, associatedDecl, index, final);
   
     }
 
@@ -1049,8 +1098,14 @@ public:
   TemplateTypeParmDecl* readTemplateTypeParmDeclRef() {
     return cast_or_null<TemplateTypeParmDecl>(asImpl().readDeclRef());
   }
+  TypeOfKind readTypeOfKind() {
+    return asImpl().template readEnum<TypeOfKind>();
+  }
   UnaryTransformType::UTTKind readUnaryTypeTransformKind() {
     return asImpl().template readEnum<UnaryTransformType::UTTKind>();
+  }
+  UsingShadowDecl* readUsingShadowDeclRef() {
+    return cast_or_null<UsingShadowDecl>(asImpl().readDeclRef());
   }
   ValueDecl* readValueDeclRef() {
     return cast_or_null<ValueDecl>(asImpl().readDeclRef());

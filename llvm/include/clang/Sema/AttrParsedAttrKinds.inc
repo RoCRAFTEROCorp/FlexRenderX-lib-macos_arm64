@@ -64,7 +64,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_Weak;	 // "weak"
     }
     break;
-  case 5:	 // 6 strings to match.
+  case 5:	 // 8 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 1 string to match.
@@ -84,6 +84,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_Const;	 // "const"
       }
       break;
+    case 'e':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "rror", 4) != 0)
+        break;
+      return AttributeCommonInfo::AT_Error;	 // "error"
+    case 'g':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "uard", 4) != 0)
+        break;
+      return AttributeCommonInfo::AT_CFGuard;	 // "guard"
     case 'i':	 // 1 string to match.
       if (memcmp(Name.data()+1, "func", 4) != 0)
         break;
@@ -103,7 +111,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 6:	 // 16 strings to match.
+  case 6:	 // 17 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 1 string to match.
@@ -166,6 +174,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_Pascal;	 // "pascal"
       }
       break;
+    case 'r':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "etain", 5) != 0)
+        break;
+      return AttributeCommonInfo::AT_Retain;	 // "retain"
     case 's':	 // 2 strings to match.
       switch (Name[1]) {
       default: break;
@@ -189,7 +201,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_Unused;	 // "unused"
     }
     break;
-  case 7:	 // 21 strings to match.
+  case 7:	 // 22 strings to match.
     switch (Name[0]) {
     default: break;
     case '_':	 // 1 string to match.
@@ -316,13 +328,22 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_StdCall;	 // "stdcall"
       }
       break;
-    case 'w':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "eakref", 6) != 0)
-        break;
-      return AttributeCommonInfo::AT_WeakRef;	 // "weakref"
+    case 'w':	 // 2 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case 'a':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "rning", 5) != 0)
+          break;
+        return AttributeCommonInfo::AT_Error;	 // "warning"
+      case 'e':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "akref", 5) != 0)
+          break;
+        return AttributeCommonInfo::AT_WeakRef;	 // "weakref"
+      }
+      break;
     }
     break;
-  case 8:	 // 16 strings to match.
+  case 8:	 // 17 strings to match.
     switch (Name[0]) {
     default: break;
     case 'N':	 // 1 string to match.
@@ -369,6 +390,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "ockable", 7) != 0)
         break;
       return AttributeCommonInfo::AT_Lockable;	 // "lockable"
+    case 'm':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "usttail", 7) != 0)
+        break;
+      return AttributeCommonInfo::AT_MustTail;	 // "musttail"
     case 'n':	 // 5 strings to match.
       if (Name[1] != 'o')
         break;
@@ -415,7 +440,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_ThisCall;	 // "thiscall"
     }
     break;
-  case 9:	 // 13 strings to match.
+  case 9:	 // 14 strings to match.
     switch (Name[0]) {
     default: break;
     case 'd':	 // 2 strings to match.
@@ -466,6 +491,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_MSStruct;	 // "ms_struct"
       }
       break;
+    case 'n':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "ouwtable", 8) != 0)
+        break;
+      return AttributeCommonInfo::AT_NoUwtable;	 // "nouwtable"
     case 's':	 // 2 strings to match.
       switch (Name[1]) {
       default: break;
@@ -628,7 +657,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 11:	 // 27 strings to match.
+  case 11:	 // 28 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 2 strings to match.
@@ -692,10 +721,21 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "mport_name", 10) != 0)
         break;
       return AttributeCommonInfo::AT_WebAssemblyImportName;	 // "import_name"
-    case 'm':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "atrix_type", 10) != 0)
+    case 'm':	 // 2 strings to match.
+      if (Name[1] != 'a')
         break;
-      return AttributeCommonInfo::AT_MatrixType;	 // "matrix_type"
+      switch (Name[2]) {
+      default: break;
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+3, "rix_type", 8) != 0)
+          break;
+        return AttributeCommonInfo::AT_MatrixType;	 // "matrix_type"
+      case 'y':	 // 1 string to match.
+        if (memcmp(Name.data()+3, "be_undef", 8) != 0)
+          break;
+        return AttributeCommonInfo::AT_MaybeUndef;	 // "maybe_undef"
+      }
+      break;
     case 'n':	 // 4 strings to match.
       switch (Name[1]) {
       default: break;
@@ -797,13 +837,28 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 12:	 // 8 strings to match.
+  case 12:	 // 11 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 1 string to match.
       if (memcmp(Name.data()+1, "vailability", 11) != 0)
         break;
       return AttributeCommonInfo::AT_Availability;	 // "availability"
+    case 'b':	 // 2 strings to match.
+      if (memcmp(Name.data()+1, "tf_", 3) != 0)
+        break;
+      switch (Name[4]) {
+      default: break;
+      case 'd':	 // 1 string to match.
+        if (memcmp(Name.data()+5, "ecl_tag", 7) != 0)
+          break;
+        return AttributeCommonInfo::AT_BTFDeclTag;	 // "btf_decl_tag"
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+5, "ype_tag", 7) != 0)
+          break;
+        return AttributeCommonInfo::AT_BTFTypeTag;	 // "btf_type_tag"
+      }
+      break;
     case 'c':	 // 2 strings to match.
       if (memcmp(Name.data()+1, "pu_", 3) != 0)
         break;
@@ -819,6 +874,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_CPUSpecific;	 // "cpu_specific"
       }
       break;
+    case 'n':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "vptx_kernel", 11) != 0)
+        break;
+      return AttributeCommonInfo::AT_NVPTXKernel;	 // "nvptx_kernel"
     case 'o':	 // 3 strings to match.
       switch (Name[1]) {
       default: break;
@@ -846,10 +905,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_SwiftBridge;	 // "swift_bridge"
     }
     break;
-  case 13:	 // 21 strings to match.
+  case 13:	 // 23 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'a':	 // 2 strings to match.
+    case 'a':	 // 3 strings to match.
       switch (Name[1]) {
       default: break;
       case 'd':	 // 1 string to match.
@@ -860,6 +919,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+2, "ways_inline", 11) != 0)
           break;
         return AttributeCommonInfo::AT_AlwaysInline;	 // "always_inline"
+      case 'm':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "dgpu_kernel", 11) != 0)
+          break;
+        return AttributeCommonInfo::AT_AMDGPUKernelCall;	 // "amdgpu_kernel"
       }
       break;
     case 'c':	 // 1 string to match.
@@ -960,6 +1023,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         break;
       }
       break;
+    case 't':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "arget_clones", 12) != 0)
+        break;
+      return AttributeCommonInfo::AT_TargetClones;	 // "target_clones"
     case 'u':	 // 1 string to match.
       if (memcmp(Name.data()+1, "ninitialized", 12) != 0)
         break;
@@ -974,7 +1041,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_XRayLogArgs;	 // "xray_log_args"
     }
     break;
-  case 14:	 // 17 strings to match.
+  case 14:	 // 19 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 4 strings to match.
@@ -1077,18 +1144,35 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "elease_handle", 13) != 0)
         break;
       return AttributeCommonInfo::AT_ReleaseHandle;	 // "release_handle"
-    case 't':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "est_typestate", 13) != 0)
+    case 's':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "wiftasynccall", 13) != 0)
         break;
-      return AttributeCommonInfo::AT_TestTypestate;	 // "test_typestate"
-    }
-    break;
-  case 15:	 // 16 strings to match.
-    switch (Name[0]) {
-    default: break;
-    case 'a':	 // 3 strings to match.
+      return AttributeCommonInfo::AT_SwiftAsyncCall;	 // "swiftasynccall"
+    case 't':	 // 2 strings to match.
       switch (Name[1]) {
       default: break;
+      case 'a':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "rget_version", 12) != 0)
+          break;
+        return AttributeCommonInfo::AT_TargetVersion;	 // "target_version"
+      case 'e':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "st_typestate", 12) != 0)
+          break;
+        return AttributeCommonInfo::AT_TestTypestate;	 // "test_typestate"
+      }
+      break;
+    }
+    break;
+  case 15:	 // 19 strings to match.
+    switch (Name[0]) {
+    default: break;
+    case 'a':	 // 4 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case 'a':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "rch64_sve_pcs", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_AArch64SVEPcs;	 // "aarch64_sve_pcs"
       case 'c':	 // 1 string to match.
         if (memcmp(Name.data()+2, "quired_before", 13) != 0)
           break;
@@ -1114,6 +1198,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "xt_vector_type", 14) != 0)
         break;
       return AttributeCommonInfo::AT_ExtVectorType;	 // "ext_vector_type"
+    case 'f':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "unction_return", 14) != 0)
+        break;
+      return AttributeCommonInfo::AT_FunctionReturnThunks;	 // "function_return"
     case 'n':	 // 2 strings to match.
       switch (Name[1]) {
       default: break;
@@ -1182,13 +1270,22 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "ype_visibility", 14) != 0)
         break;
       return AttributeCommonInfo::AT_TypeVisibility;	 // "type_visibility"
-    case 'u':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "nlock_function", 14) != 0)
-        break;
-      return AttributeCommonInfo::AT_ReleaseCapability;	 // "unlock_function"
+    case 'u':	 // 2 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case 'n':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "lock_function", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_ReleaseCapability;	 // "unlock_function"
+      case 's':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ing_if_exists", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_UsingIfExists;	 // "using_if_exists"
+      }
+      break;
     }
     break;
-  case 16:	 // 9 strings to match.
+  case 16:	 // 11 strings to match.
     switch (Name[0]) {
     default: break;
     case 'e':	 // 1 string to match.
@@ -1224,17 +1321,35 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "ass_object_size", 15) != 0)
         break;
       return AttributeCommonInfo::AT_PassObjectSize;	 // "pass_object_size"
-    case 'r':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "eturn_typestate", 15) != 0)
-        break;
-      return AttributeCommonInfo::AT_ReturnTypestate;	 // "return_typestate"
-    case 's':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "wift_async_name", 15) != 0)
-        break;
-      return AttributeCommonInfo::AT_SwiftAsyncName;	 // "swift_async_name"
+    case 'r':	 // 2 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case 'a':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ndomize_layout", 14) != 0)
+          break;
+        return AttributeCommonInfo::AT_RandomizeLayout;	 // "randomize_layout"
+      case 'e':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "turn_typestate", 14) != 0)
+          break;
+        return AttributeCommonInfo::AT_ReturnTypestate;	 // "return_typestate"
+      }
+      break;
+    case 's':	 // 2 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "andalone_debug", 14) != 0)
+          break;
+        return AttributeCommonInfo::AT_StandaloneDebug;	 // "standalone_debug"
+      case 'w':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ift_async_name", 14) != 0)
+          break;
+        return AttributeCommonInfo::AT_SwiftAsyncName;	 // "swift_async_name"
+      }
+      break;
     }
     break;
-  case 17:	 // 6 strings to match.
+  case 17:	 // 7 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 2 strings to match.
@@ -1263,17 +1378,26 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_Ownership;	 // "ownership_returns"
       }
       break;
-    case 's':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "hared_capability", 16) != 0)
-        break;
-      return AttributeCommonInfo::AT_Capability;	 // "shared_capability"
+    case 's':	 // 2 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case 'h':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ared_capability", 15) != 0)
+          break;
+        return AttributeCommonInfo::AT_Capability;	 // "shared_capability"
+      case 'w':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ift_async_error", 15) != 0)
+          break;
+        return AttributeCommonInfo::AT_SwiftAsyncError;	 // "swift_async_error"
+      }
+      break;
     case 't':	 // 1 string to match.
       if (memcmp(Name.data()+1, "ransparent_union", 16) != 0)
         break;
       return AttributeCommonInfo::AT_TransparentUnion;	 // "transparent_union"
     }
     break;
-  case 18:	 // 19 strings to match.
+  case 18:	 // 20 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 3 strings to match.
@@ -1378,19 +1502,28 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "elease_capability", 17) != 0)
         break;
       return AttributeCommonInfo::AT_ReleaseCapability;	 // "release_capability"
-    case 's':	 // 2 strings to match.
-      if (memcmp(Name.data()+1, "wift_", 5) != 0)
-        break;
-      switch (Name[6]) {
+    case 's':	 // 3 strings to match.
+      switch (Name[1]) {
       default: break;
-      case 'e':	 // 1 string to match.
-        if (memcmp(Name.data()+7, "rror_result", 11) != 0)
+      case 'w':	 // 2 strings to match.
+        if (memcmp(Name.data()+2, "ift_", 4) != 0)
           break;
-        return AttributeCommonInfo::AT_SwiftErrorResult;	 // "swift_error_result"
-      case 'o':	 // 1 string to match.
-        if (memcmp(Name.data()+7, "bjc_members", 11) != 0)
+        switch (Name[6]) {
+        default: break;
+        case 'e':	 // 1 string to match.
+          if (memcmp(Name.data()+7, "rror_result", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_SwiftErrorResult;	 // "swift_error_result"
+        case 'o':	 // 1 string to match.
+          if (memcmp(Name.data()+7, "bjc_members", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_SwiftObjCMembers;	 // "swift_objc_members"
+        }
+        break;
+      case 'y':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "cl_special_class", 16) != 0)
           break;
-        return AttributeCommonInfo::AT_SwiftObjCMembers;	 // "swift_objc_members"
+        return AttributeCommonInfo::AT_SYCLSpecialClass;	 // "sycl_special_class"
       }
       break;
     case 'w':	 // 1 string to match.
@@ -1399,7 +1532,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_WarnUnusedResult;	 // "warn_unused_result"
     }
     break;
-  case 19:	 // 14 strings to match.
+  case 19:	 // 20 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 2 strings to match.
@@ -1415,7 +1548,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_ArmSveVectorBits;	 // "arm_sve_vector_bits"
       }
       break;
-    case 'c':	 // 4 strings to match.
+    case 'c':	 // 5 strings to match.
       switch (Name[1]) {
       default: break;
       case 'f':	 // 3 strings to match.
@@ -1437,19 +1570,38 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_CFUnknownTransfer;	 // "cf_unknown_transfer"
         }
         break;
+      case 'l':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ang_builtin_alias", 17) != 0)
+          break;
+        return AttributeCommonInfo::AT_BuiltinAlias;	 // "clang_builtin_alias"
       case 'm':	 // 1 string to match.
         if (memcmp(Name.data()+2, "se_nonsecure_call", 17) != 0)
           break;
         return AttributeCommonInfo::AT_CmseNSCall;	 // "cmse_nonsecure_call"
       }
       break;
-    case 'n':	 // 2 strings to match.
+    case 'd':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "iagnose_as_builtin", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_DiagnoseAsBuiltin;	 // "diagnose_as_builtin"
+    case 'n':	 // 3 strings to match.
       switch (Name[1]) {
       default: break;
-      case 'o':	 // 1 string to match.
-        if (memcmp(Name.data()+2, "_sanitize_address", 17) != 0)
+      case 'o':	 // 2 strings to match.
+        if (Name[2] != '_')
           break;
-        return AttributeCommonInfo::AT_NoSanitizeSpecific;	 // "no_sanitize_address"
+        switch (Name[3]) {
+        default: break;
+        case 'r':	 // 1 string to match.
+          if (memcmp(Name.data()+4, "andomize_layout", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoRandomizeLayout;	 // "no_randomize_layout"
+        case 's':	 // 1 string to match.
+          if (memcmp(Name.data()+4, "anitize_address", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoSanitizeSpecific;	 // "no_sanitize_address"
+        }
+        break;
       case 's':	 // 1 string to match.
         if (memcmp(Name.data()+2, "_returns_retained", 17) != 0)
           break;
@@ -1499,6 +1651,18 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "equires_capability", 18) != 0)
         break;
       return AttributeCommonInfo::AT_RequiresCapability;	 // "requires_capability"
+    case 's':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "wift_async_context", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_SwiftAsyncContext;	 // "swift_async_context"
+    case 'u':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "nsafe_buffer_usage", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_UnsafeBufferUsage;	 // "unsafe_buffer_usage"
+    case 'z':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "ero_call_used_regs", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_ZeroCallUsedRegs;	 // "zero_call_used_regs"
     }
     break;
   case 20:	 // 8 strings to match.
@@ -1543,7 +1707,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_WorkGroupSizeHint;	 // "work_group_size_hint"
     }
     break;
-  case 21:	 // 10 strings to match.
+  case 21:	 // 11 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 1 string to match.
@@ -1571,6 +1735,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_BPFPreserveAccessIndex;	 // "preserve_access_index"
       }
       break;
+    case 'r':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "iscv_rvv_vector_bits", 20) != 0)
+        break;
+      return AttributeCommonInfo::AT_RISCVRVVVectorBits;	 // "riscv_rvv_vector_bits"
     case 's':	 // 3 strings to match.
       switch (Name[1]) {
       default: break;
@@ -1790,7 +1958,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_SpeculativeLoadHardening;	 // "speculative_load_hardening"
     }
     break;
-  case 27:	 // 6 strings to match.
+  case 27:	 // 7 strings to match.
     switch (Name[0]) {
     default: break;
     case 'a':	 // 1 string to match.
@@ -1812,6 +1980,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_CUDADeviceBuiltinTextureType;	 // "device_builtin_texture_type"
       }
       break;
+    case 'e':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "nforce_read_only_placement", 26) != 0)
+        break;
+      return AttributeCommonInfo::AT_ReadOnlyPlacement;	 // "enforce_read_only_placement"
     case 'o':	 // 3 strings to match.
       switch (Name[1]) {
       default: break;
@@ -1855,6 +2027,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_TryAcquireCapability;	 // "try_acquire_shared_capability"
     }
     break;
+  case 30:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "no_profile_instrument_function", 30) != 0)
+      break;
+    return AttributeCommonInfo::AT_NoProfileFunction;	 // "no_profile_instrument_function"
   case 31:	 // 2 strings to match.
     switch (Name[0]) {
     default: break;
@@ -1868,6 +2044,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_ConstInit;	 // "require_constant_initialization"
     }
     break;
+  case 33:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "disable_sanitizer_instrumentation", 33) != 0)
+      break;
+    return AttributeCommonInfo::AT_DisableSanitizerInstrumentation;	 // "disable_sanitizer_instrumentation"
   case 34:	 // 1 string to match.
     if (memcmp(Name.data()+0, "objc_requires_property_definitions", 34) != 0)
       break;
@@ -1889,6 +2069,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_ArcWeakrefUnavailable;	 // "objc_arc_weak_reference_unavailable"
     }
     break;
+  case 37:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "available_only_in_default_eval_method", 37) != 0)
+      break;
+    return AttributeCommonInfo::AT_AvailableOnlyInDefaultEvalMethod;	 // "available_only_in_default_eval_method"
   case 46:	 // 1 string to match.
     if (memcmp(Name.data()+0, "objc_protocol_requires_explicit_implementation", 46) != 0)
       break;
@@ -2037,7 +2221,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_Deprecated;	 // "deprecated"
     }
     break;
-  case 11:	 // 2 strings to match.
+  case 11:	 // 3 strings to match.
     switch (Name[0]) {
     default: break;
     case '_':	 // 1 string to match.
@@ -2048,6 +2232,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+1, "mpty_bases", 10) != 0)
         break;
       return AttributeCommonInfo::AT_EmptyBases;	 // "empty_bases"
+    case 's':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "afebuffers", 10) != 0)
+        break;
+      return AttributeCommonInfo::AT_NoStackProtector;	 // "safebuffers"
     }
     break;
   case 12:	 // 3 strings to match.
@@ -2078,6 +2266,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
     if (memcmp(Name.data()+0, "layout_version", 14) != 0)
       break;
     return AttributeCommonInfo::AT_LayoutVersion;	 // "layout_version"
+  case 15:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "strict_gs_check", 15) != 0)
+      break;
+    return AttributeCommonInfo::AT_StrictGuardStackCheck;	 // "strict_gs_check"
   case 17:	 // 1 string to match.
     if (memcmp(Name.data()+0, "__launch_bounds__", 17) != 0)
       break;
@@ -2120,6 +2312,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
     if (memcmp(Name.data()+0, "uuid", 4) != 0)
       break;
     return AttributeCommonInfo::AT_Uuid;	 // "uuid"
+  case 6:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "shader", 6) != 0)
+      break;
+    return AttributeCommonInfo::AT_HLSLShader;	 // "shader"
+  case 10:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "numthreads", 10) != 0)
+      break;
+    return AttributeCommonInfo::AT_HLSLNumThreads;	 // "numthreads"
   }
   } else if (AttributeCommonInfo::AS_CXX11 == Syntax) {
   switch (Name.size()) {
@@ -2204,17 +2404,17 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_WarnUnusedResult;	 // "nodiscard"
     }
     break;
-  case 10:	 // 7 strings to match.
+  case 10:	 // 8 strings to match.
     switch (Name[0]) {
     default: break;
     case 'd':	 // 1 string to match.
       if (memcmp(Name.data()+1, "eprecated", 9) != 0)
         break;
       return AttributeCommonInfo::AT_Deprecated;	 // "deprecated"
-    case 'g':	 // 6 strings to match.
+    case 'g':	 // 7 strings to match.
       switch (Name[1]) {
       default: break;
-      case 'n':	 // 5 strings to match.
+      case 'n':	 // 6 strings to match.
         if (memcmp(Name.data()+2, "u::", 3) != 0)
           break;
         switch (Name[5]) {
@@ -2236,6 +2436,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
             return AttributeCommonInfo::AT_Const;	 // "gnu::const"
           }
           break;
+        case 'e':	 // 1 string to match.
+          if (memcmp(Name.data()+6, "rror", 4) != 0)
+            break;
+          return AttributeCommonInfo::AT_Error;	 // "gnu::error"
         case 'i':	 // 1 string to match.
           if (memcmp(Name.data()+6, "func", 4) != 0)
             break;
@@ -2254,14 +2458,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 11:	 // 10 strings to match.
+  case 11:	 // 11 strings to match.
     switch (Name[0]) {
     default: break;
     case 'f':	 // 1 string to match.
       if (memcmp(Name.data()+1, "allthrough", 10) != 0)
         break;
       return AttributeCommonInfo::AT_FallThrough;	 // "fallthrough"
-    case 'g':	 // 9 strings to match.
+    case 'g':	 // 10 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -2295,6 +2499,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+6, "acked", 5) != 0)
           break;
         return AttributeCommonInfo::AT_Packed;	 // "gnu::packed"
+      case 'r':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "etain", 5) != 0)
+          break;
+        return AttributeCommonInfo::AT_Retain;	 // "gnu::retain"
       case 's':	 // 1 string to match.
         if (memcmp(Name.data()+6, "ignal", 5) != 0)
           break;
@@ -2311,13 +2519,17 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 12:	 // 15 strings to match.
+  case 12:	 // 17 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'g':	 // 14 strings to match.
+    case 'c':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "lang::guard", 11) != 0)
+        break;
+      return AttributeCommonInfo::AT_CFGuard;	 // "clang::guard"
+    case 'g':	 // 15 strings to match.
       switch (Name[1]) {
       default: break;
-      case 'n':	 // 13 strings to match.
+      case 'n':	 // 14 strings to match.
         if (memcmp(Name.data()+2, "u::", 3) != 0)
           break;
         switch (Name[5]) {
@@ -2394,10 +2606,19 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
             return AttributeCommonInfo::AT_StdCall;	 // "gnu::stdcall"
           }
           break;
-        case 'w':	 // 1 string to match.
-          if (memcmp(Name.data()+6, "eakref", 6) != 0)
-            break;
-          return AttributeCommonInfo::AT_WeakRef;	 // "gnu::weakref"
+        case 'w':	 // 2 strings to match.
+          switch (Name[6]) {
+          default: break;
+          case 'a':	 // 1 string to match.
+            if (memcmp(Name.data()+7, "rning", 5) != 0)
+              break;
+            return AttributeCommonInfo::AT_Error;	 // "gnu::warning"
+          case 'e':	 // 1 string to match.
+            if (memcmp(Name.data()+7, "akref", 5) != 0)
+              break;
+            return AttributeCommonInfo::AT_WeakRef;	 // "gnu::weakref"
+          }
+          break;
         }
         break;
       case 's':	 // 1 string to match.
@@ -2595,10 +2816,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 15:	 // 15 strings to match.
+  case 15:	 // 17 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 6 strings to match.
+    case 'c':	 // 8 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -2630,10 +2851,25 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_IBOutlet;	 // "clang::iboutlet"
         }
         break;
-      case 'n':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "oescape", 7) != 0)
+      case 'm':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "usttail", 7) != 0)
           break;
-        return AttributeCommonInfo::AT_NoEscape;	 // "clang::noescape"
+        return AttributeCommonInfo::AT_MustTail;	 // "clang::musttail"
+      case 'n':	 // 2 strings to match.
+        if (Name[8] != 'o')
+          break;
+        switch (Name[9]) {
+        default: break;
+        case 'e':	 // 1 string to match.
+          if (memcmp(Name.data()+10, "scape", 5) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoEscape;	 // "clang::noescape"
+        case 'i':	 // 1 string to match.
+          if (memcmp(Name.data()+10, "nline", 5) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoInline;	 // "clang::noinline"
+        }
+        break;
       }
       break;
     case 'g':	 // 9 strings to match.
@@ -2693,10 +2929,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 16:	 // 9 strings to match.
+  case 16:	 // 10 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 3 strings to match.
+    case 'c':	 // 4 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -2705,6 +2941,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "lag_enum", 8) != 0)
           break;
         return AttributeCommonInfo::AT_FlagEnum;	 // "clang::flag_enum"
+      case 'n':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "ouwtable", 8) != 0)
+          break;
+        return AttributeCommonInfo::AT_NoUwtable;	 // "clang::nouwtable"
       case 's':	 // 1 string to match.
         if (memcmp(Name.data()+8, "wiftcall", 8) != 0)
           break;
@@ -2811,17 +3051,17 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_NoUniqueAddress;	 // "no_unique_address"
     }
     break;
-  case 18:	 // 23 strings to match.
+  case 18:	 // 25 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 20 strings to match.
+    case 'c':	 // 21 strings to match.
       switch (Name[1]) {
       default: break;
       case 'a':	 // 1 string to match.
         if (memcmp(Name.data()+2, "rries_dependency", 16) != 0)
           break;
         return AttributeCommonInfo::AT_CarriesDependency;	 // "carries_dependency"
-      case 'l':	 // 19 strings to match.
+      case 'l':	 // 20 strings to match.
         if (memcmp(Name.data()+2, "ang::", 5) != 0)
           break;
         switch (Name[7]) {
@@ -2864,10 +3104,21 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           if (memcmp(Name.data()+8, "mport_name", 10) != 0)
             break;
           return AttributeCommonInfo::AT_WebAssemblyImportName;	 // "clang::import_name"
-        case 'm':	 // 1 string to match.
-          if (memcmp(Name.data()+8, "atrix_type", 10) != 0)
+        case 'm':	 // 2 strings to match.
+          if (Name[8] != 'a')
             break;
-          return AttributeCommonInfo::AT_MatrixType;	 // "clang::matrix_type"
+          switch (Name[9]) {
+          default: break;
+          case 't':	 // 1 string to match.
+            if (memcmp(Name.data()+10, "rix_type", 8) != 0)
+              break;
+            return AttributeCommonInfo::AT_MatrixType;	 // "clang::matrix_type"
+          case 'y':	 // 1 string to match.
+            if (memcmp(Name.data()+10, "be_undef", 8) != 0)
+              break;
+            return AttributeCommonInfo::AT_MaybeUndef;	 // "clang::maybe_undef"
+          }
+          break;
         case 'n':	 // 3 strings to match.
           switch (Name[8]) {
           default: break;
@@ -2943,7 +3194,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         break;
       }
       break;
-    case 'g':	 // 3 strings to match.
+    case 'g':	 // 4 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -2960,14 +3211,18 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+6, "eturns_twice", 12) != 0)
           break;
         return AttributeCommonInfo::AT_ReturnsTwice;	 // "gnu::returns_twice"
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "arget_clones", 12) != 0)
+          break;
+        return AttributeCommonInfo::AT_TargetClones;	 // "gnu::target_clones"
       }
       break;
     }
     break;
-  case 19:	 // 9 strings to match.
+  case 19:	 // 13 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 7 strings to match.
+    case 'c':	 // 10 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -2976,6 +3231,21 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "vailability", 11) != 0)
           break;
         return AttributeCommonInfo::AT_Availability;	 // "clang::availability"
+      case 'b':	 // 2 strings to match.
+        if (memcmp(Name.data()+8, "tf_", 3) != 0)
+          break;
+        switch (Name[11]) {
+        default: break;
+        case 'd':	 // 1 string to match.
+          if (memcmp(Name.data()+12, "ecl_tag", 7) != 0)
+            break;
+          return AttributeCommonInfo::AT_BTFDeclTag;	 // "clang::btf_decl_tag"
+        case 't':	 // 1 string to match.
+          if (memcmp(Name.data()+12, "ype_tag", 7) != 0)
+            break;
+          return AttributeCommonInfo::AT_BTFTypeTag;	 // "clang::btf_type_tag"
+        }
+        break;
       case 'c':	 // 2 strings to match.
         if (memcmp(Name.data()+8, "pu_", 3) != 0)
           break;
@@ -2991,6 +3261,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_CPUSpecific;	 // "clang::cpu_specific"
         }
         break;
+      case 'n':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "vptx_kernel", 11) != 0)
+          break;
+        return AttributeCommonInfo::AT_NVPTXKernel;	 // "clang::nvptx_kernel"
       case 'o':	 // 3 strings to match.
         switch (Name[8]) {
         default: break;
@@ -3014,7 +3288,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_PreserveAll;	 // "clang::preserve_all"
       }
       break;
-    case 'g':	 // 2 strings to match.
+    case 'g':	 // 3 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -3027,22 +3301,47 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+6, "o_split_stack", 13) != 0)
           break;
         return AttributeCommonInfo::AT_NoSplitStack;	 // "gnu::no_split_stack"
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "arget_version", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_TargetVersion;	 // "gnu::target_version"
       }
       break;
     }
     break;
-  case 20:	 // 12 strings to match.
+  case 20:	 // 17 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 11 strings to match.
+    case 'c':	 // 15 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
       default: break;
-      case 'a':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "ddress_space", 12) != 0)
+      case 'a':	 // 4 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'd':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "dress_space", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AddressSpace;	 // "clang::address_space"
+        case 'l':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "ways_inline", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AlwaysInline;	 // "clang::always_inline"
+        case 'm':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "dgpu_kernel", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AMDGPUKernelCall;	 // "clang::amdgpu_kernel"
+        case 'n':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "notate_type", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AnnotateType;	 // "clang::annotate_type"
+        }
+        break;
+      case 'b':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "uiltin_alias", 12) != 0)
           break;
-        return AttributeCommonInfo::AT_AddressSpace;	 // "clang::address_space"
+        return AttributeCommonInfo::AT_BuiltinAlias;	 // "clang::builtin_alias"
       case 'c':	 // 1 string to match.
         if (memcmp(Name.data()+8, "allable_when", 12) != 0)
           break;
@@ -3090,93 +3389,24 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_XRayLogArgs;	 // "clang::xray_log_args"
       }
       break;
-    case 'g':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "nu::returns_nonnull", 19) != 0)
+    case 'g':	 // 2 strings to match.
+      if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
-      return AttributeCommonInfo::AT_ReturnsNonNull;	 // "gnu::returns_nonnull"
-    }
-    break;
-  case 21:	 // 11 strings to match.
-    if (memcmp(Name.data()+0, "clang::", 7) != 0)
-      break;
-    switch (Name[7]) {
-    default: break;
-    case 'a':	 // 2 strings to match.
-      switch (Name[8]) {
+      switch (Name[5]) {
       default: break;
-      case 'c':	 // 1 string to match.
-        if (memcmp(Name.data()+9, "quire_handle", 12) != 0)
+      case 'f':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "unction_return", 14) != 0)
           break;
-        return AttributeCommonInfo::AT_AcquireHandle;	 // "clang::acquire_handle"
-      case 'l':	 // 1 string to match.
-        if (memcmp(Name.data()+9, "ways_destroy", 12) != 0)
-          break;
-        return AttributeCommonInfo::AT_AlwaysDestroy;	 // "clang::always_destroy"
-      }
-      break;
-    case 'i':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "ntel_ocl_bicc", 13) != 0)
-        break;
-      return AttributeCommonInfo::AT_IntelOclBicc;	 // "clang::intel_ocl_bicc"
-    case 'o':	 // 4 strings to match.
-      switch (Name[8]) {
-      default: break;
-      case 'b':	 // 2 strings to match.
-        if (memcmp(Name.data()+9, "jc_", 3) != 0)
-          break;
-        switch (Name[12]) {
-        default: break;
-        case 'e':	 // 1 string to match.
-          if (memcmp(Name.data()+13, "xception", 8) != 0)
-            break;
-          return AttributeCommonInfo::AT_ObjCException;	 // "clang::objc_exception"
-        case 'o':	 // 1 string to match.
-          if (memcmp(Name.data()+13, "wnership", 8) != 0)
-            break;
-          return AttributeCommonInfo::AT_ObjCOwnership;	 // "clang::objc_ownership"
-        }
-        break;
-      case 'p':	 // 2 strings to match.
-        if (memcmp(Name.data()+9, "encl_", 5) != 0)
-          break;
-        switch (Name[14]) {
-        default: break;
-        case 'g':	 // 1 string to match.
-          if (memcmp(Name.data()+15, "eneric", 6) != 0)
-            break;
-          return AttributeCommonInfo::AT_OpenCLGenericAddressSpace;	 // "clang::opencl_generic"
-        case 'p':	 // 1 string to match.
-          if (memcmp(Name.data()+15, "rivate", 6) != 0)
-            break;
-          return AttributeCommonInfo::AT_OpenCLPrivateAddressSpace;	 // "clang::opencl_private"
-        }
-        break;
-      }
-      break;
-    case 'p':	 // 2 strings to match.
-      switch (Name[8]) {
-      default: break;
+        return AttributeCommonInfo::AT_FunctionReturnThunks;	 // "gnu::function_return"
       case 'r':	 // 1 string to match.
-        if (memcmp(Name.data()+9, "eferred_name", 12) != 0)
+        if (memcmp(Name.data()+6, "eturns_nonnull", 14) != 0)
           break;
-        return AttributeCommonInfo::AT_PreferredName;	 // "clang::preferred_name"
-      case 't':	 // 1 string to match.
-        if (memcmp(Name.data()+9, "_guarded_var", 12) != 0)
-          break;
-        return AttributeCommonInfo::AT_PtGuardedVar;	 // "clang::pt_guarded_var"
+        return AttributeCommonInfo::AT_ReturnsNonNull;	 // "gnu::returns_nonnull"
       }
       break;
-    case 'r':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "elease_handle", 13) != 0)
-        break;
-      return AttributeCommonInfo::AT_ReleaseHandle;	 // "clang::release_handle"
-    case 't':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "est_typestate", 13) != 0)
-        break;
-      return AttributeCommonInfo::AT_TestTypestate;	 // "clang::test_typestate"
     }
     break;
-  case 22:	 // 13 strings to match.
+  case 21:	 // 13 strings to match.
     switch (Name[0]) {
     default: break;
     case 'c':	 // 12 strings to match.
@@ -3185,18 +3415,120 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       switch (Name[7]) {
       default: break;
       case 'a':	 // 2 strings to match.
-        if (memcmp(Name.data()+8, "mdgpu_num_", 10) != 0)
-          break;
-        switch (Name[18]) {
+        switch (Name[8]) {
         default: break;
-        case 's':	 // 1 string to match.
-          if (memcmp(Name.data()+19, "gpr", 3) != 0)
+        case 'c':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "quire_handle", 12) != 0)
             break;
-          return AttributeCommonInfo::AT_AMDGPUNumSGPR;	 // "clang::amdgpu_num_sgpr"
-        case 'v':	 // 1 string to match.
-          if (memcmp(Name.data()+19, "gpr", 3) != 0)
+          return AttributeCommonInfo::AT_AcquireHandle;	 // "clang::acquire_handle"
+        case 'l':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "ways_destroy", 12) != 0)
             break;
-          return AttributeCommonInfo::AT_AMDGPUNumVGPR;	 // "clang::amdgpu_num_vgpr"
+          return AttributeCommonInfo::AT_AlwaysDestroy;	 // "clang::always_destroy"
+        }
+        break;
+      case 'i':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "ntel_ocl_bicc", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_IntelOclBicc;	 // "clang::intel_ocl_bicc"
+      case 'o':	 // 4 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'b':	 // 2 strings to match.
+          if (memcmp(Name.data()+9, "jc_", 3) != 0)
+            break;
+          switch (Name[12]) {
+          default: break;
+          case 'e':	 // 1 string to match.
+            if (memcmp(Name.data()+13, "xception", 8) != 0)
+              break;
+            return AttributeCommonInfo::AT_ObjCException;	 // "clang::objc_exception"
+          case 'o':	 // 1 string to match.
+            if (memcmp(Name.data()+13, "wnership", 8) != 0)
+              break;
+            return AttributeCommonInfo::AT_ObjCOwnership;	 // "clang::objc_ownership"
+          }
+          break;
+        case 'p':	 // 2 strings to match.
+          if (memcmp(Name.data()+9, "encl_", 5) != 0)
+            break;
+          switch (Name[14]) {
+          default: break;
+          case 'g':	 // 1 string to match.
+            if (memcmp(Name.data()+15, "eneric", 6) != 0)
+              break;
+            return AttributeCommonInfo::AT_OpenCLGenericAddressSpace;	 // "clang::opencl_generic"
+          case 'p':	 // 1 string to match.
+            if (memcmp(Name.data()+15, "rivate", 6) != 0)
+              break;
+            return AttributeCommonInfo::AT_OpenCLPrivateAddressSpace;	 // "clang::opencl_private"
+          }
+          break;
+        }
+        break;
+      case 'p':	 // 2 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'r':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "eferred_name", 12) != 0)
+            break;
+          return AttributeCommonInfo::AT_PreferredName;	 // "clang::preferred_name"
+        case 't':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "_guarded_var", 12) != 0)
+            break;
+          return AttributeCommonInfo::AT_PtGuardedVar;	 // "clang::pt_guarded_var"
+        }
+        break;
+      case 'r':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "elease_handle", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_ReleaseHandle;	 // "clang::release_handle"
+      case 's':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "wiftasynccall", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_SwiftAsyncCall;	 // "clang::swiftasynccall"
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "est_typestate", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_TestTypestate;	 // "clang::test_typestate"
+      }
+      break;
+    case 'g':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "nu::randomize_layout", 20) != 0)
+        break;
+      return AttributeCommonInfo::AT_RandomizeLayout;	 // "gnu::randomize_layout"
+    }
+    break;
+  case 22:	 // 15 strings to match.
+    switch (Name[0]) {
+    default: break;
+    case 'c':	 // 14 strings to match.
+      if (memcmp(Name.data()+1, "lang::", 6) != 0)
+        break;
+      switch (Name[7]) {
+      default: break;
+      case 'a':	 // 3 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'a':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "rch64_sve_pcs", 13) != 0)
+            break;
+          return AttributeCommonInfo::AT_AArch64SVEPcs;	 // "clang::aarch64_sve_pcs"
+        case 'm':	 // 2 strings to match.
+          if (memcmp(Name.data()+9, "dgpu_num_", 9) != 0)
+            break;
+          switch (Name[18]) {
+          default: break;
+          case 's':	 // 1 string to match.
+            if (memcmp(Name.data()+19, "gpr", 3) != 0)
+              break;
+            return AttributeCommonInfo::AT_AMDGPUNumSGPR;	 // "clang::amdgpu_num_sgpr"
+          case 'v':	 // 1 string to match.
+            if (memcmp(Name.data()+19, "gpr", 3) != 0)
+              break;
+            return AttributeCommonInfo::AT_AMDGPUNumVGPR;	 // "clang::amdgpu_num_vgpr"
+          }
+          break;
         }
         break;
       case 'n':	 // 1 string to match.
@@ -3254,10 +3586,19 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "ype_visibility", 14) != 0)
           break;
         return AttributeCommonInfo::AT_TypeVisibility;	 // "clang::type_visibility"
-      case 'u':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "nlock_function", 14) != 0)
-          break;
-        return AttributeCommonInfo::AT_ReleaseCapability;	 // "clang::unlock_function"
+      case 'u':	 // 2 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'n':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "lock_function", 13) != 0)
+            break;
+          return AttributeCommonInfo::AT_ReleaseCapability;	 // "clang::unlock_function"
+        case 's':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "ing_if_exists", 13) != 0)
+            break;
+          return AttributeCommonInfo::AT_UsingIfExists;	 // "clang::using_if_exists"
+        }
+        break;
       }
       break;
     case 'g':	 // 1 string to match.
@@ -3266,10 +3607,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_TransparentUnion;	 // "gnu::transparent_union"
     }
     break;
-  case 23:	 // 10 strings to match.
+  case 23:	 // 11 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 8 strings to match.
+    case 'c':	 // 9 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -3311,6 +3652,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "eturn_typestate", 15) != 0)
           break;
         return AttributeCommonInfo::AT_ReturnTypestate;	 // "clang::return_typestate"
+      case 's':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "tandalone_debug", 15) != 0)
+          break;
+        return AttributeCommonInfo::AT_StandaloneDebug;	 // "clang::standalone_debug"
       }
       break;
     case 'g':	 // 2 strings to match.
@@ -3330,10 +3675,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 24:	 // 5 strings to match.
+  case 24:	 // 8 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 4 strings to match.
+    case 'c':	 // 5 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -3355,19 +3700,50 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_Ownership;	 // "clang::ownership_returns"
         }
         break;
-      case 's':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "hared_capability", 16) != 0)
-          break;
-        return AttributeCommonInfo::AT_Capability;	 // "clang::shared_capability"
+      case 's':	 // 2 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'h':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "ared_capability", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_Capability;	 // "clang::shared_capability"
+        case 'w':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "ift_async_error", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_SwiftAsyncError;	 // "clang::swift_async_error"
+        }
+        break;
       }
       break;
-    case 'g':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "nu::no_sanitize_address", 23) != 0)
+    case 'g':	 // 3 strings to match.
+      if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
-      return AttributeCommonInfo::AT_NoSanitizeSpecific;	 // "gnu::no_sanitize_address"
+      switch (Name[5]) {
+      default: break;
+      case 'n':	 // 2 strings to match.
+        if (memcmp(Name.data()+6, "o_", 2) != 0)
+          break;
+        switch (Name[8]) {
+        default: break;
+        case 'r':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "andomize_layout", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoRandomizeLayout;	 // "gnu::no_randomize_layout"
+        case 's':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "anitize_address", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoSanitizeSpecific;	 // "gnu::no_sanitize_address"
+        }
+        break;
+      case 'z':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "ero_call_used_regs", 18) != 0)
+          break;
+        return AttributeCommonInfo::AT_ZeroCallUsedRegs;	 // "gnu::zero_call_used_regs"
+      }
+      break;
     }
     break;
-  case 25:	 // 14 strings to match.
+  case 25:	 // 15 strings to match.
     if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
     switch (Name[7]) {
@@ -3444,17 +3820,26 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+8, "elease_capability", 17) != 0)
         break;
       return AttributeCommonInfo::AT_ReleaseCapability;	 // "clang::release_capability"
-    case 's':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "wift_error_result", 17) != 0)
-        break;
-      return AttributeCommonInfo::AT_SwiftErrorResult;	 // "clang::swift_error_result"
+    case 's':	 // 2 strings to match.
+      switch (Name[8]) {
+      default: break;
+      case 'w':	 // 1 string to match.
+        if (memcmp(Name.data()+9, "ift_error_result", 16) != 0)
+          break;
+        return AttributeCommonInfo::AT_SwiftErrorResult;	 // "clang::swift_error_result"
+      case 'y':	 // 1 string to match.
+        if (memcmp(Name.data()+9, "cl_special_class", 16) != 0)
+          break;
+        return AttributeCommonInfo::AT_SYCLSpecialClass;	 // "clang::sycl_special_class"
+      }
+      break;
     case 'w':	 // 1 string to match.
       if (memcmp(Name.data()+8, "arn_unused_result", 17) != 0)
         break;
       return AttributeCommonInfo::AT_WarnUnusedResult;	 // "clang::warn_unused_result"
     }
     break;
-  case 26:	 // 11 strings to match.
+  case 26:	 // 14 strings to match.
     if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
     switch (Name[7]) {
@@ -3482,6 +3867,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_CFUnknownTransfer;	 // "clang::cf_unknown_transfer"
       }
       break;
+    case 'd':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "iagnose_as_builtin", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_DiagnoseAsBuiltin;	 // "clang::diagnose_as_builtin"
     case 'n':	 // 1 string to match.
       if (memcmp(Name.data()+8, "s_returns_retained", 18) != 0)
         break;
@@ -3529,6 +3918,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+8, "equires_capability", 18) != 0)
         break;
       return AttributeCommonInfo::AT_RequiresCapability;	 // "clang::requires_capability"
+    case 's':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "wift_async_context", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_SwiftAsyncContext;	 // "clang::swift_async_context"
+    case 'u':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "nsafe_buffer_usage", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_UnsafeBufferUsage;	 // "clang::unsafe_buffer_usage"
     }
     break;
   case 27:	 // 5 strings to match.
@@ -3798,7 +4195,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_SpeculativeLoadHardening;	 // "clang::speculative_load_hardening"
     }
     break;
-  case 34:	 // 4 strings to match.
+  case 34:	 // 5 strings to match.
     if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
     switch (Name[7]) {
@@ -3807,6 +4204,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       if (memcmp(Name.data()+8, "mdgpu_flat_work_group_size", 26) != 0)
         break;
       return AttributeCommonInfo::AT_AMDGPUFlatWorkGroupSize;	 // "clang::amdgpu_flat_work_group_size"
+    case 'e':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "nforce_read_only_placement", 26) != 0)
+        break;
+      return AttributeCommonInfo::AT_ReadOnlyPlacement;	 // "clang::enforce_read_only_placement"
     case 'o':	 // 3 strings to match.
       switch (Name[8]) {
       default: break;
@@ -3833,10 +4234,19 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 35:	 // 1 string to match.
-    if (memcmp(Name.data()+0, "clang::consumable_set_state_on_read", 35) != 0)
-      break;
-    return AttributeCommonInfo::AT_ConsumableSetOnRead;	 // "clang::consumable_set_state_on_read"
+  case 35:	 // 2 strings to match.
+    switch (Name[0]) {
+    default: break;
+    case 'c':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "lang::consumable_set_state_on_read", 34) != 0)
+        break;
+      return AttributeCommonInfo::AT_ConsumableSetOnRead;	 // "clang::consumable_set_state_on_read"
+    case 'g':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "nu::no_profile_instrument_function", 34) != 0)
+        break;
+      return AttributeCommonInfo::AT_NoProfileFunction;	 // "gnu::no_profile_instrument_function"
+    }
+    break;
   case 36:	 // 2 strings to match.
     if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
@@ -3867,6 +4277,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_ConstInit;	 // "clang::require_constant_initialization"
     }
     break;
+  case 40:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "clang::disable_sanitizer_instrumentation", 40) != 0)
+      break;
+    return AttributeCommonInfo::AT_DisableSanitizerInstrumentation;	 // "clang::disable_sanitizer_instrumentation"
   case 41:	 // 1 string to match.
     if (memcmp(Name.data()+0, "clang::objc_requires_property_definitions", 41) != 0)
       break;
@@ -3890,6 +4304,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_ArcWeakrefUnavailable;	 // "clang::objc_arc_weak_reference_unavailable"
     }
     break;
+  case 44:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "clang::available_only_in_default_eval_method", 44) != 0)
+      break;
+    return AttributeCommonInfo::AT_AvailableOnlyInDefaultEvalMethod;	 // "clang::available_only_in_default_eval_method"
   case 53:	 // 1 string to match.
     if (memcmp(Name.data()+0, "clang::objc_protocol_requires_explicit_implementation", 53) != 0)
       break;
@@ -3898,28 +4316,41 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
   } else if (AttributeCommonInfo::AS_C2x == Syntax) {
   switch (Name.size()) {
   default: break;
-  case 8:	 // 3 strings to match.
-    if (memcmp(Name.data()+0, "gnu::", 5) != 0)
-      break;
-    switch (Name[5]) {
-    default: break;
-    case 'f':	 // 1 string to match.
-      if (memcmp(Name.data()+6, "ar", 2) != 0)
-        break;
-      return AttributeCommonInfo::AT_MipsLongCall;	 // "gnu::far"
-    case 'h':	 // 1 string to match.
-      if (memcmp(Name.data()+6, "ot", 2) != 0)
-        break;
-      return AttributeCommonInfo::AT_Hot;	 // "gnu::hot"
-    case 'p':	 // 1 string to match.
-      if (memcmp(Name.data()+6, "cs", 2) != 0)
-        break;
-      return AttributeCommonInfo::AT_Pcs;	 // "gnu::pcs"
-    }
-    break;
-  case 9:	 // 8 strings to match.
+  case 8:	 // 4 strings to match.
     switch (Name[0]) {
     default: break;
+    case 'g':	 // 3 strings to match.
+      if (memcmp(Name.data()+1, "nu::", 4) != 0)
+        break;
+      switch (Name[5]) {
+      default: break;
+      case 'f':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "ar", 2) != 0)
+          break;
+        return AttributeCommonInfo::AT_MipsLongCall;	 // "gnu::far"
+      case 'h':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "ot", 2) != 0)
+          break;
+        return AttributeCommonInfo::AT_Hot;	 // "gnu::hot"
+      case 'p':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "cs", 2) != 0)
+          break;
+        return AttributeCommonInfo::AT_Pcs;	 // "gnu::pcs"
+      }
+      break;
+    case 'n':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "oreturn", 7) != 0)
+        break;
+      return AttributeCommonInfo::AT_CXX11NoReturn;	 // "noreturn"
+    }
+    break;
+  case 9:	 // 9 strings to match.
+    switch (Name[0]) {
+    default: break;
+    case '_':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "Noreturn", 8) != 0)
+        break;
+      return AttributeCommonInfo::AT_CXX11NoReturn;	 // "_Noreturn"
     case 'g':	 // 7 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
@@ -3961,14 +4392,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_WarnUnusedResult;	 // "nodiscard"
     }
     break;
-  case 10:	 // 6 strings to match.
+  case 10:	 // 7 strings to match.
     switch (Name[0]) {
     default: break;
     case 'd':	 // 1 string to match.
       if (memcmp(Name.data()+1, "eprecated", 9) != 0)
         break;
       return AttributeCommonInfo::AT_Deprecated;	 // "deprecated"
-    case 'g':	 // 5 strings to match.
+    case 'g':	 // 6 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -3990,6 +4421,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_Const;	 // "gnu::const"
         }
         break;
+      case 'e':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "rror", 4) != 0)
+          break;
+        return AttributeCommonInfo::AT_Error;	 // "gnu::error"
       case 'i':	 // 1 string to match.
         if (memcmp(Name.data()+6, "func", 4) != 0)
           break;
@@ -4002,14 +4437,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 11:	 // 10 strings to match.
+  case 11:	 // 11 strings to match.
     switch (Name[0]) {
     default: break;
     case 'f':	 // 1 string to match.
       if (memcmp(Name.data()+1, "allthrough", 10) != 0)
         break;
       return AttributeCommonInfo::AT_FallThrough;	 // "fallthrough"
-    case 'g':	 // 9 strings to match.
+    case 'g':	 // 10 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -4043,6 +4478,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+6, "acked", 5) != 0)
           break;
         return AttributeCommonInfo::AT_Packed;	 // "gnu::packed"
+      case 'r':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "etain", 5) != 0)
+          break;
+        return AttributeCommonInfo::AT_Retain;	 // "gnu::retain"
       case 's':	 // 1 string to match.
         if (memcmp(Name.data()+6, "ignal", 5) != 0)
           break;
@@ -4059,10 +4498,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 12:	 // 13 strings to match.
+  case 12:	 // 15 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'g':	 // 12 strings to match.
+    case 'c':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "lang::guard", 11) != 0)
+        break;
+      return AttributeCommonInfo::AT_CFGuard;	 // "clang::guard"
+    case 'g':	 // 13 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -4130,10 +4573,19 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_StdCall;	 // "gnu::stdcall"
         }
         break;
-      case 'w':	 // 1 string to match.
-        if (memcmp(Name.data()+6, "eakref", 6) != 0)
-          break;
-        return AttributeCommonInfo::AT_WeakRef;	 // "gnu::weakref"
+      case 'w':	 // 2 strings to match.
+        switch (Name[6]) {
+        default: break;
+        case 'a':	 // 1 string to match.
+          if (memcmp(Name.data()+7, "rning", 5) != 0)
+            break;
+          return AttributeCommonInfo::AT_Error;	 // "gnu::warning"
+        case 'e':	 // 1 string to match.
+          if (memcmp(Name.data()+7, "akref", 5) != 0)
+            break;
+          return AttributeCommonInfo::AT_WeakRef;	 // "gnu::weakref"
+        }
+        break;
       }
       break;
     case 'm':	 // 1 string to match.
@@ -4320,10 +4772,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 15:	 // 16 strings to match.
+  case 15:	 // 18 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 7 strings to match.
+    case 'c':	 // 9 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -4355,10 +4807,25 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_IBOutlet;	 // "clang::iboutlet"
         }
         break;
-      case 'n':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "oescape", 7) != 0)
+      case 'm':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "usttail", 7) != 0)
           break;
-        return AttributeCommonInfo::AT_NoEscape;	 // "clang::noescape"
+        return AttributeCommonInfo::AT_MustTail;	 // "clang::musttail"
+      case 'n':	 // 2 strings to match.
+        if (Name[8] != 'o')
+          break;
+        switch (Name[9]) {
+        default: break;
+        case 'e':	 // 1 string to match.
+          if (memcmp(Name.data()+10, "scape", 5) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoEscape;	 // "clang::noescape"
+        case 'i':	 // 1 string to match.
+          if (memcmp(Name.data()+10, "nline", 5) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoInline;	 // "clang::noinline"
+        }
+        break;
       case 'u':	 // 1 string to match.
         if (memcmp(Name.data()+8, "nlikely", 7) != 0)
           break;
@@ -4422,10 +4889,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 16:	 // 8 strings to match.
+  case 16:	 // 9 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 2 strings to match.
+    case 'c':	 // 3 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -4434,6 +4901,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "lag_enum", 8) != 0)
           break;
         return AttributeCommonInfo::AT_FlagEnum;	 // "clang::flag_enum"
+      case 'n':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "ouwtable", 8) != 0)
+          break;
+        return AttributeCommonInfo::AT_NoUwtable;	 // "clang::nouwtable"
       case 's':	 // 1 string to match.
         if (memcmp(Name.data()+8, "wiftcall", 8) != 0)
           break;
@@ -4496,10 +4967,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_VectorCall;	 // "clang::vectorcall"
     }
     break;
-  case 18:	 // 18 strings to match.
+  case 18:	 // 20 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 16 strings to match.
+    case 'c':	 // 17 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -4534,10 +5005,21 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "mport_name", 10) != 0)
           break;
         return AttributeCommonInfo::AT_WebAssemblyImportName;	 // "clang::import_name"
-      case 'm':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "atrix_type", 10) != 0)
+      case 'm':	 // 2 strings to match.
+        if (Name[8] != 'a')
           break;
-        return AttributeCommonInfo::AT_MatrixType;	 // "clang::matrix_type"
+        switch (Name[9]) {
+        default: break;
+        case 't':	 // 1 string to match.
+          if (memcmp(Name.data()+10, "rix_type", 8) != 0)
+            break;
+          return AttributeCommonInfo::AT_MatrixType;	 // "clang::matrix_type"
+        case 'y':	 // 1 string to match.
+          if (memcmp(Name.data()+10, "be_undef", 8) != 0)
+            break;
+          return AttributeCommonInfo::AT_MaybeUndef;	 // "clang::maybe_undef"
+        }
+        break;
       case 'n':	 // 3 strings to match.
         switch (Name[8]) {
         default: break;
@@ -4607,7 +5089,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_WeakImport;	 // "clang::weak_import"
       }
       break;
-    case 'g':	 // 2 strings to match.
+    case 'g':	 // 3 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -4620,14 +5102,18 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+6, "eturns_twice", 12) != 0)
           break;
         return AttributeCommonInfo::AT_ReturnsTwice;	 // "gnu::returns_twice"
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "arget_clones", 12) != 0)
+          break;
+        return AttributeCommonInfo::AT_TargetClones;	 // "gnu::target_clones"
       }
       break;
     }
     break;
-  case 19:	 // 9 strings to match.
+  case 19:	 // 13 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 7 strings to match.
+    case 'c':	 // 10 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
@@ -4636,6 +5122,21 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+8, "vailability", 11) != 0)
           break;
         return AttributeCommonInfo::AT_Availability;	 // "clang::availability"
+      case 'b':	 // 2 strings to match.
+        if (memcmp(Name.data()+8, "tf_", 3) != 0)
+          break;
+        switch (Name[11]) {
+        default: break;
+        case 'd':	 // 1 string to match.
+          if (memcmp(Name.data()+12, "ecl_tag", 7) != 0)
+            break;
+          return AttributeCommonInfo::AT_BTFDeclTag;	 // "clang::btf_decl_tag"
+        case 't':	 // 1 string to match.
+          if (memcmp(Name.data()+12, "ype_tag", 7) != 0)
+            break;
+          return AttributeCommonInfo::AT_BTFTypeTag;	 // "clang::btf_type_tag"
+        }
+        break;
       case 'c':	 // 2 strings to match.
         if (memcmp(Name.data()+8, "pu_", 3) != 0)
           break;
@@ -4651,6 +5152,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
           return AttributeCommonInfo::AT_CPUSpecific;	 // "clang::cpu_specific"
         }
         break;
+      case 'n':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "vptx_kernel", 11) != 0)
+          break;
+        return AttributeCommonInfo::AT_NVPTXKernel;	 // "clang::nvptx_kernel"
       case 'o':	 // 3 strings to match.
         switch (Name[8]) {
         default: break;
@@ -4674,7 +5179,7 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_PreserveAll;	 // "clang::preserve_all"
       }
       break;
-    case 'g':	 // 2 strings to match.
+    case 'g':	 // 3 strings to match.
       if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
       switch (Name[5]) {
@@ -4687,22 +5192,47 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         if (memcmp(Name.data()+6, "o_split_stack", 13) != 0)
           break;
         return AttributeCommonInfo::AT_NoSplitStack;	 // "gnu::no_split_stack"
+      case 't':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "arget_version", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_TargetVersion;	 // "gnu::target_version"
       }
       break;
     }
     break;
-  case 20:	 // 7 strings to match.
+  case 20:	 // 12 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 6 strings to match.
+    case 'c':	 // 10 strings to match.
       if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
       switch (Name[7]) {
       default: break;
-      case 'a':	 // 1 string to match.
-        if (memcmp(Name.data()+8, "ddress_space", 12) != 0)
+      case 'a':	 // 4 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'd':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "dress_space", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AddressSpace;	 // "clang::address_space"
+        case 'l':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "ways_inline", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AlwaysInline;	 // "clang::always_inline"
+        case 'm':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "dgpu_kernel", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AMDGPUKernelCall;	 // "clang::amdgpu_kernel"
+        case 'n':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "notate_type", 11) != 0)
+            break;
+          return AttributeCommonInfo::AT_AnnotateType;	 // "clang::annotate_type"
+        }
+        break;
+      case 'b':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "uiltin_alias", 12) != 0)
           break;
-        return AttributeCommonInfo::AT_AddressSpace;	 // "clang::address_space"
+        return AttributeCommonInfo::AT_BuiltinAlias;	 // "clang::builtin_alias"
       case 'i':	 // 1 string to match.
         if (memcmp(Name.data()+8, "mport_module", 12) != 0)
           break;
@@ -4725,63 +5255,24 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_XRayLogArgs;	 // "clang::xray_log_args"
       }
       break;
-    case 'g':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "nu::returns_nonnull", 19) != 0)
+    case 'g':	 // 2 strings to match.
+      if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
-      return AttributeCommonInfo::AT_ReturnsNonNull;	 // "gnu::returns_nonnull"
-    }
-    break;
-  case 21:	 // 6 strings to match.
-    if (memcmp(Name.data()+0, "clang::", 7) != 0)
-      break;
-    switch (Name[7]) {
-    default: break;
-    case 'a':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "cquire_handle", 13) != 0)
-        break;
-      return AttributeCommonInfo::AT_AcquireHandle;	 // "clang::acquire_handle"
-    case 'o':	 // 4 strings to match.
-      switch (Name[8]) {
+      switch (Name[5]) {
       default: break;
-      case 'b':	 // 2 strings to match.
-        if (memcmp(Name.data()+9, "jc_", 3) != 0)
+      case 'f':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "unction_return", 14) != 0)
           break;
-        switch (Name[12]) {
-        default: break;
-        case 'e':	 // 1 string to match.
-          if (memcmp(Name.data()+13, "xception", 8) != 0)
-            break;
-          return AttributeCommonInfo::AT_ObjCException;	 // "clang::objc_exception"
-        case 'o':	 // 1 string to match.
-          if (memcmp(Name.data()+13, "wnership", 8) != 0)
-            break;
-          return AttributeCommonInfo::AT_ObjCOwnership;	 // "clang::objc_ownership"
-        }
-        break;
-      case 'p':	 // 2 strings to match.
-        if (memcmp(Name.data()+9, "encl_", 5) != 0)
+        return AttributeCommonInfo::AT_FunctionReturnThunks;	 // "gnu::function_return"
+      case 'r':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "eturns_nonnull", 14) != 0)
           break;
-        switch (Name[14]) {
-        default: break;
-        case 'g':	 // 1 string to match.
-          if (memcmp(Name.data()+15, "eneric", 6) != 0)
-            break;
-          return AttributeCommonInfo::AT_OpenCLGenericAddressSpace;	 // "clang::opencl_generic"
-        case 'p':	 // 1 string to match.
-          if (memcmp(Name.data()+15, "rivate", 6) != 0)
-            break;
-          return AttributeCommonInfo::AT_OpenCLPrivateAddressSpace;	 // "clang::opencl_private"
-        }
-        break;
+        return AttributeCommonInfo::AT_ReturnsNonNull;	 // "gnu::returns_nonnull"
       }
       break;
-    case 'r':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "elease_handle", 13) != 0)
-        break;
-      return AttributeCommonInfo::AT_ReleaseHandle;	 // "clang::release_handle"
     }
     break;
-  case 22:	 // 8 strings to match.
+  case 21:	 // 8 strings to match.
     switch (Name[0]) {
     default: break;
     case 'c':	 // 7 strings to match.
@@ -4789,6 +5280,73 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         break;
       switch (Name[7]) {
       default: break;
+      case 'a':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "cquire_handle", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_AcquireHandle;	 // "clang::acquire_handle"
+      case 'o':	 // 4 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'b':	 // 2 strings to match.
+          if (memcmp(Name.data()+9, "jc_", 3) != 0)
+            break;
+          switch (Name[12]) {
+          default: break;
+          case 'e':	 // 1 string to match.
+            if (memcmp(Name.data()+13, "xception", 8) != 0)
+              break;
+            return AttributeCommonInfo::AT_ObjCException;	 // "clang::objc_exception"
+          case 'o':	 // 1 string to match.
+            if (memcmp(Name.data()+13, "wnership", 8) != 0)
+              break;
+            return AttributeCommonInfo::AT_ObjCOwnership;	 // "clang::objc_ownership"
+          }
+          break;
+        case 'p':	 // 2 strings to match.
+          if (memcmp(Name.data()+9, "encl_", 5) != 0)
+            break;
+          switch (Name[14]) {
+          default: break;
+          case 'g':	 // 1 string to match.
+            if (memcmp(Name.data()+15, "eneric", 6) != 0)
+              break;
+            return AttributeCommonInfo::AT_OpenCLGenericAddressSpace;	 // "clang::opencl_generic"
+          case 'p':	 // 1 string to match.
+            if (memcmp(Name.data()+15, "rivate", 6) != 0)
+              break;
+            return AttributeCommonInfo::AT_OpenCLPrivateAddressSpace;	 // "clang::opencl_private"
+          }
+          break;
+        }
+        break;
+      case 'r':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "elease_handle", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_ReleaseHandle;	 // "clang::release_handle"
+      case 's':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "wiftasynccall", 13) != 0)
+          break;
+        return AttributeCommonInfo::AT_SwiftAsyncCall;	 // "clang::swiftasynccall"
+      }
+      break;
+    case 'g':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "nu::randomize_layout", 20) != 0)
+        break;
+      return AttributeCommonInfo::AT_RandomizeLayout;	 // "gnu::randomize_layout"
+    }
+    break;
+  case 22:	 // 9 strings to match.
+    switch (Name[0]) {
+    default: break;
+    case 'c':	 // 8 strings to match.
+      if (memcmp(Name.data()+1, "lang::", 6) != 0)
+        break;
+      switch (Name[7]) {
+      default: break;
+      case 'a':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "arch64_sve_pcs", 14) != 0)
+          break;
+        return AttributeCommonInfo::AT_AArch64SVEPcs;	 // "clang::aarch64_sve_pcs"
       case 'n':	 // 1 string to match.
         if (memcmp(Name.data()+8, "ot_tail_called", 14) != 0)
           break;
@@ -4904,31 +5462,62 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       break;
     }
     break;
-  case 24:	 // 3 strings to match.
+  case 24:	 // 6 strings to match.
     switch (Name[0]) {
     default: break;
-    case 'c':	 // 2 strings to match.
-      if (memcmp(Name.data()+1, "lang::o", 7) != 0)
+    case 'c':	 // 3 strings to match.
+      if (memcmp(Name.data()+1, "lang::", 6) != 0)
         break;
-      switch (Name[8]) {
+      switch (Name[7]) {
       default: break;
-      case 'b':	 // 1 string to match.
-        if (memcmp(Name.data()+9, "jc_runtime_name", 15) != 0)
+      case 'o':	 // 2 strings to match.
+        switch (Name[8]) {
+        default: break;
+        case 'b':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "jc_runtime_name", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_ObjCRuntimeName;	 // "clang::objc_runtime_name"
+        case 'w':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "nership_returns", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_Ownership;	 // "clang::ownership_returns"
+        }
+        break;
+      case 's':	 // 1 string to match.
+        if (memcmp(Name.data()+8, "wift_async_error", 16) != 0)
           break;
-        return AttributeCommonInfo::AT_ObjCRuntimeName;	 // "clang::objc_runtime_name"
-      case 'w':	 // 1 string to match.
-        if (memcmp(Name.data()+9, "nership_returns", 15) != 0)
-          break;
-        return AttributeCommonInfo::AT_Ownership;	 // "clang::ownership_returns"
+        return AttributeCommonInfo::AT_SwiftAsyncError;	 // "clang::swift_async_error"
       }
       break;
-    case 'g':	 // 1 string to match.
-      if (memcmp(Name.data()+1, "nu::no_sanitize_address", 23) != 0)
+    case 'g':	 // 3 strings to match.
+      if (memcmp(Name.data()+1, "nu::", 4) != 0)
         break;
-      return AttributeCommonInfo::AT_NoSanitizeSpecific;	 // "gnu::no_sanitize_address"
+      switch (Name[5]) {
+      default: break;
+      case 'n':	 // 2 strings to match.
+        if (memcmp(Name.data()+6, "o_", 2) != 0)
+          break;
+        switch (Name[8]) {
+        default: break;
+        case 'r':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "andomize_layout", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoRandomizeLayout;	 // "gnu::no_randomize_layout"
+        case 's':	 // 1 string to match.
+          if (memcmp(Name.data()+9, "anitize_address", 15) != 0)
+            break;
+          return AttributeCommonInfo::AT_NoSanitizeSpecific;	 // "gnu::no_sanitize_address"
+        }
+        break;
+      case 'z':	 // 1 string to match.
+        if (memcmp(Name.data()+6, "ero_call_used_regs", 18) != 0)
+          break;
+        return AttributeCommonInfo::AT_ZeroCallUsedRegs;	 // "gnu::zero_call_used_regs"
+      }
+      break;
     }
     break;
-  case 25:	 // 11 strings to match.
+  case 25:	 // 12 strings to match.
     if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
     switch (Name[7]) {
@@ -4992,13 +5581,22 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_OpenCLGlobalHostAddressSpace;	 // "clang::opencl_global_host"
       }
       break;
-    case 's':	 // 1 string to match.
-      if (memcmp(Name.data()+8, "wift_error_result", 17) != 0)
-        break;
-      return AttributeCommonInfo::AT_SwiftErrorResult;	 // "clang::swift_error_result"
+    case 's':	 // 2 strings to match.
+      switch (Name[8]) {
+      default: break;
+      case 'w':	 // 1 string to match.
+        if (memcmp(Name.data()+9, "ift_error_result", 16) != 0)
+          break;
+        return AttributeCommonInfo::AT_SwiftErrorResult;	 // "clang::swift_error_result"
+      case 'y':	 // 1 string to match.
+        if (memcmp(Name.data()+9, "cl_special_class", 16) != 0)
+          break;
+        return AttributeCommonInfo::AT_SYCLSpecialClass;	 // "clang::sycl_special_class"
+      }
+      break;
     }
     break;
-  case 26:	 // 9 strings to match.
+  case 26:	 // 12 strings to match.
     if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
     switch (Name[7]) {
@@ -5022,6 +5620,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_CFUnknownTransfer;	 // "clang::cf_unknown_transfer"
       }
       break;
+    case 'd':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "iagnose_as_builtin", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_DiagnoseAsBuiltin;	 // "clang::diagnose_as_builtin"
     case 'n':	 // 1 string to match.
       if (memcmp(Name.data()+8, "s_returns_retained", 18) != 0)
         break;
@@ -5065,6 +5667,14 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
         return AttributeCommonInfo::AT_OSReturnsRetained;	 // "clang::os_returns_retained"
       }
       break;
+    case 's':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "wift_async_context", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_SwiftAsyncContext;	 // "clang::swift_async_context"
+    case 'u':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "nsafe_buffer_usage", 18) != 0)
+        break;
+      return AttributeCommonInfo::AT_UnsafeBufferUsage;	 // "clang::unsafe_buffer_usage"
     }
     break;
   case 27:	 // 5 strings to match.
@@ -5286,32 +5896,45 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_SpeculativeLoadHardening;	 // "clang::speculative_load_hardening"
     }
     break;
-  case 34:	 // 3 strings to match.
-    if (memcmp(Name.data()+0, "clang::o", 8) != 0)
+  case 34:	 // 4 strings to match.
+    if (memcmp(Name.data()+0, "clang::", 7) != 0)
       break;
-    switch (Name[8]) {
+    switch (Name[7]) {
     default: break;
-    case 'b':	 // 2 strings to match.
-      if (memcmp(Name.data()+9, "jc_", 3) != 0)
+    case 'e':	 // 1 string to match.
+      if (memcmp(Name.data()+8, "nforce_read_only_placement", 26) != 0)
         break;
-      switch (Name[12]) {
+      return AttributeCommonInfo::AT_ReadOnlyPlacement;	 // "clang::enforce_read_only_placement"
+    case 'o':	 // 3 strings to match.
+      switch (Name[8]) {
       default: break;
-      case 'd':	 // 1 string to match.
-        if (memcmp(Name.data()+13, "esignated_initializer", 21) != 0)
+      case 'b':	 // 2 strings to match.
+        if (memcmp(Name.data()+9, "jc_", 3) != 0)
           break;
-        return AttributeCommonInfo::AT_ObjCDesignatedInitializer;	 // "clang::objc_designated_initializer"
+        switch (Name[12]) {
+        default: break;
+        case 'd':	 // 1 string to match.
+          if (memcmp(Name.data()+13, "esignated_initializer", 21) != 0)
+            break;
+          return AttributeCommonInfo::AT_ObjCDesignatedInitializer;	 // "clang::objc_designated_initializer"
+        case 's':	 // 1 string to match.
+          if (memcmp(Name.data()+13, "ubclassing_restricted", 21) != 0)
+            break;
+          return AttributeCommonInfo::AT_ObjCSubclassingRestricted;	 // "clang::objc_subclassing_restricted"
+        }
+        break;
       case 's':	 // 1 string to match.
-        if (memcmp(Name.data()+13, "ubclassing_restricted", 21) != 0)
+        if (memcmp(Name.data()+9, "_returns_retained_on_zero", 25) != 0)
           break;
-        return AttributeCommonInfo::AT_ObjCSubclassingRestricted;	 // "clang::objc_subclassing_restricted"
+        return AttributeCommonInfo::AT_OSReturnsRetainedOnZero;	 // "clang::os_returns_retained_on_zero"
       }
       break;
-    case 's':	 // 1 string to match.
-      if (memcmp(Name.data()+9, "_returns_retained_on_zero", 25) != 0)
-        break;
-      return AttributeCommonInfo::AT_OSReturnsRetainedOnZero;	 // "clang::os_returns_retained_on_zero"
     }
     break;
+  case 35:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "gnu::no_profile_instrument_function", 35) != 0)
+      break;
+    return AttributeCommonInfo::AT_NoProfileFunction;	 // "gnu::no_profile_instrument_function"
   case 36:	 // 1 string to match.
     if (memcmp(Name.data()+0, "clang::no_speculative_load_hardening", 36) != 0)
       break;
@@ -5320,6 +5943,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
     if (memcmp(Name.data()+0, "clang::os_returns_retained_on_non_zero", 38) != 0)
       break;
     return AttributeCommonInfo::AT_OSReturnsRetainedOnNonZero;	 // "clang::os_returns_retained_on_non_zero"
+  case 40:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "clang::disable_sanitizer_instrumentation", 40) != 0)
+      break;
+    return AttributeCommonInfo::AT_DisableSanitizerInstrumentation;	 // "clang::disable_sanitizer_instrumentation"
   case 41:	 // 1 string to match.
     if (memcmp(Name.data()+0, "clang::objc_requires_property_definitions", 41) != 0)
       break;
@@ -5343,6 +5970,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_ArcWeakrefUnavailable;	 // "clang::objc_arc_weak_reference_unavailable"
     }
     break;
+  case 44:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "clang::available_only_in_default_eval_method", 44) != 0)
+      break;
+    return AttributeCommonInfo::AT_AvailableOnlyInDefaultEvalMethod;	 // "clang::available_only_in_default_eval_method"
   case 53:	 // 1 string to match.
     if (memcmp(Name.data()+0, "clang::objc_protocol_requires_explicit_implementation", 53) != 0)
       break;
@@ -5505,19 +6136,23 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_OpenCLConstantAddressSpace;	 // "constant"
     }
     break;
-  case 9:	 // 9 strings to match.
+  case 9:	 // 10 strings to match.
     switch (Name[0]) {
     default: break;
-    case '_':	 // 7 strings to match.
+    case '_':	 // 8 strings to match.
       switch (Name[1]) {
       default: break;
       case 'N':	 // 1 string to match.
         if (memcmp(Name.data()+2, "ullable", 7) != 0)
           break;
         return AttributeCommonInfo::AT_TypeNullable;	 // "_Nullable"
-      case '_':	 // 4 strings to match.
+      case '_':	 // 5 strings to match.
         switch (Name[2]) {
         default: break;
+        case 'f':	 // 1 string to match.
+          if (memcmp(Name.data()+3, "uncref", 6) != 0)
+            break;
+          return AttributeCommonInfo::AT_WebAssemblyFuncref;	 // "__funcref"
         case 'g':	 // 1 string to match.
           if (memcmp(Name.data()+3, "eneric", 6) != 0)
             break;
@@ -5588,26 +6223,37 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
       return AttributeCommonInfo::AT_OpenCLAccess;	 // "write_only"
     }
     break;
-  case 11:	 // 2 strings to match.
-    if (Name[0] != '_')
-      break;
-    switch (Name[1]) {
+  case 11:	 // 3 strings to match.
+    switch (Name[0]) {
     default: break;
-    case '_':	 // 1 string to match.
-      if (memcmp(Name.data()+2, "read_only", 9) != 0)
+    case '_':	 // 2 strings to match.
+      switch (Name[1]) {
+      default: break;
+      case '_':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "read_only", 9) != 0)
+          break;
+        return AttributeCommonInfo::AT_OpenCLAccess;	 // "__read_only"
+      case 'v':	 // 1 string to match.
+        if (memcmp(Name.data()+2, "ectorcall", 9) != 0)
+          break;
+        return AttributeCommonInfo::AT_VectorCall;	 // "_vectorcall"
+      }
+      break;
+    case 'g':	 // 1 string to match.
+      if (memcmp(Name.data()+1, "roupshared", 10) != 0)
         break;
-      return AttributeCommonInfo::AT_OpenCLAccess;	 // "__read_only"
-    case 'v':	 // 1 string to match.
-      if (memcmp(Name.data()+2, "ectorcall", 9) != 0)
-        break;
-      return AttributeCommonInfo::AT_VectorCall;	 // "_vectorcall"
+      return AttributeCommonInfo::AT_HLSLGroupSharedAddressSpace;	 // "groupshared"
     }
     break;
-  case 12:	 // 3 strings to match.
+  case 12:	 // 4 strings to match.
     if (memcmp(Name.data()+0, "__", 2) != 0)
       break;
     switch (Name[2]) {
     default: break;
+    case 'n':	 // 1 string to match.
+      if (memcmp(Name.data()+3, "oinline__", 9) != 0)
+        break;
+      return AttributeCommonInfo::AT_NoInline;	 // "__noinline__"
     case 'r':	 // 1 string to match.
       if (memcmp(Name.data()+3, "ead_write", 9) != 0)
         break;
@@ -5626,6 +6272,10 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
     if (memcmp(Name.data()+0, "__forceinline", 13) != 0)
       break;
     return AttributeCommonInfo::AT_AlwaysInline;	 // "__forceinline"
+  case 15:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "__arm_streaming", 15) != 0)
+      break;
+    return AttributeCommonInfo::AT_ArmStreaming;	 // "__arm_streaming"
   case 16:	 // 1 string to match.
     if (memcmp(Name.data()+0, "_Nullable_result", 16) != 0)
       break;
@@ -5678,6 +6328,22 @@ static AttributeCommonInfo::Kind getAttrKind(StringRef Name, AttributeCommonInfo
     if (memcmp(Name.data()+0, "nounroll_and_jam", 16) != 0)
       break;
     return AttributeCommonInfo::AT_LoopHint;	 // "nounroll_and_jam"
+  }
+  } else if (AttributeCommonInfo::AS_HLSLSemantic == Syntax) {
+  switch (Name.size()) {
+  default: break;
+  case 8:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "register", 8) != 0)
+      break;
+    return AttributeCommonInfo::AT_HLSLResourceBinding;	 // "register"
+  case 13:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "SV_GroupIndex", 13) != 0)
+      break;
+    return AttributeCommonInfo::AT_HLSLSV_GroupIndex;	 // "SV_GroupIndex"
+  case 19:	 // 1 string to match.
+    if (memcmp(Name.data()+0, "SV_DispatchThreadID", 19) != 0)
+      break;
+    return AttributeCommonInfo::AT_HLSLSV_DispatchThreadID;	 // "SV_DispatchThreadID"
   }
   }
   return AttributeCommonInfo::UnknownAttribute;

@@ -81,6 +81,10 @@
     const auto *SA = cast<AnnotateAttr>(A); (void)SA;
     OS << " \"" << SA->getAnnotation() << "\"";
   }
+  void VisitAnnotateTypeAttr(const AnnotateTypeAttr *A) {
+    const auto *SA = cast<AnnotateTypeAttr>(A); (void)SA;
+    OS << " \"" << SA->getAnnotation() << "\"";
+  }
   void VisitArgumentWithTypeTagAttr(const ArgumentWithTypeTagAttr *A) {
     const auto *SA = cast<ArgumentWithTypeTagAttr>(A); (void)SA;
     OS << " " << A->getSpelling();
@@ -121,6 +125,14 @@
     OS << " \"" << SA->getReplacement() << "\"";
     OS << " " << SA->getPriority();
   }
+  void VisitBTFDeclTagAttr(const BTFDeclTagAttr *A) {
+    const auto *SA = cast<BTFDeclTagAttr>(A); (void)SA;
+    OS << " \"" << SA->getBTFDeclTag() << "\"";
+  }
+  void VisitBTFTypeTagAttr(const BTFTypeTagAttr *A) {
+    const auto *SA = cast<BTFTypeTagAttr>(A); (void)SA;
+    OS << " \"" << SA->getBTFTypeTag() << "\"";
+  }
   void VisitBlocksAttr(const BlocksAttr *A) {
     const auto *SA = cast<BlocksAttr>(A); (void)SA;
     switch(SA->getType()) {
@@ -132,6 +144,12 @@
   void VisitBuiltinAttr(const BuiltinAttr *A) {
     const auto *SA = cast<BuiltinAttr>(A); (void)SA;
     OS << " " << SA->getID();
+  }
+  void VisitBuiltinAliasAttr(const BuiltinAliasAttr *A) {
+    const auto *SA = cast<BuiltinAliasAttr>(A); (void)SA;
+    OS << " " << A->getSpelling();
+    if (SA->getBuiltinName())
+      OS << " " << SA->getBuiltinName()->getName();
   }
   void VisitCFGuardAttr(const CFGuardAttr *A) {
     const auto *SA = cast<CFGuardAttr>(A); (void)SA;
@@ -150,6 +168,9 @@
     const auto *SA = cast<CPUSpecificAttr>(A); (void)SA;
     for (const auto &Val : SA->cpus())
       OS << " " << Val;
+  }
+  void VisitCXX11NoReturnAttr(const CXX11NoReturnAttr *A) {
+    OS << " " << A->getSpelling();
   }
   void VisitCallableWhenAttr(const CallableWhenAttr *A) {
     const auto *SA = cast<CallableWhenAttr>(A); (void)SA;
@@ -216,6 +237,13 @@
     const auto *SA = cast<DestructorAttr>(A); (void)SA;
     OS << " " << SA->getPriority();
   }
+  void VisitDiagnoseAsBuiltinAttr(const DiagnoseAsBuiltinAttr *A) {
+    const auto *SA = cast<DiagnoseAsBuiltinAttr>(A); (void)SA;
+    OS << " ";
+    dumpBareDeclRef(SA->getFunction());
+    for (const auto &Val : SA->argIndices())
+      OS << " " << Val;
+  }
   void VisitDiagnoseIfAttr(const DiagnoseIfAttr *A) {
     const auto *SA = cast<DiagnoseIfAttr>(A); (void)SA;
     OS << " \"" << SA->getMessage() << "\"";
@@ -254,11 +282,17 @@
       break;
     }
   }
+  void VisitErrorAttr(const ErrorAttr *A) {
+    const auto *SA = cast<ErrorAttr>(A); (void)SA;
+    OS << " " << A->getSpelling();
+    OS << " \"" << SA->getUserDiagnostic() << "\"";
+  }
   void VisitExternalSourceSymbolAttr(const ExternalSourceSymbolAttr *A) {
     const auto *SA = cast<ExternalSourceSymbolAttr>(A); (void)SA;
     OS << " \"" << SA->getLanguage() << "\"";
     OS << " \"" << SA->getDefinedIn() << "\"";
     if (SA->getGeneratedDeclaration()) OS << " GeneratedDeclaration";
+    OS << " \"" << SA->getUSR() << "\"";
   }
   void VisitFinalAttr(const FinalAttr *A) {
     OS << " " << A->getSpelling();
@@ -273,6 +307,151 @@
   void VisitFormatArgAttr(const FormatArgAttr *A) {
     const auto *SA = cast<FormatArgAttr>(A); (void)SA;
     OS << " " << SA->getFormatIdx().getSourceIndex();
+  }
+  void VisitFunctionReturnThunksAttr(const FunctionReturnThunksAttr *A) {
+    const auto *SA = cast<FunctionReturnThunksAttr>(A); (void)SA;
+    switch(SA->getThunkType()) {
+    case FunctionReturnThunksAttr::Keep:
+      OS << " Keep";
+      break;
+    case FunctionReturnThunksAttr::Extern:
+      OS << " Extern";
+      break;
+    }
+  }
+  void VisitHLSLNumThreadsAttr(const HLSLNumThreadsAttr *A) {
+    const auto *SA = cast<HLSLNumThreadsAttr>(A); (void)SA;
+    OS << " " << SA->getX();
+    OS << " " << SA->getY();
+    OS << " " << SA->getZ();
+  }
+  void VisitHLSLResourceAttr(const HLSLResourceAttr *A) {
+    const auto *SA = cast<HLSLResourceAttr>(A); (void)SA;
+    switch(SA->getResourceType()) {
+    case HLSLResourceAttr::SRV:
+      OS << " SRV";
+      break;
+    case HLSLResourceAttr::UAV:
+      OS << " UAV";
+      break;
+    case HLSLResourceAttr::CBuffer:
+      OS << " CBuffer";
+      break;
+    case HLSLResourceAttr::Sampler:
+      OS << " Sampler";
+      break;
+    }
+    switch(SA->getResourceShape()) {
+    case HLSLResourceAttr::Texture1D:
+      OS << " Texture1D";
+      break;
+    case HLSLResourceAttr::Texture2D:
+      OS << " Texture2D";
+      break;
+    case HLSLResourceAttr::Texture2DMS:
+      OS << " Texture2DMS";
+      break;
+    case HLSLResourceAttr::Texture3D:
+      OS << " Texture3D";
+      break;
+    case HLSLResourceAttr::TextureCube:
+      OS << " TextureCube";
+      break;
+    case HLSLResourceAttr::Texture1DArray:
+      OS << " Texture1DArray";
+      break;
+    case HLSLResourceAttr::Texture2DArray:
+      OS << " Texture2DArray";
+      break;
+    case HLSLResourceAttr::Texture2DMSArray:
+      OS << " Texture2DMSArray";
+      break;
+    case HLSLResourceAttr::TextureCubeArray:
+      OS << " TextureCubeArray";
+      break;
+    case HLSLResourceAttr::TypedBuffer:
+      OS << " TypedBuffer";
+      break;
+    case HLSLResourceAttr::RawBuffer:
+      OS << " RawBuffer";
+      break;
+    case HLSLResourceAttr::StructuredBuffer:
+      OS << " StructuredBuffer";
+      break;
+    case HLSLResourceAttr::CBufferKind:
+      OS << " CBufferKind";
+      break;
+    case HLSLResourceAttr::SamplerKind:
+      OS << " SamplerKind";
+      break;
+    case HLSLResourceAttr::TBuffer:
+      OS << " TBuffer";
+      break;
+    case HLSLResourceAttr::RTAccelerationStructure:
+      OS << " RTAccelerationStructure";
+      break;
+    case HLSLResourceAttr::FeedbackTexture2D:
+      OS << " FeedbackTexture2D";
+      break;
+    case HLSLResourceAttr::FeedbackTexture2DArray:
+      OS << " FeedbackTexture2DArray";
+      break;
+    }
+  }
+  void VisitHLSLResourceBindingAttr(const HLSLResourceBindingAttr *A) {
+    const auto *SA = cast<HLSLResourceBindingAttr>(A); (void)SA;
+    OS << " \"" << SA->getSlot() << "\"";
+    OS << " \"" << SA->getSpace() << "\"";
+  }
+  void VisitHLSLShaderAttr(const HLSLShaderAttr *A) {
+    const auto *SA = cast<HLSLShaderAttr>(A); (void)SA;
+    switch(SA->getType()) {
+    case HLSLShaderAttr::Pixel:
+      OS << " Pixel";
+      break;
+    case HLSLShaderAttr::Vertex:
+      OS << " Vertex";
+      break;
+    case HLSLShaderAttr::Geometry:
+      OS << " Geometry";
+      break;
+    case HLSLShaderAttr::Hull:
+      OS << " Hull";
+      break;
+    case HLSLShaderAttr::Domain:
+      OS << " Domain";
+      break;
+    case HLSLShaderAttr::Compute:
+      OS << " Compute";
+      break;
+    case HLSLShaderAttr::Library:
+      OS << " Library";
+      break;
+    case HLSLShaderAttr::RayGeneration:
+      OS << " RayGeneration";
+      break;
+    case HLSLShaderAttr::Intersection:
+      OS << " Intersection";
+      break;
+    case HLSLShaderAttr::AnyHit:
+      OS << " AnyHit";
+      break;
+    case HLSLShaderAttr::ClosestHit:
+      OS << " ClosestHit";
+      break;
+    case HLSLShaderAttr::Miss:
+      OS << " Miss";
+      break;
+    case HLSLShaderAttr::Callable:
+      OS << " Callable";
+      break;
+    case HLSLShaderAttr::Mesh:
+      OS << " Mesh";
+      break;
+    case HLSLShaderAttr::Amplification:
+      OS << " Amplification";
+      break;
+    }
   }
   void VisitIBOutletCollectionAttr(const IBOutletCollectionAttr *A) {
     const auto *SA = cast<IBOutletCollectionAttr>(A); (void)SA;
@@ -359,6 +538,10 @@
       break;
     }
   }
+  void VisitM68kInterruptAttr(const M68kInterruptAttr *A) {
+    const auto *SA = cast<M68kInterruptAttr>(A); (void)SA;
+    OS << " " << SA->getNumber();
+  }
   void VisitMSInheritanceAttr(const MSInheritanceAttr *A) {
     const auto *SA = cast<MSInheritanceAttr>(A); (void)SA;
     OS << " " << A->getSpelling();
@@ -438,6 +621,9 @@
     for (const auto &Val : SA->sanitizers())
       OS << " " << Val;
   }
+  void VisitNoStackProtectorAttr(const NoStackProtectorAttr *A) {
+    OS << " " << A->getSpelling();
+  }
   void VisitNonNullAttr(const NonNullAttr *A) {
     const auto *SA = cast<NonNullAttr>(A); (void)SA;
     for (const auto &Val : SA->args())
@@ -504,6 +690,9 @@
     case OMPDeclareTargetDeclAttr::MT_To:
       OS << " MT_To";
       break;
+    case OMPDeclareTargetDeclAttr::MT_Enter:
+      OS << " MT_Enter";
+      break;
     case OMPDeclareTargetDeclAttr::MT_Link:
       OS << " MT_Link";
       break;
@@ -519,11 +708,20 @@
       OS << " DT_Any";
       break;
     }
+    if (SA->getIndirect()) OS << " Indirect";
     OS << " " << SA->getLevel();
   }
   void VisitOMPDeclareVariantAttr(const OMPDeclareVariantAttr *A) {
     const auto *SA = cast<OMPDeclareVariantAttr>(A); (void)SA;
     OS << " " << SA->getTraitInfos();
+    for (OMPDeclareVariantAttr::appendArgs_iterator I = SA->appendArgs_begin(), E = SA->appendArgs_end(); I != E; ++I) {
+      if (I->IsTarget && I->IsTargetSync)
+        OS << " Target_TargetSync";
+      else if (I->IsTarget)
+        OS << " Target";
+      else
+        OS << " TargetSync";
+    }
   }
   void VisitObjCBridgeAttr(const ObjCBridgeAttr *A) {
     const auto *SA = cast<ObjCBridgeAttr>(A); (void)SA;
@@ -685,9 +883,6 @@
   void VisitRISCVInterruptAttr(const RISCVInterruptAttr *A) {
     const auto *SA = cast<RISCVInterruptAttr>(A); (void)SA;
     switch(SA->getInterrupt()) {
-    case RISCVInterruptAttr::user:
-      OS << " user";
-      break;
     case RISCVInterruptAttr::supervisor:
       OS << " supervisor";
       break;
@@ -776,6 +971,24 @@
     if (SA->getCompletionHandlerIndex().isValid())
       OS << " " << SA->getCompletionHandlerIndex().getSourceIndex();
   }
+  void VisitSwiftAsyncErrorAttr(const SwiftAsyncErrorAttr *A) {
+    const auto *SA = cast<SwiftAsyncErrorAttr>(A); (void)SA;
+    switch(SA->getConvention()) {
+    case SwiftAsyncErrorAttr::None:
+      OS << " None";
+      break;
+    case SwiftAsyncErrorAttr::NonNullError:
+      OS << " NonNullError";
+      break;
+    case SwiftAsyncErrorAttr::ZeroArgument:
+      OS << " ZeroArgument";
+      break;
+    case SwiftAsyncErrorAttr::NonZeroArgument:
+      OS << " NonZeroArgument";
+      break;
+    }
+    OS << " " << SA->getHandlerParamIdx();
+  }
   void VisitSwiftAsyncNameAttr(const SwiftAsyncNameAttr *A) {
     const auto *SA = cast<SwiftAsyncNameAttr>(A); (void)SA;
     OS << " \"" << SA->getName() << "\"";
@@ -831,6 +1044,15 @@
   void VisitTargetAttr(const TargetAttr *A) {
     const auto *SA = cast<TargetAttr>(A); (void)SA;
     OS << " \"" << SA->getFeaturesStr() << "\"";
+  }
+  void VisitTargetClonesAttr(const TargetClonesAttr *A) {
+    const auto *SA = cast<TargetClonesAttr>(A); (void)SA;
+    for (const auto &Val : SA->featuresStrs())
+      OS << " " << Val;
+  }
+  void VisitTargetVersionAttr(const TargetVersionAttr *A) {
+    const auto *SA = cast<TargetVersionAttr>(A); (void)SA;
+    OS << " \"" << SA->getNamesStr() << "\"";
   }
   void VisitTestTypestateAttr(const TestTypestateAttr *A) {
     const auto *SA = cast<TestTypestateAttr>(A); (void)SA;
@@ -957,4 +1179,36 @@
   void VisitXRayLogArgsAttr(const XRayLogArgsAttr *A) {
     const auto *SA = cast<XRayLogArgsAttr>(A); (void)SA;
     OS << " " << SA->getArgumentCount();
+  }
+  void VisitZeroCallUsedRegsAttr(const ZeroCallUsedRegsAttr *A) {
+    const auto *SA = cast<ZeroCallUsedRegsAttr>(A); (void)SA;
+    switch(SA->getZeroCallUsedRegs()) {
+    case ZeroCallUsedRegsAttr::Skip:
+      OS << " Skip";
+      break;
+    case ZeroCallUsedRegsAttr::UsedGPRArg:
+      OS << " UsedGPRArg";
+      break;
+    case ZeroCallUsedRegsAttr::UsedGPR:
+      OS << " UsedGPR";
+      break;
+    case ZeroCallUsedRegsAttr::UsedArg:
+      OS << " UsedArg";
+      break;
+    case ZeroCallUsedRegsAttr::Used:
+      OS << " Used";
+      break;
+    case ZeroCallUsedRegsAttr::AllGPRArg:
+      OS << " AllGPRArg";
+      break;
+    case ZeroCallUsedRegsAttr::AllGPR:
+      OS << " AllGPR";
+      break;
+    case ZeroCallUsedRegsAttr::AllArg:
+      OS << " AllArg";
+      break;
+    case ZeroCallUsedRegsAttr::All:
+      OS << " All";
+      break;
+    }
   }
