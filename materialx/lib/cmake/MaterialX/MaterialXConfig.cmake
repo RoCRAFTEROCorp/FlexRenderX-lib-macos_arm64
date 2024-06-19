@@ -1,6 +1,6 @@
 #
-# TM & (c) 2021 Lucasfilm Entertainment Company Ltd. and Lucasfilm Ltd.
-# All rights reserved.  See LICENSE.txt for license.
+# Copyright Contributors to the MaterialX Project
+# SPDX-License-Identifier: Apache-2.0
 #
 # MaterialX CMake configuration file. Mostly auto-generated.
 #
@@ -46,6 +46,9 @@ set_and_check(MATERIALX_STDLIB_DIR "${PACKAGE_PREFIX_DIR}/libraries")
 if(ON AND OFF)
     set_and_check(MATERIALX_PYTHON_DIR "${PACKAGE_PREFIX_DIR}/python")
 endif()
-set_and_check(MATERIALX_RESOURCES_DIR "${PACKAGE_PREFIX_DIR}/resources")
+if(ON AND ON)
+    set_and_check(MATERIALX_RESOURCES_DIR "${PACKAGE_PREFIX_DIR}/resources")
+
+endif()
 
 check_required_components(MaterialX)

@@ -31,8 +31,8 @@ MODLIBS=           $(LOCALMODLIBS) $(BASEMODLIBS)
 VERSION=	3.11
 srcdir=		.
 
-abs_srcdir=	/Users/brecht/dev/build_darwin/deps_arm64/build/python/src/external_python
-abs_builddir=	/Users/brecht/dev/build_darwin/deps_arm64/build/python/src/external_python
+abs_srcdir=	/Users/raulito/blender-platform/build_darwin/deps_arm64/build/python/src/external_python
+abs_builddir=	/Users/raulito/blender-platform/build_darwin/deps_arm64/build/python/src/external_python
 
 
 CC=		gcc
@@ -82,7 +82,7 @@ MAKESETUP=      $(srcdir)/Modules/makesetup
 OPT=		-DNDEBUG -g -fwrapv -O3 -Wall
 BASECFLAGS=	 -Wsign-compare -Wunreachable-code
 BASECPPFLAGS=	
-CONFIGURE_CFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk -mmacosx-version-min=11.00 -arch arm64 
+CONFIGURE_CFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk -mmacosx-version-min=11.2 -arch arm64 
 # CFLAGS_NODIST is used for building the interpreter and stdlib C extensions.
 # Use it when a compiler flag should _not_ be part of the distutils CFLAGS
 # once Python is installed (Issue #21121).
@@ -94,8 +94,8 @@ CONFIGURE_LDFLAGS_NODIST=
 # LDFLAGS_NOLTO is an extra flag to disable lto. It is used to speed up building
 # of _bootstrap_python and _freeze_module tools, which don't need LTO.
 CONFIGURE_LDFLAGS_NOLTO=
-CONFIGURE_CPPFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk -mmacosx-version-min=11.00 -arch arm64 
-CONFIGURE_LDFLAGS=	-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib -L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib -L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk -mmacosx-version-min=11.00 -arch arm64 
+CONFIGURE_CPPFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk -mmacosx-version-min=11.2 -arch arm64 
+CONFIGURE_LDFLAGS=	-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib -L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib -L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk -mmacosx-version-min=11.2 -arch arm64 
 # Avoid assigning CFLAGS, LDFLAGS, etc. so users can use them on the
 # command line to append to these values without stomping the pre-set
 # values.
@@ -134,7 +134,7 @@ MULTIARCH=	darwin
 MULTIARCH_CPPFLAGS = -DMULTIARCH=\"darwin\"
 
 # Install prefix for architecture-independent files
-prefix=		/Users/brecht/dev/build_darwin/deps_arm64/Release/python
+prefix=		/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python
 
 # Install prefix for architecture-dependent files
 exec_prefix=	${prefix}
@@ -185,7 +185,7 @@ PYTHONFRAMEWORKINSTALLDIR=
 # Deployment target selected during configure, to be checked
 # by distutils. The export statement is needed to ensure that the
 # deployment target is active during build.
-MACOSX_DEPLOYMENT_TARGET=11.00
+MACOSX_DEPLOYMENT_TARGET=11.2
 export MACOSX_DEPLOYMENT_TARGET
 
 # Option to install to strip binaries
@@ -211,9 +211,9 @@ LIBMPDEC_A= Modules/_decimal/libmpdec/libmpdec.a
 LIBEXPAT_A= Modules/expat/libexpat.a
 
 # OpenSSL options for setup.py so sysconfig can pick up AC_SUBST() vars.
-OPENSSL_INCLUDES=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/include
+OPENSSL_INCLUDES=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/include
 OPENSSL_LIBS=-lssl -lcrypto
-OPENSSL_LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib
+OPENSSL_LDFLAGS=-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib
 OPENSSL_RPATH=
 
 # Module state, compiler flags and linker flags
@@ -295,8 +295,8 @@ MODULE__SHA256_STATE=yes
 MODULE__SHA512_STATE=yes
 MODULE__SHA3_STATE=yes
 MODULE__BLAKE2_STATE=yes
-MODULE__BLAKE2_CFLAGS=
-MODULE__BLAKE2_LDFLAGS=
+MODULE__BLAKE2_CFLAGS=-I/opt/homebrew/Cellar/libb2/0.98.1/include
+MODULE__BLAKE2_LDFLAGS=-L/opt/homebrew/Cellar/libb2/0.98.1/lib -lb2
 MODULE__CRYPT_STATE=yes
 MODULE__CRYPT_CFLAGS=
 MODULE__CRYPT_LDFLAGS=
@@ -308,30 +308,32 @@ MODULE_NIS_STATE=yes
 MODULE_NIS_CFLAGS=
 MODULE_NIS_LDFLAGS=
 MODULE__SQLITE3_STATE=yes
-MODULE__SQLITE3_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/include -I$(srcdir)/Modules/_sqlite
-MODULE__SQLITE3_LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib -lsqlite3
-MODULE__TKINTER_STATE=missing
+MODULE__SQLITE3_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/include -I$(srcdir)/Modules/_sqlite
+MODULE__SQLITE3_LDFLAGS=-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib -lsqlite3
+MODULE__TKINTER_STATE=yes
+MODULE__TKINTER_CFLAGS=-I/opt/homebrew/Cellar/tcl-tk/8.6.14/include/tcl-tk -Wno-strict-prototypes -DWITH_APPINIT=1
+MODULE__TKINTER_LDFLAGS=-L/opt/homebrew/Cellar/tcl-tk/8.6.14/lib -ltk8.6 -ltkstub8.6 -ltcl8.6 -ltclstub8.6
 MODULE__UUID_STATE=yes
 MODULE__UUID_CFLAGS=
 MODULE__UUID_LDFLAGS=
 MODULE_ZLIB_STATE=yes
-MODULE_ZLIB_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/include
-MODULE_ZLIB_LDFLAGS=/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a
+MODULE_ZLIB_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/include
+MODULE_ZLIB_LDFLAGS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/lib/libz.a
 MODULE_BINASCII_STATE=yes
-MODULE_BINASCII_CFLAGS=-DUSE_ZLIB_CRC32 -I/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/include
-MODULE_BINASCII_LDFLAGS=/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a
+MODULE_BINASCII_CFLAGS=-DUSE_ZLIB_CRC32 -I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/include
+MODULE_BINASCII_LDFLAGS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/lib/libz.a
 MODULE__BZ2_STATE=yes
-MODULE__BZ2_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/include
-MODULE__BZ2_LDFLAGS=/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a
+MODULE__BZ2_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/include
+MODULE__BZ2_LDFLAGS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a
 MODULE__LZMA_STATE=yes
-MODULE__LZMA_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/include
-MODULE__LZMA_LDFLAGS=/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a
+MODULE__LZMA_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/include
+MODULE__LZMA_LDFLAGS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a
 MODULE__SSL_STATE=yes
-MODULE__SSL_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/include
-MODULE__SSL_LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib  -lssl -lcrypto
+MODULE__SSL_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/include
+MODULE__SSL_LDFLAGS=-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib  -lssl -lcrypto
 MODULE__HASHLIB_STATE=yes
-MODULE__HASHLIB_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/include
-MODULE__HASHLIB_LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib   -lcrypto
+MODULE__HASHLIB_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/include
+MODULE__HASHLIB_LDFLAGS=-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib   -lcrypto
 MODULE__TESTCAPI_STATE=yes
 MODULE__TESTCLINIC_STATE=yes
 MODULE__TESTINTERNALCAPI_STATE=yes
@@ -355,7 +357,7 @@ EXEMODE=	755
 FILEMODE=	644
 
 # configure script arguments
-CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/brecht/dev/build_darwin/deps_arm64/Release/python' '--with-openssl=/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl' 'build_alias=aarch64-apple-darwin20.0.0' 'PKG_CONFIG_PATH=/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' 'CFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk -mmacosx-version-min=11.00 -arch arm64 ' 'LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib -L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib -L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk -mmacosx-version-min=11.00 -arch arm64 ' 'CPPFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk -mmacosx-version-min=11.00 -arch arm64 ' 'ZLIB_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/include' 'ZLIB_LIBS=/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a' 'BZIP2_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/include' 'BZIP2_LIBS=/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a' 'LIBLZMA_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/include' 'LIBLZMA_LIBS=/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a'
+CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python' '--with-openssl=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl' 'build_alias=aarch64-apple-darwin20.0.0' 'PKG_CONFIG_PATH=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' 'CFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LDFLAGS=-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib -L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib -L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'CPPFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'ZLIB_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/include' 'ZLIB_LIBS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/lib/libz.a' 'BZIP2_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/include' 'BZIP2_LIBS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a' 'LIBLZMA_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/include' 'LIBLZMA_LIBS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a'
 
 
 # Subdirectories with code

@@ -12,19 +12,19 @@ build_time_vars = {'ABIFLAGS': '',
  'BASECFLAGS': '-Wsign-compare -Wunreachable-code',
  'BASECPPFLAGS': '',
  'BASEMODLIBS': '',
- 'BINDIR': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/bin',
- 'BINLIBDEST': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11',
+ 'BINDIR': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/bin',
+ 'BINLIBDEST': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11',
  'BLDLIBRARY': 'libpython3.11.a',
  'BLDSHARED': 'gcc -bundle -undefined dynamic_lookup '
-              '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-              '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+              '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+              '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+              '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+              '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
               '-isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-              '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-              '-mmacosx-version-min=11.00 -arch arm64',
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+              '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+              '-mmacosx-version-min=11.2 -arch arm64',
  'BOOTSTRAP_HEADERS': '\\',
  'BUILDEXE': '.exe',
  'BUILDPYTHON': 'python.exe',
@@ -34,69 +34,69 @@ build_time_vars = {'ABIFLAGS': '',
  'CCSHARED': '',
  'CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall '
            '-isysroot '
-           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-           '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-           '-mmacosx-version-min=11.00 -arch arm64',
+           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+           '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+           '-mmacosx-version-min=11.2 -arch arm64',
  'CFLAGSFORSHARED': '',
  'CFLAGS_ALIASING': '-fno-strict-aliasing',
  'CFLAGS_NODIST': '',
  'CONFIGFILES': 'configure configure.ac acconfig.h pyconfig.h.in '
                 'Makefile.pre.in',
  'CONFIGURE_CFLAGS': '-isysroot '
-                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                     '-mmacosx-version-min=11.00 -arch arm64',
+                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                     '-mmacosx-version-min=11.2 -arch arm64',
  'CONFIGURE_CFLAGS_NODIST': '-std=c11 -Wextra -Wno-unused-parameter '
                             '-Wno-missing-field-initializers '
                             '-Werror=implicit-function-declaration '
                             '-fvisibility=hidden',
  'CONFIGURE_CPPFLAGS': '-isysroot '
-                       '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                       '-mmacosx-version-min=11.00 -arch arm64',
- 'CONFIGURE_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-                      '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+                       '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                       '-mmacosx-version-min=11.2 -arch arm64',
+ 'CONFIGURE_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+                      '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+                      '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+                      '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
                       '-isysroot '
-                      '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                      '-mmacosx-version-min=11.00 -arch arm64',
+                      '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                      '-mmacosx-version-min=11.2 -arch arm64',
  'CONFIGURE_LDFLAGS_NODIST': '',
  'CONFIGURE_LDFLAGS_NOLTO': '',
  'CONFIG_ARGS': "'--build=aarch64-apple-darwin20.0.0' "
-                "'--prefix=/Users/brecht/dev/build_darwin/deps_arm64/Release/python' "
-                "'--with-openssl=/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl' "
+                "'--prefix=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python' "
+                "'--with-openssl=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl' "
                 "'build_alias=aarch64-apple-darwin20.0.0' "
-                "'PKG_CONFIG_PATH=/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' "
+                "'PKG_CONFIG_PATH=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' "
                 "'CFLAGS=-isysroot "
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                "-mmacosx-version-min=11.00 -arch arm64 ' "
-                "'LDFLAGS=-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib "
-                '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-                '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-                '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                "-mmacosx-version-min=11.2 -arch arm64 ' "
+                "'LDFLAGS=-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib "
+                '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+                '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+                '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
                 '-isysroot '
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                "-mmacosx-version-min=11.00 -arch arm64 ' 'CPPFLAGS=-isysroot "
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                "-mmacosx-version-min=11.00 -arch arm64 ' "
-                "'ZLIB_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/include' "
-                "'ZLIB_LIBS=/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a' "
-                "'BZIP2_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/include' "
-                "'BZIP2_LIBS=/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a' "
-                "'LIBLZMA_CFLAGS=-I/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/include' "
-                "'LIBLZMA_LIBS=/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a'",
- 'CONFINCLUDEDIR': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include',
- 'CONFINCLUDEPY': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include/python3.11',
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                "-mmacosx-version-min=11.2 -arch arm64 ' 'CPPFLAGS=-isysroot "
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                "-mmacosx-version-min=11.2 -arch arm64 ' "
+                "'ZLIB_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/include' "
+                "'ZLIB_LIBS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/lib/libz.a' "
+                "'BZIP2_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/include' "
+                "'BZIP2_LIBS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a' "
+                "'LIBLZMA_CFLAGS=-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/include' "
+                "'LIBLZMA_LIBS=/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a'",
+ 'CONFINCLUDEDIR': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include',
+ 'CONFINCLUDEPY': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include/python3.11',
  'COREPYTHONPATH': '',
- 'COVERAGE_INFO': '/Users/brecht/dev/build_darwin/deps_arm64/build/python/src/external_python/coverage.info',
+ 'COVERAGE_INFO': '/Users/raulito/blender-platform/build_darwin/deps_arm64/build/python/src/external_python/coverage.info',
  'COVERAGE_LCOV_OPTIONS': '--rc lcov_branch_coverage=1',
- 'COVERAGE_REPORT': '/Users/brecht/dev/build_darwin/deps_arm64/build/python/src/external_python/lcov-report',
+ 'COVERAGE_REPORT': '/Users/raulito/blender-platform/build_darwin/deps_arm64/build/python/src/external_python/lcov-report',
  'COVERAGE_REPORT_OPTIONS': '--rc lcov_branch_coverage=1 --branch-coverage '
                             '--title "CPython 3.11 LCOV report [commit $(shell '
                             ')]"',
  'CPPFLAGS': '-I. -I./Include -isysroot '
-             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-             '-mmacosx-version-min=11.00 -arch arm64',
+             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+             '-mmacosx-version-min=11.2 -arch arm64',
  'CXX': 'g++',
  'DECIMAL_CFLAGS': '-I./Modules/_decimal/libmpdec -DUNIVERSAL=1',
  'DECIMAL_LDFLAGS': '-lm Modules/_decimal/libmpdec/libmpdec.a',
@@ -104,13 +104,13 @@ build_time_vars = {'ABIFLAGS': '',
  'DEEPFREEZE_DEPS': './Tools/scripts/deepfreeze.py _bootstrap_python '
                     './Programs/_freeze_module.py \\',
  'DEEPFREEZE_OBJS': 'Python/deepfreeze/deepfreeze.o',
- 'DESTDIRS': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python '
-             '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib '
-             '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11 '
-             '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11/lib-dynload',
- 'DESTLIB': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11',
+ 'DESTDIRS': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python '
+             '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib '
+             '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11 '
+             '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11/lib-dynload',
+ 'DESTLIB': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11',
  'DESTPATH': '',
- 'DESTSHARED': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11/lib-dynload',
+ 'DESTSHARED': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11/lib-dynload',
  'DFLAGS': '',
  'DIRMODE': 755,
  'DIST': 'README.rst ChangeLog configure configure.ac acconfig.h pyconfig.h.in '
@@ -347,7 +347,7 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE_LCHFLAGS': 1,
  'HAVE_LCHMOD': 1,
  'HAVE_LCHOWN': 1,
- 'HAVE_LIBB2': 0,
+ 'HAVE_LIBB2': 1,
  'HAVE_LIBDB': 0,
  'HAVE_LIBDL': 1,
  'HAVE_LIBDLD': 0,
@@ -634,12 +634,12 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE__GETPTY': 0,
  'HOSTRUNNER': '',
  'HOST_GNU_TYPE': 'aarch64-apple-darwin20.0.0',
- 'INCLDIRSTOMAKE': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include '
-                   '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include '
-                   '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include/python3.11 '
-                   '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include/python3.11',
- 'INCLUDEDIR': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include',
- 'INCLUDEPY': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/include/python3.11',
+ 'INCLDIRSTOMAKE': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include '
+                   '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include '
+                   '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include/python3.11 '
+                   '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include/python3.11',
+ 'INCLUDEDIR': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include',
+ 'INCLUDEPY': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/include/python3.11',
  'INSTALL': '/usr/bin/install -c',
  'INSTALL_DATA': '/usr/bin/install -c -m 644',
  'INSTALL_PROGRAM': '/usr/bin/install -c',
@@ -649,45 +649,45 @@ build_time_vars = {'ABIFLAGS': '',
  'IO_H': 'Modules/_io/_iomodule.h',
  'IO_OBJS': '\\',
  'LDCXXSHARED': 'g++ -bundle -undefined dynamic_lookup',
- 'LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-            '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+ 'LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+            '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+            '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+            '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
             '-isysroot '
-            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-            '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-            '-mmacosx-version-min=11.00 -arch arm64',
+            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+            '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+            '-mmacosx-version-min=11.2 -arch arm64',
  'LDFLAGS_NODIST': '',
  'LDLIBRARY': 'libpython3.11.a',
  'LDLIBRARYDIR': '',
  'LDSHARED': 'gcc -bundle -undefined dynamic_lookup '
-             '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-             '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+             '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+             '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+             '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+             '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
              '-isysroot '
-             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-             '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-             '-mmacosx-version-min=11.00 -arch arm64',
+             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+             '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+             '-mmacosx-version-min=11.2 -arch arm64',
  'LDVERSION': '3.11',
  'LIBC': '',
- 'LIBDEST': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11',
- 'LIBDIR': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib',
+ 'LIBDEST': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11',
+ 'LIBDIR': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib',
  'LIBEXPAT_A': 'Modules/expat/libexpat.a',
  'LIBEXPAT_CFLAGS': '-I./Modules/expat -Wsign-compare -Wunreachable-code '
                     '-DNDEBUG -g -fwrapv -O3 -Wall -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64 -std=c11 -Wextra '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64 -std=c11 -Wextra '
                     '-Wno-unused-parameter -Wno-missing-field-initializers '
                     '-Werror=implicit-function-declaration '
                     '-fvisibility=hidden  -I./Include/internal -I. -I./Include '
                     '-isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64',
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64',
  'LIBEXPAT_HEADERS': '\\',
  'LIBEXPAT_OBJS': '\\',
  'LIBFFI_INCLUDEDIR': '',
@@ -696,22 +696,22 @@ build_time_vars = {'ABIFLAGS': '',
  'LIBMPDEC_CFLAGS': '-I./Modules/_decimal/libmpdec -DUNIVERSAL=1 '
                     '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 '
                     '-Wall -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64 -std=c11 -Wextra '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64 -std=c11 -Wextra '
                     '-Wno-unused-parameter -Wno-missing-field-initializers '
                     '-Werror=implicit-function-declaration '
                     '-fvisibility=hidden  -I./Include/internal -I. -I./Include '
                     '-isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64',
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64',
  'LIBMPDEC_HEADERS': '\\',
  'LIBMPDEC_OBJS': '\\',
  'LIBOBJDIR': 'Python/',
  'LIBOBJS': '',
- 'LIBPC': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/pkgconfig',
- 'LIBPL': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11/config-3.11-darwin',
+ 'LIBPC': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/pkgconfig',
+ 'LIBPL': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11/config-3.11-darwin',
  'LIBPYTHON': '',
  'LIBRARY': 'libpython3.11.a',
  'LIBRARY_DEPS': 'libpython3.11.a',
@@ -733,13 +733,13 @@ build_time_vars = {'ABIFLAGS': '',
  'LOCALMODLIBS': '',
  'MACHDEP': 'darwin',
  'MACHDEP_OBJS': '',
- 'MACHDESTLIB': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11',
- 'MACOSX_DEPLOYMENT_TARGET': '11.00',
+ 'MACHDESTLIB': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11',
+ 'MACOSX_DEPLOYMENT_TARGET': '11.2',
  'MAINCC': 'gcc',
  'MAJOR_IN_MKDEV': 0,
  'MAJOR_IN_SYSMACROS': 0,
  'MAKESETUP': './Modules/makesetup',
- 'MANDIR': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/share/man',
+ 'MANDIR': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/share/man',
  'MKDIR_P': './install-sh -c -d',
  'MODBUILT_NAMES': 'atexit  faulthandler  posix  _signal  _tracemalloc  '
                    '_codecs  _collections  errno  _io  itertools  _sre  '
@@ -766,8 +766,8 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE_AUDIOOP_LDFLAGS': '',
  'MODULE_AUDIOOP_STATE': 'yes',
  'MODULE_BINASCII_CFLAGS': '-DUSE_ZLIB_CRC32 '
-                           '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/include',
- 'MODULE_BINASCII_LDFLAGS': '/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a',
+                           '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/include',
+ 'MODULE_BINASCII_LDFLAGS': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/lib/libz.a',
  'MODULE_BINASCII_STATE': 'yes',
  'MODULE_CMATH_DEPS': './Modules/_math.h',
  'MODULE_CMATH_LDFLAGS': '',
@@ -807,13 +807,13 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE_XXLIMITED_35_STATE': 'yes',
  'MODULE_XXLIMITED_STATE': 'yes',
  'MODULE_XXSUBTYPE_LDFLAGS': '',
- 'MODULE_ZLIB_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/include',
- 'MODULE_ZLIB_LDFLAGS': '/Users/brecht/dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a',
+ 'MODULE_ZLIB_CFLAGS': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/include',
+ 'MODULE_ZLIB_LDFLAGS': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/zlib/lib/libz.a',
  'MODULE_ZLIB_STATE': 'yes',
  'MODULE__ABC_LDFLAGS': '',
  'MODULE__ASYNCIO_STATE': 'yes',
  'MODULE__BISECT_STATE': 'yes',
- 'MODULE__BLAKE2_CFLAGS': '',
+ 'MODULE__BLAKE2_CFLAGS': '-I/opt/homebrew/Cellar/libb2/0.98.1/include',
  'MODULE__BLAKE2_DEPS': './Modules/_blake2/impl/blake2-config.h '
                         './Modules/_blake2/impl/blake2-impl.h '
                         './Modules/_blake2/impl/blake2.h '
@@ -829,10 +829,10 @@ build_time_vars = {'ABIFLAGS': '',
                         './Modules/_blake2/impl/blake2s-round.h '
                         './Modules/_blake2/impl/blake2s.c '
                         './Modules/_blake2/blake2module.h ./Modules/hashlib.h',
- 'MODULE__BLAKE2_LDFLAGS': '',
+ 'MODULE__BLAKE2_LDFLAGS': '-L/opt/homebrew/Cellar/libb2/0.98.1/lib -lb2',
  'MODULE__BLAKE2_STATE': 'yes',
- 'MODULE__BZ2_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/include',
- 'MODULE__BZ2_LDFLAGS': '/Users/brecht/dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a',
+ 'MODULE__BZ2_CFLAGS': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/include',
+ 'MODULE__BZ2_LDFLAGS': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a',
  'MODULE__BZ2_STATE': 'yes',
  'MODULE__CODECS_CN_STATE': 'yes',
  'MODULE__CODECS_HK_STATE': 'yes',
@@ -862,9 +862,9 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__ELEMENTTREE_STATE': 'yes',
  'MODULE__FUNCTOOLS_LDFLAGS': '',
  'MODULE__GDBM_STATE': 'missing',
- 'MODULE__HASHLIB_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/include',
+ 'MODULE__HASHLIB_CFLAGS': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/include',
  'MODULE__HASHLIB_DEPS': './Modules/hashlib.h',
- 'MODULE__HASHLIB_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib   '
+ 'MODULE__HASHLIB_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib   '
                             '-lcrypto',
  'MODULE__HASHLIB_STATE': 'yes',
  'MODULE__HEAPQ_STATE': 'yes',
@@ -875,8 +875,8 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__JSON_STATE': 'yes',
  'MODULE__LOCALE_LDFLAGS': '',
  'MODULE__LSPROF_STATE': 'yes',
- 'MODULE__LZMA_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/include',
- 'MODULE__LZMA_LDFLAGS': '/Users/brecht/dev/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a',
+ 'MODULE__LZMA_CFLAGS': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/include',
+ 'MODULE__LZMA_LDFLAGS': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a',
  'MODULE__LZMA_STATE': 'yes',
  'MODULE__MD5_DEPS': './Modules/hashlib.h',
  'MODULE__MD5_STATE': 'yes',
@@ -908,7 +908,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__SOCKET_DEPS': './Modules/socketmodule.h ./Modules/addrinfo.h '
                         './Modules/getaddrinfo.c ./Modules/getnameinfo.c',
  'MODULE__SOCKET_STATE': 'yes',
- 'MODULE__SQLITE3_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/include '
+ 'MODULE__SQLITE3_CFLAGS': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/include '
                            '-I./Modules/_sqlite',
  'MODULE__SQLITE3_DEPS': './Modules/_sqlite/connection.h '
                          './Modules/_sqlite/cursor.h '
@@ -916,16 +916,16 @@ build_time_vars = {'ABIFLAGS': '',
                          './Modules/_sqlite/module.h '
                          './Modules/_sqlite/prepare_protocol.h '
                          './Modules/_sqlite/row.h ./Modules/_sqlite/util.h',
- 'MODULE__SQLITE3_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
+ 'MODULE__SQLITE3_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
                             '-lsqlite3',
  'MODULE__SQLITE3_STATE': 'yes',
  'MODULE__SRE_LDFLAGS': '',
- 'MODULE__SSL_CFLAGS': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/include',
+ 'MODULE__SSL_CFLAGS': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/include',
  'MODULE__SSL_DEPS': './Modules/_ssl.h ./Modules/_ssl/cert.c '
                      './Modules/_ssl/debughelpers.c ./Modules/_ssl/misc.c '
                      './Modules/_ssl_data.h ./Modules/_ssl_data_111.h '
                      './Modules/_ssl_data_300.h ./Modules/socketmodule.h',
- 'MODULE__SSL_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib  '
+ 'MODULE__SSL_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib  '
                         '-lssl -lcrypto',
  'MODULE__SSL_STATE': 'yes',
  'MODULE__STATISTICS_LDFLAGS': '',
@@ -941,7 +941,11 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__TESTINTERNALCAPI_STATE': 'yes',
  'MODULE__TESTMULTIPHASE_STATE': 'yes',
  'MODULE__THREAD_LDFLAGS': '',
- 'MODULE__TKINTER_STATE': 'missing',
+ 'MODULE__TKINTER_CFLAGS': '-I/opt/homebrew/Cellar/tcl-tk/8.6.14/include/tcl-tk '
+                           '-Wno-strict-prototypes -DWITH_APPINIT=1',
+ 'MODULE__TKINTER_LDFLAGS': '-L/opt/homebrew/Cellar/tcl-tk/8.6.14/lib -ltk8.6 '
+                            '-ltkstub8.6 -ltcl8.6 -ltclstub8.6',
+ 'MODULE__TKINTER_STATE': 'yes',
  'MODULE__TRACEMALLOC_LDFLAGS': '',
  'MODULE__TYPING_STATE': 'yes',
  'MODULE__UUID_CFLAGS': '',
@@ -956,8 +960,8 @@ build_time_vars = {'ABIFLAGS': '',
  'MVWDELCH_IS_EXPRESSION': 1,
  'NO_AS_NEEDED': '',
  'OBJECT_OBJS': '\\',
- 'OPENSSL_INCLUDES': '-I/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/include',
- 'OPENSSL_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib',
+ 'OPENSSL_INCLUDES': '-I/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/include',
+ 'OPENSSL_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib',
  'OPENSSL_LIBS': '-lssl -lcrypto',
  'OPENSSL_RPATH': '',
  'OPT': '-DNDEBUG -g -fwrapv -O3 -Wall',
@@ -998,24 +1002,24 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_BUILTIN_HASHLIB_HASHES': '"md5,sha1,sha256,sha512,sha3,blake2"',
  'PY_BUILTIN_MODULE_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g '
                              '-fwrapv -O3 -Wall -isysroot '
-                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                             '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                             '-mmacosx-version-min=11.00 -arch arm64 -std=c11 '
+                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                             '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                             '-mmacosx-version-min=11.2 -arch arm64 -std=c11 '
                              '-Wextra -Wno-unused-parameter '
                              '-Wno-missing-field-initializers '
                              '-Werror=implicit-function-declaration '
                              '-fvisibility=hidden  -I./Include/internal -I. '
                              '-I./Include -isysroot '
-                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                             '-mmacosx-version-min=11.00 -arch arm64 '
+                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                             '-mmacosx-version-min=11.2 -arch arm64 '
                              '-DPy_BUILD_CORE_BUILTIN',
  'PY_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall '
               '-isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-              '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-              '-mmacosx-version-min=11.00 -arch arm64',
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+              '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+              '-mmacosx-version-min=11.2 -arch arm64',
  'PY_CFLAGS_NODIST': '-std=c11 -Wextra -Wno-unused-parameter '
                      '-Wno-missing-field-initializers '
                      '-Werror=implicit-function-declaration '
@@ -1023,65 +1027,65 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_COERCE_C_LOCALE': 1,
  'PY_CORE_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 '
                    '-Wall -isysroot '
-                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                   '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                   '-mmacosx-version-min=11.00 -arch arm64 -std=c11 -Wextra '
+                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                   '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                   '-mmacosx-version-min=11.2 -arch arm64 -std=c11 -Wextra '
                    '-Wno-unused-parameter -Wno-missing-field-initializers '
                    '-Werror=implicit-function-declaration -fvisibility=hidden  '
                    '-I./Include/internal -I. -I./Include -isysroot '
-                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                   '-mmacosx-version-min=11.00 -arch arm64 -DPy_BUILD_CORE',
- 'PY_CORE_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-                    '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                   '-mmacosx-version-min=11.2 -arch arm64 -DPy_BUILD_CORE',
+ 'PY_CORE_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+                    '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+                    '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+                    '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
                     '-isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                    '-mmacosx-version-min=11.00 -arch arm64',
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                    '-mmacosx-version-min=11.2 -arch arm64',
  'PY_CPPFLAGS': '-I. -I./Include -isysroot '
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                '-mmacosx-version-min=11.00 -arch arm64',
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                '-mmacosx-version-min=11.2 -arch arm64',
  'PY_ENABLE_SHARED': 0,
  'PY_FORMAT_SIZE_T': '"z"',
- 'PY_LDFLAGS': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-               '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+ 'PY_LDFLAGS': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+               '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+               '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+               '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
                '-isysroot '
-               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-               '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-               '-mmacosx-version-min=11.00 -arch arm64',
+               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+               '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+               '-mmacosx-version-min=11.2 -arch arm64',
  'PY_LDFLAGS_NODIST': '',
- 'PY_LDFLAGS_NOLTO': '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ffi/lib '
-                     '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/sqlite/lib '
-                     '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib '
-                     '-L/Users/brecht/dev/build_darwin/deps_arm64/Release/ssl/lib64 '
+ 'PY_LDFLAGS_NOLTO': '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ffi/lib '
+                     '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/sqlite/lib '
+                     '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib '
+                     '-L/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/ssl/lib64 '
                      '-isysroot '
-                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                     '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                     '-mmacosx-version-min=11.00 -arch arm64',
+                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                     '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                     '-mmacosx-version-min=11.2 -arch arm64',
  'PY_SQLITE_ENABLE_LOAD_EXTENSION': 0,
  'PY_SQLITE_HAVE_SERIALIZE': 1,
  'PY_SSL_DEFAULT_CIPHERS': 1,
  'PY_SSL_DEFAULT_CIPHER_STRING': 0,
  'PY_STDMODULE_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv '
                         '-O3 -Wall -isysroot '
-                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                        '-mmacosx-version-min=11.00 -arch arm64 -isysroot '
-                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                        '-mmacosx-version-min=11.00 -arch arm64 -std=c11 '
+                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                        '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
+                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                        '-mmacosx-version-min=11.2 -arch arm64 -std=c11 '
                         '-Wextra -Wno-unused-parameter '
                         '-Wno-missing-field-initializers '
                         '-Werror=implicit-function-declaration '
                         '-fvisibility=hidden  -I./Include/internal -I. '
                         '-I./Include -isysroot '
-                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.2.sdk '
-                        '-mmacosx-version-min=11.00 -arch arm64',
+                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk '
+                        '-mmacosx-version-min=11.2 -arch arm64',
  'PY_SUPPORT_TIER': 2,
  'Py_DEBUG': 0,
  'Py_ENABLE_SHARED': 0,
@@ -1094,7 +1098,7 @@ build_time_vars = {'ABIFLAGS': '',
  'RESSRCDIR': 'Mac/Resources/framework',
  'RETSIGTYPE': 'void',
  'RUNSHARED': '',
- 'SCRIPTDIR': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib',
+ 'SCRIPTDIR': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib',
  'SETPGRP_HAVE_ARG': 0,
  'SHELL': '/bin/sh',
  'SHLIBS': '-ldl  -framework CoreFoundation',
@@ -1153,8 +1157,8 @@ build_time_vars = {'ABIFLAGS': '',
  'UPDATE_FILE': './Tools/scripts/update_file.py',
  'USE_COMPUTED_GOTOS': 0,
  'VERSION': '3.11',
- 'WASM_ASSETS_DIR': './Users/brecht/dev/build_darwin/deps_arm64/Release/python',
- 'WASM_STDLIB': './Users/brecht/dev/build_darwin/deps_arm64/Release/python/lib/python3.11/os.py',
+ 'WASM_ASSETS_DIR': './Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python',
+ 'WASM_STDLIB': './Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/lib/python3.11/os.py',
  'WHEEL_PKG_DIR': '',
  'WINDOW_HAS_FLAGS': 1,
  'WITH_DECIMAL_CONTEXTVAR': 1,
@@ -1169,9 +1173,9 @@ build_time_vars = {'ABIFLAGS': '',
  'WITH_VALGRIND': 0,
  'X87_DOUBLE_ROUNDING': 0,
  'XMLLIBSUBDIRS': 'xml xml/dom xml/etree xml/parsers xml/sax',
- 'abs_builddir': '/Users/brecht/dev/build_darwin/deps_arm64/build/python/src/external_python',
- 'abs_srcdir': '/Users/brecht/dev/build_darwin/deps_arm64/build/python/src/external_python',
- 'datarootdir': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python/share',
- 'exec_prefix': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python',
- 'prefix': '/Users/brecht/dev/build_darwin/deps_arm64/Release/python',
+ 'abs_builddir': '/Users/raulito/blender-platform/build_darwin/deps_arm64/build/python/src/external_python',
+ 'abs_srcdir': '/Users/raulito/blender-platform/build_darwin/deps_arm64/build/python/src/external_python',
+ 'datarootdir': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python/share',
+ 'exec_prefix': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python',
+ 'prefix': '/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/python',
  'srcdir': '.'}

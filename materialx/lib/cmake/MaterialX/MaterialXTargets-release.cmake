@@ -65,6 +65,16 @@ set_target_properties(MaterialXGenMdl PROPERTIES
 list(APPEND _cmake_import_check_targets MaterialXGenMdl )
 list(APPEND _cmake_import_check_files_for_MaterialXGenMdl "${_IMPORT_PREFIX}/lib/libMaterialXGenMdl.dylib" )
 
+# Import target "MaterialXGenMsl" for configuration "Release"
+set_property(TARGET MaterialXGenMsl APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
+set_target_properties(MaterialXGenMsl PROPERTIES
+  IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/lib/libMaterialXGenMsl.dylib"
+  IMPORTED_SONAME_RELEASE "@rpath/libMaterialXGenMsl.dylib"
+  )
+
+list(APPEND _cmake_import_check_targets MaterialXGenMsl )
+list(APPEND _cmake_import_check_files_for_MaterialXGenMsl "${_IMPORT_PREFIX}/lib/libMaterialXGenMsl.dylib" )
+
 # Import target "MaterialXRender" for configuration "Release"
 set_property(TARGET MaterialXRender APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
 set_target_properties(MaterialXRender PROPERTIES
@@ -94,6 +104,16 @@ set_target_properties(MaterialXRenderGlsl PROPERTIES
 
 list(APPEND _cmake_import_check_targets MaterialXRenderGlsl )
 list(APPEND _cmake_import_check_files_for_MaterialXRenderGlsl "${_IMPORT_PREFIX}/lib/libMaterialXRenderGlsl.dylib" )
+
+# Import target "MaterialXRenderMsl" for configuration "Release"
+set_property(TARGET MaterialXRenderMsl APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
+set_target_properties(MaterialXRenderMsl PROPERTIES
+  IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/lib/libMaterialXRenderMsl.dylib"
+  IMPORTED_SONAME_RELEASE "@rpath/libMaterialXRenderMsl.dylib"
+  )
+
+list(APPEND _cmake_import_check_targets MaterialXRenderMsl )
+list(APPEND _cmake_import_check_files_for_MaterialXRenderMsl "${_IMPORT_PREFIX}/lib/libMaterialXRenderMsl.dylib" )
 
 # Import target "MaterialXRenderOsl" for configuration "Release"
 set_property(TARGET MaterialXRenderOsl APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
