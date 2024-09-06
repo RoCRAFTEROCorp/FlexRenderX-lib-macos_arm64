@@ -85,7 +85,7 @@ namespace OSL = OSL_v1_13;
 #define OSL_BUILD_CPP17 (17 >= 17)
 #define OSL_BUILD_CPP20 (17 >= 20)
 
-#define OSL_SHADER_INSTALL_DIR "/Users/raulito/blender-platform/build_darwin/deps_arm64/Release/osl/share/OSL/shaders"
+#define OSL_SHADER_INSTALL_DIR "/Users/sergey/Developer/bf/build_darwin/deps_arm64/Release/osl/share/OSL/shaders"
 
 // Macro helpers to build function names based on other macros
 #define __OSL_CONCAT_INDIRECT(A, B) A ## B
