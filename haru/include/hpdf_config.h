@@ -7,7 +7,7 @@
 #define LIBHPDF_HAVE_INTTYPES_H
 
 /* Define to 1 if you have the `png' library (-lpng). */
-#define LIBHPDF_HAVE_LIBPNG
+/* #undef LIBHPDF_HAVE_LIBPNG */
 
 /* Define to 1 if you have the `z' library (-lz). */
 #define LIBHPDF_HAVE_LIBZ
@@ -43,8 +43,8 @@
 /* #undef LIBHPDF_DEBUG_TRACE */
 
 /* libpng is not available */
-/* #undef LIBHPDF_HAVE_NOPNGLIB */
-/* #undef HPDF_NOPNGLIB */
+#define LIBHPDF_HAVE_NOPNGLIB
+#define HPDF_NOPNGLIB
 
 /* zlib is not available */
 /* #undef LIBHPDF_HAVE_NOZLIB */

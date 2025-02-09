@@ -48,7 +48,8 @@ if(ON AND OFF)
 endif()
 if(ON AND ON)
     set_and_check(MATERIALX_RESOURCES_DIR "${PACKAGE_PREFIX_DIR}/resources")
-
 endif()
 
 check_required_components(MaterialX)
+
+
