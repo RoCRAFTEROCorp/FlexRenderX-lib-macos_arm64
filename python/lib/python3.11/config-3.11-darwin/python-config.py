@@ -1,4 +1,4 @@
-#!/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/python/bin/python3.11
+#!/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/python/bin/python3.11
 # -*- python -*-
 
 # Keep this script in sync with python-config.sh.in

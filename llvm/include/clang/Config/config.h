@@ -58,7 +58,7 @@
 #define CLANG_HAVE_RLIMITS 1
 
 /* Linker version detected at compile time. */
-#define HOST_LINK_VERSION "1115.7.3"
+#define HOST_LINK_VERSION "1167.4.1"
 
 /* pass --build-id to ld */
 /* #undef ENABLE_LINKER_BUILD_ID */
