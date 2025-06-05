@@ -351,7 +351,7 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE_LCHFLAGS': 1,
  'HAVE_LCHMOD': 1,
  'HAVE_LCHOWN': 1,
- 'HAVE_LIBB2': 1,
+ 'HAVE_LIBB2': 0,
  'HAVE_LIBDB': 0,
  'HAVE_LIBDL': 1,
  'HAVE_LIBDLD': 0,
@@ -821,7 +821,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__ABC_LDFLAGS': '',
  'MODULE__ASYNCIO_STATE': 'yes',
  'MODULE__BISECT_STATE': 'yes',
- 'MODULE__BLAKE2_CFLAGS': '-I/opt/homebrew/Cellar/libb2/0.98.1/include',
+ 'MODULE__BLAKE2_CFLAGS': '',
  'MODULE__BLAKE2_DEPS': './Modules/_blake2/impl/blake2-config.h '
                         './Modules/_blake2/impl/blake2-impl.h '
                         './Modules/_blake2/impl/blake2.h '
@@ -837,7 +837,7 @@ build_time_vars = {'ABIFLAGS': '',
                         './Modules/_blake2/impl/blake2s-round.h '
                         './Modules/_blake2/impl/blake2s.c '
                         './Modules/_blake2/blake2module.h ./Modules/hashlib.h',
- 'MODULE__BLAKE2_LDFLAGS': '-L/opt/homebrew/Cellar/libb2/0.98.1/lib -lb2',
+ 'MODULE__BLAKE2_LDFLAGS': '',
  'MODULE__BLAKE2_STATE': 'yes',
  'MODULE__BZ2_CFLAGS': '-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/include',
  'MODULE__BZ2_LDFLAGS': '/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a',
