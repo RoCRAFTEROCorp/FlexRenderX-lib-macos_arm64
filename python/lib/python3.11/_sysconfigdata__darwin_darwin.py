@@ -21,10 +21,10 @@ build_time_vars = {'ABIFLAGS': '',
               '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
               '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
               '-isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
               '-mmacosx-version-min=11.2 -arch arm64 '
               '-headerpad_max_install_names -isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
               '-mmacosx-version-min=11.2 -arch arm64 '
               '-headerpad_max_install_names',
  'BOOTSTRAP_HEADERS': '\\',
@@ -36,9 +36,9 @@ build_time_vars = {'ABIFLAGS': '',
  'CCSHARED': '',
  'CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall '
            '-isysroot '
-           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
            '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+           '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
            '-mmacosx-version-min=11.2 -arch arm64',
  'CFLAGSFORSHARED': '',
  'CFLAGS_ALIASING': '-fno-strict-aliasing',
@@ -46,21 +46,21 @@ build_time_vars = {'ABIFLAGS': '',
  'CONFIGFILES': 'configure configure.ac acconfig.h pyconfig.h.in '
                 'Makefile.pre.in',
  'CONFIGURE_CFLAGS': '-isysroot '
-                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                      '-mmacosx-version-min=11.2 -arch arm64',
  'CONFIGURE_CFLAGS_NODIST': '-std=c11 -Wextra -Wno-unused-parameter '
                             '-Wno-missing-field-initializers '
                             '-Werror=implicit-function-declaration '
                             '-fvisibility=hidden',
  'CONFIGURE_CPPFLAGS': '-isysroot '
-                       '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                       '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                        '-mmacosx-version-min=11.2 -arch arm64',
  'CONFIGURE_LDFLAGS': '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib '
                       '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib '
                       '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
                       '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
                       '-isysroot '
-                      '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                      '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                       '-mmacosx-version-min=11.2 -arch arm64 '
                       '-headerpad_max_install_names',
  'CONFIGURE_LDFLAGS_NODIST': '',
@@ -71,17 +71,17 @@ build_time_vars = {'ABIFLAGS': '',
                 "'build_alias=aarch64-apple-darwin20.0.0' "
                 "'PKG_CONFIG_PATH=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' "
                 "'CFLAGS=-isysroot "
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                 "-mmacosx-version-min=11.2 -arch arm64 ' "
                 "'LDFLAGS=-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib "
                 '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib '
                 '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
                 '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
                 '-isysroot '
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                 '-mmacosx-version-min=11.2 -arch arm64 '
                 "-headerpad_max_install_names ' 'CPPFLAGS=-isysroot "
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                 "-mmacosx-version-min=11.2 -arch arm64 ' "
                 "'ZLIB_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/zlib/include' "
                 "'ZLIB_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a' "
@@ -99,7 +99,7 @@ build_time_vars = {'ABIFLAGS': '',
                             '--title "CPython 3.11 LCOV report [commit $(shell '
                             ')]"',
  'CPPFLAGS': '-I. -I./Include -isysroot '
-             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
              '-mmacosx-version-min=11.2 -arch arm64',
  'CXX': 'g++',
  'DECIMAL_CFLAGS': '-I./Modules/_decimal/libmpdec -DUNIVERSAL=1',
@@ -333,7 +333,7 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE_GLIBC_MEMMOVE_BUG': 0,
  'HAVE_GRP_H': 1,
  'HAVE_HSTRERROR': 1,
- 'HAVE_HTOLE64': 0,
+ 'HAVE_HTOLE64': 1,
  'HAVE_IEEEFP_H': 0,
  'HAVE_IF_NAMEINDEX': 1,
  'HAVE_INET_ATON': 1,
@@ -351,7 +351,7 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE_LCHFLAGS': 1,
  'HAVE_LCHMOD': 1,
  'HAVE_LCHOWN': 1,
- 'HAVE_LIBB2': 1,
+ 'HAVE_LIBB2': 0,
  'HAVE_LIBDB': 0,
  'HAVE_LIBDL': 1,
  'HAVE_LIBDLD': 0,
@@ -555,7 +555,7 @@ build_time_vars = {'ABIFLAGS': '',
  'HAVE_SYS_BSDTTY_H': 0,
  'HAVE_SYS_DEVPOLL_H': 0,
  'HAVE_SYS_DIR_H': 0,
- 'HAVE_SYS_ENDIAN_H': 0,
+ 'HAVE_SYS_ENDIAN_H': 1,
  'HAVE_SYS_EPOLL_H': 0,
  'HAVE_SYS_EVENTFD_H': 0,
  'HAVE_SYS_EVENT_H': 1,
@@ -658,10 +658,10 @@ build_time_vars = {'ABIFLAGS': '',
             '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
             '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
             '-isysroot '
-            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
             '-mmacosx-version-min=11.2 -arch arm64 '
             '-headerpad_max_install_names -isysroot '
-            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+            '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
             '-mmacosx-version-min=11.2 -arch arm64 '
             '-headerpad_max_install_names',
  'LDFLAGS_NODIST': '',
@@ -673,10 +673,10 @@ build_time_vars = {'ABIFLAGS': '',
              '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
              '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
              '-isysroot '
-             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
              '-mmacosx-version-min=11.2 -arch arm64 '
              '-headerpad_max_install_names -isysroot '
-             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
              '-mmacosx-version-min=11.2 -arch arm64 '
              '-headerpad_max_install_names',
  'LDVERSION': '3.11',
@@ -686,15 +686,15 @@ build_time_vars = {'ABIFLAGS': '',
  'LIBEXPAT_A': 'Modules/expat/libexpat.a',
  'LIBEXPAT_CFLAGS': '-I./Modules/expat -Wsign-compare -Wunreachable-code '
                     '-DNDEBUG -g -fwrapv -O3 -Wall -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64 -std=c11 -Wextra '
                     '-Wno-unused-parameter -Wno-missing-field-initializers '
                     '-Werror=implicit-function-declaration '
                     '-fvisibility=hidden  -I./Include/internal -I. -I./Include '
                     '-isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64',
  'LIBEXPAT_HEADERS': '\\',
  'LIBEXPAT_OBJS': '\\',
@@ -704,15 +704,15 @@ build_time_vars = {'ABIFLAGS': '',
  'LIBMPDEC_CFLAGS': '-I./Modules/_decimal/libmpdec -DUNIVERSAL=1 '
                     '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 '
                     '-Wall -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64 -std=c11 -Wextra '
                     '-Wno-unused-parameter -Wno-missing-field-initializers '
                     '-Werror=implicit-function-declaration '
                     '-fvisibility=hidden  -I./Include/internal -I. -I./Include '
                     '-isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64',
  'LIBMPDEC_HEADERS': '\\',
  'LIBMPDEC_OBJS': '\\',
@@ -821,7 +821,7 @@ build_time_vars = {'ABIFLAGS': '',
  'MODULE__ABC_LDFLAGS': '',
  'MODULE__ASYNCIO_STATE': 'yes',
  'MODULE__BISECT_STATE': 'yes',
- 'MODULE__BLAKE2_CFLAGS': '-I/opt/homebrew/Cellar/libb2/0.98.1/include',
+ 'MODULE__BLAKE2_CFLAGS': '',
  'MODULE__BLAKE2_DEPS': './Modules/_blake2/impl/blake2-config.h '
                         './Modules/_blake2/impl/blake2-impl.h '
                         './Modules/_blake2/impl/blake2.h '
@@ -837,7 +837,7 @@ build_time_vars = {'ABIFLAGS': '',
                         './Modules/_blake2/impl/blake2s-round.h '
                         './Modules/_blake2/impl/blake2s.c '
                         './Modules/_blake2/blake2module.h ./Modules/hashlib.h',
- 'MODULE__BLAKE2_LDFLAGS': '-L/opt/homebrew/Cellar/libb2/0.98.1/lib -lb2',
+ 'MODULE__BLAKE2_LDFLAGS': '',
  'MODULE__BLAKE2_STATE': 'yes',
  'MODULE__BZ2_CFLAGS': '-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/include',
  'MODULE__BZ2_LDFLAGS': '/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a',
@@ -1006,23 +1006,23 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_BUILTIN_HASHLIB_HASHES': '"md5,sha1,sha256,sha512,sha3,blake2"',
  'PY_BUILTIN_MODULE_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g '
                              '-fwrapv -O3 -Wall -isysroot '
-                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                              '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                              '-mmacosx-version-min=11.2 -arch arm64 -std=c11 '
                              '-Wextra -Wno-unused-parameter '
                              '-Wno-missing-field-initializers '
                              '-Werror=implicit-function-declaration '
                              '-fvisibility=hidden  -I./Include/internal -I. '
                              '-I./Include -isysroot '
-                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                             '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                              '-mmacosx-version-min=11.2 -arch arm64 '
                              '-DPy_BUILD_CORE_BUILTIN',
  'PY_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 -Wall '
               '-isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
               '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+              '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
               '-mmacosx-version-min=11.2 -arch arm64',
  'PY_CFLAGS_NODIST': '-std=c11 -Wextra -Wno-unused-parameter '
                      '-Wno-missing-field-initializers '
@@ -1031,28 +1031,28 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_COERCE_C_LOCALE': 1,
  'PY_CORE_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv -O3 '
                    '-Wall -isysroot '
-                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                    '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                    '-mmacosx-version-min=11.2 -arch arm64 -std=c11 -Wextra '
                    '-Wno-unused-parameter -Wno-missing-field-initializers '
                    '-Werror=implicit-function-declaration -fvisibility=hidden  '
                    '-I./Include/internal -I. -I./Include -isysroot '
-                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                   '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                    '-mmacosx-version-min=11.2 -arch arm64 -DPy_BUILD_CORE',
  'PY_CORE_LDFLAGS': '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib '
                     '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib '
                     '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
                     '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
                     '-isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64 '
                     '-headerpad_max_install_names -isysroot '
-                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                    '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                     '-mmacosx-version-min=11.2 -arch arm64 '
                     '-headerpad_max_install_names',
  'PY_CPPFLAGS': '-I. -I./Include -isysroot '
-                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                 '-mmacosx-version-min=11.2 -arch arm64',
  'PY_ENABLE_SHARED': 0,
  'PY_FORMAT_SIZE_T': '"z"',
@@ -1061,10 +1061,10 @@ build_time_vars = {'ABIFLAGS': '',
                '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
                '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
                '-isysroot '
-               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                '-mmacosx-version-min=11.2 -arch arm64 '
                '-headerpad_max_install_names -isysroot '
-               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+               '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                '-mmacosx-version-min=11.2 -arch arm64 '
                '-headerpad_max_install_names',
  'PY_LDFLAGS_NODIST': '',
@@ -1073,10 +1073,10 @@ build_time_vars = {'ABIFLAGS': '',
                      '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib '
                      '-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 '
                      '-isysroot '
-                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                      '-mmacosx-version-min=11.2 -arch arm64 '
                      '-headerpad_max_install_names -isysroot '
-                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                     '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                      '-mmacosx-version-min=11.2 -arch arm64 '
                      '-headerpad_max_install_names',
  'PY_SQLITE_ENABLE_LOAD_EXTENSION': 0,
@@ -1085,16 +1085,16 @@ build_time_vars = {'ABIFLAGS': '',
  'PY_SSL_DEFAULT_CIPHER_STRING': 0,
  'PY_STDMODULE_CFLAGS': '-Wsign-compare -Wunreachable-code -DNDEBUG -g -fwrapv '
                         '-O3 -Wall -isysroot '
-                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                         '-mmacosx-version-min=11.2 -arch arm64 -isysroot '
-                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                         '-mmacosx-version-min=11.2 -arch arm64 -std=c11 '
                         '-Wextra -Wno-unused-parameter '
                         '-Wno-missing-field-initializers '
                         '-Werror=implicit-function-declaration '
                         '-fvisibility=hidden  -I./Include/internal -I. '
                         '-I./Include -isysroot '
-                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk '
+                        '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk '
                         '-mmacosx-version-min=11.2 -arch arm64',
  'PY_SUPPORT_TIER': 2,
  'Py_DEBUG': 0,

@@ -82,7 +82,7 @@ MAKESETUP=      $(srcdir)/Modules/makesetup
 OPT=		-DNDEBUG -g -fwrapv -O3 -Wall
 BASECFLAGS=	 -Wsign-compare -Wunreachable-code
 BASECPPFLAGS=	
-CONFIGURE_CFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk -mmacosx-version-min=11.2 -arch arm64 
+CONFIGURE_CFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -mmacosx-version-min=11.2 -arch arm64 
 # CFLAGS_NODIST is used for building the interpreter and stdlib C extensions.
 # Use it when a compiler flag should _not_ be part of the distutils CFLAGS
 # once Python is installed (Issue #21121).
@@ -94,8 +94,8 @@ CONFIGURE_LDFLAGS_NODIST=
 # LDFLAGS_NOLTO is an extra flag to disable lto. It is used to speed up building
 # of _bootstrap_python and _freeze_module tools, which don't need LTO.
 CONFIGURE_LDFLAGS_NOLTO=
-CONFIGURE_CPPFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk -mmacosx-version-min=11.2 -arch arm64 
-CONFIGURE_LDFLAGS=	-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names 
+CONFIGURE_CPPFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -mmacosx-version-min=11.2 -arch arm64 
+CONFIGURE_LDFLAGS=	-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names 
 # Avoid assigning CFLAGS, LDFLAGS, etc. so users can use them on the
 # command line to append to these values without stomping the pre-set
 # values.
@@ -295,8 +295,8 @@ MODULE__SHA256_STATE=yes
 MODULE__SHA512_STATE=yes
 MODULE__SHA3_STATE=yes
 MODULE__BLAKE2_STATE=yes
-MODULE__BLAKE2_CFLAGS=-I/opt/homebrew/Cellar/libb2/0.98.1/include
-MODULE__BLAKE2_LDFLAGS=-L/opt/homebrew/Cellar/libb2/0.98.1/lib -lb2
+MODULE__BLAKE2_CFLAGS=
+MODULE__BLAKE2_LDFLAGS=
 MODULE__CRYPT_STATE=yes
 MODULE__CRYPT_CFLAGS=
 MODULE__CRYPT_LDFLAGS=
@@ -355,7 +355,7 @@ EXEMODE=	755
 FILEMODE=	644
 
 # configure script arguments
-CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/python' '--with-openssl=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl' 'build_alias=aarch64-apple-darwin20.0.0' 'PKG_CONFIG_PATH=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' 'CFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LDFLAGS=-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names ' 'CPPFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'ZLIB_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/zlib/include' 'ZLIB_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a' 'BZIP2_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/include' 'BZIP2_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a' 'LIBLZMA_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/lzma/include' 'LIBLZMA_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a'
+CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/python' '--with-openssl=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl' 'build_alias=aarch64-apple-darwin20.0.0' 'PKG_CONFIG_PATH=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig' 'CFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LDFLAGS=-L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ffi/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/sqlite/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib -L/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/ssl/lib64 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names ' 'CPPFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'ZLIB_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/zlib/include' 'ZLIB_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/zlib/lib/libz.a' 'BZIP2_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/include' 'BZIP2_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a' 'LIBLZMA_CFLAGS=-I/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/lzma/include' 'LIBLZMA_LIBS=/Users/jonas/blender-dev/build_darwin/deps_arm64/Release/lzma/lib/liblzma.a'
 
 
 # Subdirectories with code

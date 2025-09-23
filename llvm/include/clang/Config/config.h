@@ -57,8 +57,14 @@
 /* Define if we have sys/resource.h (rlimits) */
 #define CLANG_HAVE_RLIMITS 1
 
+/* Define if we have dlfcn.h */
+#define CLANG_HAVE_DLFCN_H 1
+
+/* Define if dladdr() is available on this platform. */
+#define CLANG_HAVE_DLADDR 1
+
 /* Linker version detected at compile time. */
-#define HOST_LINK_VERSION "1167.4.1"
+#define HOST_LINK_VERSION "1221.4"
 
 /* pass --build-id to ld */
 /* #undef ENABLE_LINKER_BUILD_ID */
@@ -76,5 +82,8 @@
 
 /* Spawn a new process clang.exe for the CC1 tool invocation, when necessary */
 #define CLANG_SPAWN_CC1 0
+
+/* Whether CIR is built into Clang */
+#define CLANG_ENABLE_CIR 0
 
 #endif
