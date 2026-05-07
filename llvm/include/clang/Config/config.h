@@ -64,7 +64,7 @@
 #define CLANG_HAVE_DLADDR 1
 
 /* Linker version detected at compile time. */
-#define HOST_LINK_VERSION "1230.1"
+#define HOST_LINK_VERSION "1266.8"
 
 /* pass --build-id to ld */
 /* #undef ENABLE_LINKER_BUILD_ID */

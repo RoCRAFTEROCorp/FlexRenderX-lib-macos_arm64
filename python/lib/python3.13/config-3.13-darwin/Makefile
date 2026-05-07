@@ -85,7 +85,7 @@ MAKESETUP=      $(srcdir)/Modules/makesetup
 OPT=		-DNDEBUG -g -O3 -Wall
 BASECFLAGS=	 -fno-strict-overflow -Wsign-compare -Wunreachable-code
 BASECPPFLAGS=	
-CONFIGURE_CFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -mmacosx-version-min=11.2 -arch arm64 
+CONFIGURE_CFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk -mmacosx-version-min=11.2 -arch arm64 
 # CFLAGS_NODIST is used for building the interpreter and stdlib C extensions.
 # Use it when a compiler flag should _not_ be part of the distutils CFLAGS
 # once Python is installed (Issue #21121).
@@ -97,8 +97,8 @@ CONFIGURE_LDFLAGS_NODIST=
 # LDFLAGS_NOLTO is an extra flag to disable lto. It is used to speed up building
 # of _bootstrap_python and _freeze_module tools, which don't need LTO.
 CONFIGURE_LDFLAGS_NOLTO=
-CONFIGURE_CPPFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -mmacosx-version-min=11.2 -arch arm64 
-CONFIGURE_LDFLAGS=	-L/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names 
+CONFIGURE_CPPFLAGS=	-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk -mmacosx-version-min=11.2 -arch arm64 
+CONFIGURE_LDFLAGS=	-L/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names 
 # Avoid assigning CFLAGS, LDFLAGS, etc. so users can use them on the
 # command line to append to these values without stomping the pre-set
 # values.
@@ -380,7 +380,7 @@ EXEMODE=	755
 FILEMODE=	644
 
 # configure script arguments
-CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/python' '--with-pkg-config=yes' '--enable-loadable-sqlite-extensions' '--disable-test-modules' '--without-system-libmpdec' 'build_alias=aarch64-apple-darwin20.0.0' 'PKG_CONFIG=pkg-config --static' 'PKG_CONFIG_PATH=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/lzma/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/share/pkgconfig' 'CFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LDFLAGS=-L/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names ' 'CPPFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LIBSQLITE3_CFLAGS=-I/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/sqlite/include' 'LIBSQLITE3_LIBS=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/sqlite/lib/libsqlite3.a' 'ZLIB_CFLAGS=-I/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/include' 'ZLIB_LIBS=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/lib/libz.a' 'BZIP2_CFLAGS=-I/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/bzip2/include' 'BZIP2_LIBS=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a'
+CONFIG_ARGS=	 '--build=aarch64-apple-darwin20.0.0' '--prefix=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/python' '--with-pkg-config=yes' '--enable-loadable-sqlite-extensions' '--disable-test-modules' '--without-system-libmpdec' 'build_alias=aarch64-apple-darwin20.0.0' 'PKG_CONFIG=pkg-config --static' 'PKG_CONFIG_PATH=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/ffi/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/sqlite/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/ssl/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/ssl/lib64/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/lzma/lib/pkgconfig:/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/share/pkgconfig' 'CFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LDFLAGS=-L/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/lib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk -mmacosx-version-min=11.2 -arch arm64 -headerpad_max_install_names ' 'CPPFLAGS=-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk -mmacosx-version-min=11.2 -arch arm64 ' 'LIBSQLITE3_CFLAGS=-I/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/sqlite/include' 'LIBSQLITE3_LIBS=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/sqlite/lib/libsqlite3.a' 'TCLTK_CFLAGS="--non-existing-flag"' 'ZLIB_CFLAGS=-I/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/include' 'ZLIB_LIBS=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/zlib/lib/libz.a' 'BZIP2_CFLAGS=-I/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/bzip2/include' 'BZIP2_LIBS=/Users/jonas/blender-dev-deps/build_darwin/deps_arm64/Release/bzip2/lib/libbz2.a'
 
 
 # Subdirectories with code
@@ -876,7 +876,7 @@ check-app-store-compliance:
 
 # Profile generation build must start from a clean tree.
 profile-clean-stamp:
-	$(MAKE) clean
+	$(MAKE) clean-profile
 	touch $@
 
 # Compile with profile generation enabled.
@@ -3118,7 +3118,6 @@ clean-retain-profile: pycremoval
 	-rm -rf Python/deepfreeze
 	-rm -f Python/frozen_modules/*.h
 	-rm -f Python/frozen_modules/MANIFEST
-	-rm -f jit_stencils.h
 	-find build -type f -a ! -name '*.gc??' -exec rm -f {} ';'
 	-rm -f Include/pydtrace_probes.h
 	-rm -f profile-gen-stamp
@@ -3137,12 +3136,20 @@ profile-removal:
 	rm -f profile-run-stamp
 	rm -f profile-bolt-stamp
 
-.PHONY: clean
-clean: clean-retain-profile clean-bolt
+.PHONY: clean-profile
+clean-profile: clean-retain-profile clean-bolt
 	@if test build_all = profile-opt -o build_all = bolt-opt; then \
 		rm -f profile-gen-stamp profile-clean-stamp; \
 		$(MAKE) profile-removal; \
 	fi
+
+# gh-141808: The JIT stencils are deliberately kept in clean-profile
+.PHONY: clean-jit-stencils
+clean-jit-stencils:
+	-rm -f jit_stencils*.h
+
+.PHONY: clean
+clean: clean-profile clean-jit-stencils
 
 .PHONY: clobber
 clobber: clean
@@ -3190,6 +3197,11 @@ check-c-globals:
 	$(PYTHON_FOR_REGEN) $(srcdir)/Tools/c-analyzer/check-c-globals.py \
 		--format summary \
 		--traceback
+
+# Check for undocumented C APIs.
+.PHONY: check-c-api-docs
+check-c-api-docs:
+	$(PYTHON_FOR_REGEN) $(srcdir)/Tools/check-c-api-docs/main.py
 
 # Find files with funny names
 .PHONY: funny
